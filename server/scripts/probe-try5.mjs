@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 900, height: 1400 } })).newPage();
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.click('#start');
+await p.waitForFunction(() => document.getElementById('app').style.display !== 'none', { timeout: 120000 });
+const read = () => p.evaluate(() => ({ vib: document.getElementById('vib').textContent, usdl: document.getElementById('usdl').textContent, ltv: document.getElementById('ltv').textContent }));
+await p.fill('#dep', '50');
+await p.click('#deposit');
+await p.waitForFunction(() => !document.getElementById('deposit').disabled, { timeout: 120000 });
+console.log('after deposit', JSON.stringify(await read()));
+await p.click('#borrow');
+await p.waitForFunction(() => !document.getElementById('borrow').disabled, { timeout: 120000 });
+await p.waitForTimeout(4000);
+console.log('after borrow', JSON.stringify(await read()));
+await p.screenshot({ path: 'shot-try2.png', fullPage: true });
+await b.close();

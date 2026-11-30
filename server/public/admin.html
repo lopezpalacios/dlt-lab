@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DLT Lab · control</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">DLT <b>LAB</b></div>
+    <div class="pill" id="pill">control</div>
+  </div>
+
+  <div id="view"></div>
+
+  <div class="card" style="margin-top:18px">
+    <p class="muted mono" style="margin-bottom:10px">log</p>
+    <div id="log" class="mono muted" style="white-space:pre-wrap"></div>
+  </div>
+</div>
+
+<script type="module">
+import { rpc, hasWallet, describe } from '/wallet.js';
+
+const view = document.getElementById('view');
+const logEl = document.getElementById('log');
+let CFG = null;
+
+const log = (m) => { logEl.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + logEl.textContent; };
+
+async function post(url, body = {}) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    credentials: 'same-origin',
+  });
+  const data = await r.json().catch(() => ({}));
+  log(`${r.status} ${url} ${JSON.stringify(data).slice(0, 120)}`);
+  return { status: r.status, data };
+}
+
+async function boot() {
+  CFG = await fetch('/api/config').then((r) => r.json());
+
+  if (!CFG.signedIn) {
+    view.innerHTML = `<div class="card">
+      <span class="tag">host</span>
+      <h1 style="margin:14px 0 8px">Sign in as host.</h1>
+      <p>Connect the wallet that runs the session. The server treats that address as admin.</p>
+      <button class="btn" id="connect">Connect wallet</button>
+    </div>`;
+    document.getElementById('connect').onclick = connect;
+    return;
+  }
+
+  if (!CFG.admin) {
+    view.innerHTML = `<div class="card">
+      <span class="tag">host</span>
+      <h1 style="margin:14px 0 8px">${CFG.adminClaimed ? 'Another wallet is the host.' : 'Claim this wallet as host.'}</h1>
+      <p>${CFG.adminClaimed
+        ? 'This wallet is signed in but not the host. Use the wallet that claimed the session.'
+        : 'The first wallet to claim becomes the host for this session. Claim it once and every control opens without a token.'}</p>
+      ${CFG.adminClaimed ? '' : '<button class="btn" id="claim">Claim host</button>'}
+    </div>`;
+    const c = document.getElementById('claim');
+    if (c) c.onclick = async () => { await post('/api/admin/claim'); boot(); };
+    return;
+  }
+
+  view.innerHTML = `
+    <div class="card">
+      <span class="tag">phase</span>
+      <h1 style="margin:14px 0 18px">Run the session.</h1>
+      <div class="row" id="phases" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" style="flex:1;min-width:120px" data-phase="LOBBY">Lobby</button>
+        <button class="btn ghost" style="flex:1;min-width:120px" data-phase="GAS">Gas</button>
+        <button class="btn ghost" style="flex:1;min-width:120px" data-phase="FACTORY">Factory</button>
+        <button class="btn ghost" style="flex:1;min-width:120px" data-phase="TRIVIA">Trivia</button>
+        <button class="btn ghost" style="flex:1;min-width:120px" data-phase="EXCHANGE">Exchange</button>
+        <button class="btn ghost" style="flex:1;min-width:120px" data-phase="CEREMONY">Ceremony</button>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag">gas pot</span>
+      <h2 style="margin:14px 0 14px;font-size:20px">Withdraw to the host wallet</h2>
+      <button class="btn ghost" id="withdraw">Withdraw the pot</button>
+    </div>`;
+
+  view.querySelectorAll('[data-phase]').forEach((b) => {
+    b.onclick = () => post('/api/admin/phase', { phase: b.dataset.phase });
+  });
+  document.getElementById('withdraw').onclick = () => post('/api/admin/withdraw');
+}
+
+async function connect() {
+  if (!hasWallet()) return log('no wallet in this browser');
+  try {
+    const [address] = await rpc('eth_requestAccounts');
+    const { message } = await fetch('/api/auth/challenge', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address }),
+    }).then((r) => r.json());
+    const signature = await rpc('personal_sign', [message, address]);
+    await post('/api/auth/verify', { address, signature });
+    await boot();
+  } catch (e) {
+    log(describe(e));
+  }
+}
+
+function mark(phase) {
+  document.querySelectorAll('[data-phase]').forEach((b) => {
+    b.className = b.dataset.phase === phase ? 'btn' : 'btn ghost';
+    b.style.flex = '1';
+    b.style.minWidth = '120px';
+  });
+}
+
+setInterval(async () => {
+  const s = await fetch('/api/state').then((r) => r.json()).catch(() => null);
+  if (s) {
+    document.getElementById('pill').textContent = s.phase.toLowerCase();
+    mark(s.phase);
+  }
+}, 2000);
+
+boot();
+</script>
+</body>
+</html>

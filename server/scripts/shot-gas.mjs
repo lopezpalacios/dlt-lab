@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 980, height: 700 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.check('#ack');
+await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 150000 });
+await p.waitForTimeout(2000);
+console.log('gas cell:', await p.$eval('#gas', (e) => e.textContent));
+await p.screenshot({ path: 'shot-gas.png', clip: { x: 0, y: 50, width: 980, height: 140 } });
+await b.close();

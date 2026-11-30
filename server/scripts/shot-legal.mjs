@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 900, height: 1400 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.screenshot({ path: 'shot-boot.png', clip: { x: 0, y: 0, width: 900, height: 900 } });
+console.log('start disabled:', await p.$eval('#start', (e) => e.disabled));
+await p.check('#ack');
+console.log('after ack disabled:', await p.$eval('#start', (e) => e.disabled));
+await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+await p.waitForTimeout(500);
+await p.screenshot({ path: 'shot-legal.png', fullPage: true });
+await b.close();

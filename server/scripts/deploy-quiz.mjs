@@ -1,0 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { pub, relayer, chain } from '../src/chain.mjs';
+const art = JSON.parse(fs.readFileSync(path.resolve('../contracts/out/LabQuiz.sol/LabQuiz.json'), 'utf8'));
+const h = await relayer.deployContract({ abi: art.abi, bytecode: art.bytecode.object, args: [], chain });
+const r = await pub.waitForTransactionReceipt({ hash: h });
+console.log('quiz', r.contractAddress);
+fs.appendFileSync(path.resolve('.env'), `\nQUIZ=${r.contractAddress}\n`);

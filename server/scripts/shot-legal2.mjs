@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 980, height: 1000 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/try?v=20261127-1429', { waitUntil: 'networkidle' });
+await p.click('.legal summary');
+await p.waitForTimeout(400);
+console.log('details open:', await p.$eval('.legal', (e) => e.open));
+console.log('build:', await p.$eval('.legal .build', (e) => e.textContent));
+await p.evaluate(() => document.querySelector('.legal').scrollIntoView({ block: 'center' }));
+await p.waitForTimeout(300);
+await p.screenshot({ path: 'shot-legal2.png' });
+await b.close();

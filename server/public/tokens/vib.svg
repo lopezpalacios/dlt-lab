@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Vibranium">
+  <defs>
+    <linearGradient id="vg" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#A879E0"/>
+      <stop offset="0.55" stop-color="#7B44C0"/>
+      <stop offset="1" stop-color="#3E1769"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 1.6 29 8.8v14.4L16 30.4 3 23.2V8.8z" fill="url(#vg)"/>
+  <path d="M16 1.6v28.8M3 8.8 16 16l13-7.2" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1"/>
+  <path d="M16 6.4 24.2 11v10L16 25.6 7.8 21V11z" fill="none" stroke="#ffffff" stroke-opacity="0.62" stroke-width="1.1"/>
+  <path d="M16 12.4 20 14.6v4.8L16 21.6l-4-2.2v-4.8z" fill="#ffffff" fill-opacity="0.9"/>
+</svg>

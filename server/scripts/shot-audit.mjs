@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1000, height: 1100 }, deviceScaleFactor: 2 })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 140)));
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 150000 });
+await p.waitForTimeout(1000);
+const next = async () => { await p.waitForFunction(() => !document.getElementById('next').disabled, { timeout: 60000 }); await p.click('#next'); await p.waitForTimeout(400); };
+await next(); await next(); await next();
+await p.waitForTimeout(1200);
+console.log('contract rows:', await p.$$eval('#contractBody tr', (n) => n.length));
+console.log('audit rows:', await p.$$eval('#auditBody tr', (n) => n.length));
+await p.evaluate(() => document.querySelector('.slide.on').scrollTo(0, 260));
+await p.waitForTimeout(300);
+await p.screenshot({ path: 'shot-audit.png' });
+await b.close();

@@ -1,0 +1,23 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const ctx = await b.newContext({ viewport: { width: 1100, height: 860 }, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 120)));
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.check('#ack');
+await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 150000 });
+await p.waitForTimeout(1000);
+await p.click('#auditTab');
+await p.waitForTimeout(900);
+console.log('initial label:', await p.$eval('#codeTheme', (e) => e.textContent), '| dark:', await p.$eval('#drawer', (e) => e.classList.contains('dark')));
+await p.screenshot({ path: 'shot-code-light.png', clip: { x: 460, y: 0, width: 640, height: 620 } });
+await p.click('#codeTheme');
+await p.waitForTimeout(600);
+console.log('after toggle:', await p.$eval('#codeTheme', (e) => e.textContent), '| dark:', await p.$eval('#drawer', (e) => e.classList.contains('dark')));
+await p.screenshot({ path: 'shot-code-dark.png', clip: { x: 460, y: 0, width: 640, height: 620 } });
+// persistence across reload
+await p.reload({ waitUntil: 'networkidle' });
+await p.waitForTimeout(1200);
+console.log('after reload dark:', await p.$eval('#drawer', (e) => e.classList.contains('dark')));
+await b.close();

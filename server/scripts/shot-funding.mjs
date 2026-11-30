@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 980, height: 900 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.check('#ack');
+await p.click('#start');
+await p.waitForTimeout(900);
+console.log('phase 1:', await p.$eval('#statusTxt', (e) => e.textContent), '|', await p.$eval('#statusSecs', (e) => e.textContent));
+await p.screenshot({ path: 'shot-funding1.png', clip: { x: 0, y: 600, width: 980, height: 300 } });
+await p.waitForTimeout(4500);
+console.log('phase 2:', await p.$eval('#statusTxt', (e) => e.textContent), '|', await p.$eval('#statusSecs', (e) => e.textContent));
+await p.screenshot({ path: 'shot-funding2.png', clip: { x: 0, y: 600, width: 980, height: 300 } });
+await p.screenshot({ path: 'shot-funding3.png', clip: { x: 0, y: 0, width: 980, height: 900 } });
+await p.waitForFunction(() => document.getElementById('status').className.includes('done') || document.getElementById('status').className.includes('bad'), { timeout: 120000 });
+console.log('end:', await p.$eval('#statusTxt', (e) => e.textContent), '|', await p.$eval('#status', (e) => e.className));
+await b.close();

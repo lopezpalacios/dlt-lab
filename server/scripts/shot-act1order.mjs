@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle'] });
+const p = await (await b.newContext({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 2 })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 120)));
+await p.goto('https://dlt.kameloso.com/', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 180000 });
+await p.waitForTimeout(2500);
+console.log('h2 present:', await p.$eval('.slide.on h2', () => true).catch(() => false));
+console.log('label size:', await p.$eval('.slide.on .eyebrow', (e) => getComputedStyle(e).fontSize));
+console.log('scene:', await p.$eval('#flow3d canvas', () => true).catch(() => false));
+await p.screenshot({ path: 'act1order.png' });
+await b.close();

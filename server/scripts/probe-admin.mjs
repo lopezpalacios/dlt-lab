@@ -1,0 +1,25 @@
+import { chromium } from 'playwright-core';
+import { privateKeyToAccount, generatePrivateKey } from 'viem/accounts';
+const BASE='https://dlt.kameloso.com';
+const acc=privateKeyToAccount(generatePrivateKey());
+const b=await chromium.launch({channel:'chrome',headless:true});
+const ctx=await b.newContext({viewport:{width:1000,height:820}});
+await ctx.exposeBinding('__wallet', async (_s,m)=>{
+  if(m.method==='eth_requestAccounts'||m.method==='eth_accounts') return [acc.address];
+  if(m.method==='wallet_switchEthereumChain'||m.method==='wallet_addEthereumChain') return null;
+  if(m.method==='personal_sign') return acc.signMessage({message:m.params[0]});
+  throw new Error('x');
+});
+await ctx.addInitScript(()=>{window.ethereum={isMetaMask:true,request:(a)=>window.__wallet({method:a.method,params:a.params||[]}),on(){},removeListener(){}}});
+const p=await ctx.newPage();
+await p.goto(BASE+'/admin',{waitUntil:'domcontentloaded'});
+await p.waitForTimeout(1500);
+await p.click('#connect'); await p.waitForTimeout(2000);
+await p.click('#claim'); await p.waitForTimeout(2000);
+await p.screenshot({path:'shot-admin.png'});
+const cfg = await p.evaluate(()=>fetch('/api/config').then(r=>r.json()));
+console.log('admin flag without token:', cfg.admin);
+await p.click('[data-phase="TRIVIA"]'); await p.waitForTimeout(1500);
+const st = await p.evaluate(()=>fetch('/api/state').then(r=>r.json()));
+console.log('phase after click:', st.phase);
+await b.close();

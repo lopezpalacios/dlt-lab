@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1500, height: 950 }, deviceScaleFactor: 2 })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 160)));
+await p.goto('https://dlt.kameloso.com/', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 180000 });
+await p.waitForTimeout(1200);
+console.log('rail visible:', await p.$eval('#rail', (e) => getComputedStyle(e).display));
+await p.fill('#to', '0xBd88D2D2C94513a340b6de13F9F03Fc692b7698c');
+await p.fill('#amt', '4');
+await p.click('#send');
+await p.waitForFunction(() => !document.getElementById('send').disabled, { timeout: 180000 });
+await p.waitForTimeout(2500);
+console.log('rail rows:', await p.$$eval('.rrow', (n) => n.map((x) => x.textContent.replace(/\s+/g, ' ').trim().slice(0, 48))));
+console.log('count:', await p.$eval('#railCount', (e) => e.textContent));
+await p.screenshot({ path: 'rail.png', clip: { x: 0, y: 40, width: 1500, height: 820 } });
+await b.close();

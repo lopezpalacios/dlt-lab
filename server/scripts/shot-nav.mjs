@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.click('#start');
+await p.waitForFunction(() => document.getElementById('app').style.display !== 'none', { timeout: 120000 });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: 'shot-nav.png', clip: { x: 0, y: 0, width: 900, height: 330 } });
+await p.screenshot({ path: 'shot-try-full.png', fullPage: true });
+console.log('vib', await p.$eval('#vib', (e) => e.textContent), 'usdl', await p.$eval('#usdl', (e) => e.textContent));
+await b.close();

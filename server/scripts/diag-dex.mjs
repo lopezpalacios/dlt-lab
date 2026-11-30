@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1000, height: 900 } })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 160)));
+p.on('console', (m) => { if (m.type() === 'error') console.log('console', m.text().slice(0, 140)); });
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1200);
+console.log('dex global:', await p.evaluate(() => typeof dex), '| loadDex:', await p.evaluate(() => typeof loadDex));
+console.log('pools rows:', await p.$$eval('#poolBody tr', (n) => n.length));
+await b.close();

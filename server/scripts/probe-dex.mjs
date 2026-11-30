@@ -1,0 +1,21 @@
+const BASE = 'https://dlt.kameloso.com';
+let cookie = '';
+const call = async (path, method = 'GET', body) => {
+  const r = await fetch(BASE + path, { method, headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const set = r.headers.getSetCookie?.() || [];
+  if (set.length) cookie = set.map((c) => c.split(';')[0]).join('; ');
+  return { status: r.status, body: await r.json().catch(() => ({})) };
+};
+await call('/api/try/start', 'POST', {});
+const dex = await call('/api/dex/state');
+console.log('pools:', dex.body.pools.map((p) => `${p.name} r=${Number(p.reserve0) / 1e18}/${Number(p.reserve1) / 1e18} price=${p.price.toFixed(3)}`).join(' | '));
+const pool = dex.body.pools.find((p) => p.tradable);
+console.log('tradable pool:', pool.name, 'token0', pool.symbol0, 'token1', pool.symbol1);
+const q = await call('/api/dex/quote', 'POST', { pool: pool.address, tokenIn: pool.token0, amount: '5' });
+console.log('quote 5 in:', q.status, 'out', (Number(q.body.amountOut) / 1e18).toFixed(4), 'impact', q.body.impact.toFixed(3) + '%');
+const minOut = BigInt(Math.floor(Number(q.body.amountOut) * 0.995)).toString();
+const sw = await call('/api/dex/swap', 'POST', { pool: pool.address, tokenIn: pool.token0, amount: '5', minOut });
+console.log('swap:', sw.status, sw.body.hash ? sw.body.hash.slice(0, 14) : sw.body.error);
+const after = await call('/api/dex/state');
+console.log('after: balances', JSON.stringify({ vib: (Number(after.body.balances.vib) / 1e18).toFixed(2), usdl: (Number(after.body.balances.usdl) / 1e18).toFixed(2) }), 'swaps', after.body.stats.swaps);
+console.log('pool now:', (after.body.pools[0].price).toFixed(4));

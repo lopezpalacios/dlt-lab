@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 900, height: 1300 } })).newPage();
+p.on('response', async (r) => { if (r.url().includes('/api/vib/')) console.log('resp', r.status(), r.url().split('/api')[1], (await r.text().catch(()=>'')).slice(0, 90)); });
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.click('#start');
+await p.waitForFunction(() => document.getElementById('app').style.display !== 'none', { timeout: 120000 });
+console.log('vib', await p.$eval('#vib', (e) => e.textContent), 'eth not shown');
+await p.fill('#to', '0xBd88D2D2C94513a340b6de13F9F03Fc692b7698c');
+await p.fill('#amt', '12.5');
+await p.click('#send');
+await p.waitForTimeout(25000);
+console.log('vib after', await p.$eval('#vib', (e) => e.textContent));
+console.log('err banner', await p.$eval('#err', (e) => e.textContent + '|' + e.style.display));
+await p.screenshot({ path: 'shot-try-debug.png', fullPage: true });
+await b.close();

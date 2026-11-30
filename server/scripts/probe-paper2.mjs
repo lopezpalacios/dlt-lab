@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+const seat = JSON.parse(fs.readFileSync('paper/seat-001.txt', 'utf8'));
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const ctx = await b.newContext({ viewport: { width: 1000, height: 800 } });
+const p = await ctx.newPage();
+p.on('console', (m) => console.log('console:', m.type(), m.text().slice(0, 160)));
+p.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 160)));
+await p.goto(seat.url, { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(4500);
+console.log('hasLocal:', await p.evaluate(() => Boolean(window.__local)));
+console.log('DLTLocal:', await p.evaluate(() => typeof window.DLTLocal));
+await b.close();

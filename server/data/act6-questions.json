@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "q": "In 1926 a square metre on the Bahnhofstrasse cost about CHF 1,000. Prime land there trades near CHF 150,000 today. What multiple is that?",
+    "options": ["15x", "50x", "150x", "1,500x"],
+    "answer": 2,
+    "why": "About 150 times in a century, roughly 5% a year. Tokenising the square metre does not create the return, it makes the return sellable in slices."
+  },
+  {
+    "id": 2,
+    "q": "Your rent is CHF 2,400 a month and the deposit is three months. You tokenise the deposit and borrow at a 60% LTV. How much can you draw?",
+    "options": ["CHF 1,440", "CHF 4,320", "CHF 7,200", "CHF 12,000"],
+    "answer": 1,
+    "why": "Deposit 3 x 2,400 = CHF 7,200. At 60% you can borrow CHF 4,320, and you still have to give the deposit back when you leave."
+  },
+  {
+    "id": 3,
+    "q": "How many bitcoin are in circulation today, against a hard cap of how many?",
+    "options": ["About 19.9M of 21M", "About 21M of 21M", "About 15M of 21M", "About 19.9M of 100M"],
+    "answer": 0,
+    "why": "Roughly 19.9 million have been issued and the cap is 21 million. The last coin is expected around 2140."
+  },
+  {
+    "id": 4,
+    "q": "What does a miner earn per block after the April 2024 halving?",
+    "options": ["12.5 BTC", "6.25 BTC", "3.125 BTC", "1.5625 BTC"],
+    "answer": 2,
+    "why": "The subsidy halves every 210,000 blocks. It went 50, 25, 12.5, 6.25 and is 3.125 BTC until the next halving, plus fees."
+  },
+  {
+    "id": 5,
+    "q": "Roughly how much electricity does Bitcoin's proof of work consume in a year?",
+    "options": ["About 1.5 TWh", "About 15 TWh", "About 150 TWh", "About 1,500 TWh"],
+    "answer": 2,
+    "why": "Order of 150 TWh a year, comparable to a mid-sized country. It is the price of securing the chain with physical work."
+  },
+  {
+    "id": 6,
+    "q": "Ethereum moved to proof of stake in 2022. Roughly how much electricity does it use now?",
+    "options": ["About 150 TWh", "About 15 TWh", "About 2.6 GWh", "About 260 MWh"],
+    "answer": 2,
+    "why": "Around 2.6 GWh a year, roughly fifty thousand times less than proof of work. Same chain, different security model."
+  },
+  {
+    "id": 7,
+    "q": "A 1 kg gold bar is tokenised down to the microgram. How many micrograms are in the bar, and what is one worth at $85 per gram?",
+    "options": ["1 million; $0.085", "1 billion; $0.000085", "1 billion; $0.085", "1 trillion; $0.00000085"],
+    "answer": 1,
+    "why": "One kilogram is a billion micrograms. At $85 a gram a microgram is $0.000085, so a token can represent a speck you could never assay yourself."
+  },
+  {
+    "id": 8,
+    "q": "One satoshi is the smallest unit of bitcoin. At $100,000 per BTC, what is one satoshi worth?",
+    "options": ["$0.0001", "$0.001", "$0.01", "$1"],
+    "answer": 1,
+    "why": "A satoshi is 0.00000001 BTC, so at $100k it is one tenth of a cent. Divisibility is what makes a $2 million coin usable for coffee."
+  },
+  {
+    "id": 9,
+    "q": "A share trade settles T+2. What does that mean, and who carries the risk in between?",
+    "options": [
+      "It settles in two seconds, and nobody carries risk",
+      "It settles two business days later, and the parties carry counterparty and price risk",
+      "It settles twice, once for each side",
+      "It settles after two confirmations on chain"
+    ],
+    "answer": 1,
+    "why": "Trade date plus two business days. In that window either side can fail, and that risk is priced, collateralised, and paid for by everyone."
+  },
+  {
+    "id": 10,
+    "q": "A lending contract reads a Chainlink feed that has not updated in 24 hours. What should it do?",
+    "options": [
+      "Keep lending at the last price, it is close enough",
+      "Use the price from another pool",
+      "Refuse to price the collateral and halt new loans",
+      "Liquidate everyone to be safe"
+    ],
+    "answer": 2,
+    "why": "A stale price is worse than no price. The contract reverts on stale data, which is why our vault carries a one day staleness check."
+  }
+]

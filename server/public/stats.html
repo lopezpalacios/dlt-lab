@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DLT Lab · session report</title>
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  * { box-sizing: border-box; }
+  body { background: #fff; margin: 0; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 22px 90px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .brand img { width: 26px; height: 26px; }
+  .brand span { letter-spacing: .18em; font-size: 12px; font-weight: 600; }
+  .eyebrow { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #e30613; margin-bottom: 8px; }
+  h1 { font-weight: 300; font-size: 44px; letter-spacing: -.02em; margin: 0 0 8px; }
+  .sub { color: #555; max-width: 560px; margin: 0 0 28px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #e5e5e5; border: 1px solid #e5e5e5; }
+  .kpi { background: #fff; padding: 16px 14px; }
+  .kpi .k { font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #767676; }
+  .kpi .v { font-size: 26px; font-weight: 300; font-variant-numeric: tabular-nums; margin-top: 6px; letter-spacing: -.02em; }
+  .kpi .u { font-size: 10px; color: #767676; margin-left: 3px; letter-spacing: .1em; }
+  h2 { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; margin: 36px 0 10px; color: #1a1a1a; }
+  .chart { border: 1px solid #e5e5e5; padding: 14px; }
+  .chart svg { width: 100%; height: 120px; display: block; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #767676; font-weight: 500; padding: 0 10px 7px 0; border-bottom: 1px solid #e5e5e5; }
+  td { font-size: 13px; padding: 9px 10px 9px 0; border-bottom: 1px solid #f0f0f0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { color: #777; font-size: 12px; }
+  .foot { margin-top: 34px; font-size: 11px; color: #999; line-height: 1.6; }
+  .foot a { color: #e30613; }
+  @media (max-width: 720px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="/tokens/wakanda.svg" alt="" /><span>VIBRANIUM DLT LAB</span></div>
+  <div class="eyebrow">Session report</div>
+  <h1>What the room did.</h1>
+  <p class="sub">Counted from the session ledger and cross-checked against Sepolia. Gas is priced with the Chainlink ETH/USD feed, so the cost is a real number rather than a guess.</p>
+
+  <div class="kpis" id="kpis">…</div>
+
+  <h2>Interactions over the session</h2>
+  <div class="chart"><svg id="chart" viewBox="0 0 800 120" preserveAspectRatio="none"></svg></div>
+  <p class="muted" id="chartNote">…</p>
+
+  <h2>By activity</h2>
+  <table><thead><tr><th>activity</th><th class="num">count</th></tr></thead><tbody id="types"></tbody></table>
+
+  <h2>On chain</h2>
+  <table><thead><tr><th>what</th><th class="num">value</th></tr></thead><tbody id="chain"></tbody></table>
+
+  <h2>Operator</h2>
+  <p class="muted" style="margin-bottom:10px">Move a mock feed and watch the fund reprice. Needs the admin token from the server.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+    <label style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#767676">ticker<br><select id="opSym" style="margin-top:5px;padding:9px;border:1px solid #d8d8d8;font-size:14px"></select></label>
+    <label style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#767676">price USD<br><input id="opPrice" value="1200" style="margin-top:5px;padding:9px;border:1px solid #d8d8d8;width:110px;font-size:14px"></label>
+    <label style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#767676;flex:1;min-width:180px">admin token<br><input id="opTok" type="password" style="margin-top:5px;padding:9px;border:1px solid #d8d8d8;width:100%;font-size:14px"></label>
+    <button class="btn" id="opGo" style="width:auto;padding:11px 18px">Move market</button>
+  </div>
+  <p class="muted" id="opMsg" style="margin-top:8px"></p>
+
+  <p class="foot" id="foot">…</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const nf = (n, d = 0) => Number(n).toLocaleString('en-CH', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const opTok = document.getElementById('opTok');
+opTok.value = localStorage.getItem('dlt_admin_token') || '';
+document.getElementById('opGo').onclick = async () => {
+  const sym = document.getElementById('opSym').value;
+  const price = Number(document.getElementById('opPrice').value);
+  const token = opTok.value.trim();
+  localStorage.setItem('dlt_admin_token', token);
+  const msg = document.getElementById('opMsg');
+  msg.textContent = 'moving…';
+  try {
+    const r = await fetch('/api/admin/market', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-admin-token': token },
+      body: JSON.stringify({ symbol: sym, price }),
+    });
+    const b = await r.json();
+    msg.textContent = b.ok ? `${sym} now $${price}. Reloading the numbers.` : 'refused: ' + (b.error || r.status);
+    if (b.ok) setTimeout(() => location.reload(), 1200);
+  } catch (e) { msg.textContent = 'failed: ' + e.message; }
+};
+
+fetch('/api/stats').then((r) => r.json()).then((s) => {
+  $('kpis').innerHTML = [
+    ['wallets', nf(s.wallets), ''],
+    ['interactions', nf(s.interactions), ''],
+    ['gas spent', s.gasEth < 1e-6 ? nf(s.gasWei) : nf(s.gasEth, 6), s.gasEth < 1e-6 ? 'wei' : 'ETH'],
+    ['gas in dollars', '$' + (s.gasUsd < 0.01 ? s.gasUsd.toFixed(8) : nf(s.gasUsd, 2)), ''],
+    ['tokens deployed', nf(s.tokensDeployed), ''],
+    ['punks minted', nf(s.punksMinted), ''],
+    ['value moved', nf(s.valueMoved, 1), 'VIB'],
+    ['fund nav', nf(s.etfNav), 'USD'],
+  ].map(([k, v, u]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+
+  // one bar per minute with any activity
+  const points = s.perMinute || [];
+  if (points.length) {
+    const max = Math.max(...points.map((p) => p.n));
+    const w = 800 / points.length;
+    $('chart').innerHTML = points.map((p, i) => {
+      const h = Math.max(2, (p.n / max) * 110);
+      return `<rect x="${(i * w).toFixed(1)}" y="${(120 - h).toFixed(1)}" width="${Math.max(1, w - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${p.n === max ? '#e30613' : '#1a1a1a'}"></rect>`;
+    }).join('');
+    $('chartNote').textContent = `${points.length} active minute${points.length === 1 ? '' : 's'}, peak ${max} interaction${max === 1 ? '' : 's'}${s.busiest ? ' at ' + new Date(s.busiest.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''}.`;
+  } else {
+    $('chartNote').textContent = 'No interactions recorded yet.';
+  }
+
+  $('types').innerHTML = Object.entries(s.byType).sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `<tr><td>${k}</td><td class="num">${nf(v)}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Nothing yet.</td></tr>';
+
+  const sel = document.getElementById('opSym');
+  if (sel && !sel.options.length) {
+    sel.innerHTML = (s.byType ? '' : '') + ['PVIDIA','NOOTROPIC','OPENPI','MATE','CHIPZ'].map((x) => `<option>${x}</option>`).join('');
+  }
+
+  $('chain').innerHTML = [
+    ['block height', nf(s.block)],
+    ['VIB supply', nf(s.vibSupply)],
+    ['USDL supply', nf(s.usdlSupply)],
+    ['fund shares outstanding', nf(s.etfShares)],
+    ['gas price', nf(s.gasPriceWei) + ' wei'],
+    ['ETH/USD (Chainlink)', '$' + nf(s.ethUsd, 2)],
+    ['transactions with a receipt', nf(s.gasTxs)],
+    ['most active wallet', s.topWallet ? s.topWallet.who.slice(0, 10) + '… · ' + s.topWallet.count + ' actions' : '—'],
+  ].map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('');
+
+  const dur = s.firstAt && s.lastAt ? Math.round((s.lastAt - s.firstAt) / 60000) : 0;
+  $('foot').innerHTML = `Generated ${new Date(s.generatedAt).toLocaleString('en-GB')} · session span ${dur} min · ${s.funded} of ${s.wallets} wallets funded · gas priced at $${nf(s.ethUsd, 2)}/ETH.<br>
+    Every figure is recomputed from the chain and the session ledger on load. <a href="/">Back to the lab</a>`;
+}).catch((e) => { $('kpis').innerHTML = '<div class="kpi"><div class="k">error</div><div class="v">' + e.message + '</div></div>'; });
+</script>
+</body>
+</html>

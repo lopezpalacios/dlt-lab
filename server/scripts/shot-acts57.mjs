@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle'] });
+const p = await (await b.newContext({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 180000 });
+await p.waitForTimeout(1200);
+const next = async () => { await p.waitForFunction(() => !document.getElementById('next').disabled, { timeout: 60000 }); await p.click('#next'); await p.waitForTimeout(600); };
+for (let i = 0; i < 4; i++) await next();
+await p.waitForTimeout(2000);
+console.log('act5 step:', await p.evaluate(() => document.querySelector('.slide.on').dataset.step), '| canvas:', await p.$eval('#flow3d5 canvas', () => true).catch(() => false));
+await p.screenshot({ path: 'act5scene.png', clip: { x: 0, y: 80, width: 1100, height: 620 } });
+await next(); await next();
+await p.waitForTimeout(2000);
+console.log('act7 step:', await p.evaluate(() => document.querySelector('.slide.on').dataset.step), '| canvas:', await p.$eval('#flow3d7 canvas', () => true).catch(() => false));
+await p.screenshot({ path: 'act7scene.png', clip: { x: 0, y: 80, width: 1100, height: 620 } });
+await b.close();

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DLT Lab</title>
+<style>
+  :root {
+    --ink: #1a1a1a; --body: #3f3f3f; --muted: #767676; --line: #e2e2e0;
+    --red: #e30613;
+    --font: "Frutiger", "Frutiger LT", "Frutiger Neue", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #ffffff; color: var(--ink); font-family: var(--font);
+    border-top: 6px solid var(--red);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .stage { width: 100vw; padding: 5vw 6vw; }
+  .kicker {
+    font-size: 13px; letter-spacing: 0.34em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 2vw;
+  }
+  .huge { font-size: 9vw; line-height: 0.95; letter-spacing: -0.035em; font-weight: 300; margin: 0; }
+  .num {
+    font-size: 16vw; line-height: 0.85; letter-spacing: -0.05em; font-weight: 200;
+    font-variant-numeric: tabular-nums;
+  }
+  .row { display: flex; gap: 7vw; align-items: flex-end; }
+  .lbl {
+    font-size: 14px; letter-spacing: 0.26em; text-transform: uppercase;
+    color: var(--muted); margin-top: 1.4vw;
+  }
+  .prices { display: flex; gap: 0; align-items: stretch; margin-top: 2vw; border-top: 1px solid var(--line); }
+  .prices > div { flex: 1; padding: 2.4vw 0 1vw; }
+  .prices > div + div { border-left: 1px solid var(--line); padding-left: 3vw; }
+  .p {
+    font-size: 8.5vw; line-height: 1; letter-spacing: -0.04em; font-weight: 200;
+    font-variant-numeric: tabular-nums;
+  }
+  .p.red { color: var(--red); }
+  .feed {
+    font-family: var(--mono); font-size: 14px; color: var(--muted);
+    line-height: 2; margin-top: 2.4vw; letter-spacing: 0.02em;
+  }
+  .rule { height: 1px; background: var(--line); margin: 2vw 0; }
+</style>
+</head>
+<body><div class="stage" id="stage"></div><script type="module" src="/screen.js"></script></body>
+</html>

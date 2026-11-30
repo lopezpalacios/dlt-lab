@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1100, height: 860 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 150000 });
+await p.mouse.move(5, 5);
+await p.waitForTimeout(1000);
+const chip = await p.$('.tourchip');
+const box = await chip.boundingBox();
+console.log('chip box:', JSON.stringify(box));
+await p.screenshot({ path: 'chip.png', clip: { x: 120, y: 200, width: 900, height: 170 } });
+await b.close();

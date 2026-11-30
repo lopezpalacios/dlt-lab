@@ -1,0 +1,17 @@
+{
+  "name": "alpine-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env src/index.mjs",
+    "deploy": "node --env-file=.env scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@walletconnect/ethereum-provider": "^2.26.0",
+    "playwright-core": "^1.65.1",
+    "viem": "^2.58.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 2 })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 120)));
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 150000 });
+await p.waitForTimeout(1200);
+await p.mouse.move(5, 5);
+await p.waitForTimeout(300);
+await p.screenshot({ path: 'shot-send.png', clip: { x: 0, y: 300, width: 1000, height: 420 } });
+console.log('scan in group:', await p.$eval('.inputgroup #scan', () => true).catch(() => false));
+await b.close();

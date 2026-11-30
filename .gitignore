@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# secrets and session data
+.env
+.env.*
+!.env.example
+server/.env
+server/data/state.json
+*.key
+*.pem
+
+# build output
+contracts/out/
+contracts/cache/
+server/public/punk.js.bak
+*.tsbuildinfo
+
+# recordings and screenshots
+journey/
+journey2/
+stills/
+stills2/
+*.mp4
+*.png
+*.jpg
+*.webp
+!docs/*.png
+
+# os
+.DS_Store

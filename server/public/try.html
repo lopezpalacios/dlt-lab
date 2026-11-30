@@ -1,0 +1,2324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vibranium · DLT Lab</title>
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: #fff; }
+
+  .top { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 16px 26px; border-bottom: 1px solid #e5e5e5; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 26px; height: 26px; display: block; }
+  .brand .name { letter-spacing: .18em; font-size: 12px; font-weight: 600; }
+  .top a .short { display: none; }
+  .top a.toplink { color: #1a1a1a; }
+  .top a { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #767676; text-decoration: none; }
+
+  .bar { flex: 0 0 auto; min-height: 52px; background: #fff; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; padding: 11px 26px; border-bottom: 1px solid #e5e5e5; }
+  .bar[hidden] { display: none; }
+  .tok { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+  .tok:hover .v, a#addr:hover { color: #e30613; }
+  a#addr { text-decoration: none; color: inherit; }
+  .tok img { width: 24px; height: 24px; display: block; }
+  .tok .v { font-variant-numeric: tabular-nums; font-size: 20px; line-height: 1; transition: color .25s ease; }
+  .tok .v.changed { color: #e30613; }
+  .tok .sym { font-size: 10px; letter-spacing: .18em; color: #767676; }
+  .cell { display: flex; flex-direction: column; gap: 3px; }
+  .cell .k { display: flex; align-items: center; gap: 4px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #767676; }
+  .cell .v { font-variant-numeric: tabular-nums; font-size: 15px; }
+
+  main { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+  .slide { position: absolute; inset: 0; overflow-y: auto; padding: 36px 26px 96px; display: none; }
+  .slide.on { display: block; }
+  .inner { max-width: 660px; margin: 0 auto; }
+  .eyebrow { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #e30613; margin-bottom: 10px; display: flex; align-items: center; gap: 9px; }
+  .rail {
+    position: fixed; left: calc(50% - 550px); top: 148px; bottom: 78px; width: 300px;
+    border-right: 1px solid #e5e5e5; padding: 18px 16px 10px; overflow: hidden;
+    display: none; flex-direction: column; background: #fff; z-index: 30;
+  }
+  .railhead { display: flex; align-items: baseline; justify-content: space-between; }
+  .railhead .rl { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #1a1a1a; }
+  .railhead .live { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #767676; display: inline-flex; align-items: center; gap: 5px; }
+  .railhead .live i { width: 5px; height: 5px; background: #1a7f37; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .railfilters { display: flex; gap: 6px; margin: 12px 0 8px; }
+  .railfilters .chip {
+    font: inherit; font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+    padding: 4px 9px; border: 1px solid #e0e0e0; background: #fff; color: #767676; cursor: pointer;
+  }
+  .railfilters .chip.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+  .raillist { flex: 1; overflow-y: auto; margin: 4px -4px 0; }
+  .raillist .empty { font-size: 11px; color: #999; padding: 12px 4px; }
+  .rrow { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; padding: 8px 4px; border-bottom: 1px solid #f2f2f2; text-decoration: none; color: inherit; }
+  .rrow:hover { background: #fafafa; }
+  .ract { font-size: 12px; color: #1a1a1a; letter-spacing: -.01em; }
+  .ract .dir { font-style: normal; font-size: 11px; margin-right: 4px; }
+  .ract .dir.in { color: #1a7f37; }
+  .ract .dir.out { color: #e30613; }
+  .rtime { font-size: 10px; color: #999; font-variant-numeric: tabular-nums; }
+  .rhash { font-size: 9.5px; color: #9a9a9a; letter-spacing: .04em; grid-column: 1 / -1; }
+  .rhash b { color: #1a7f37; font-weight: 400; }
+  .railfoot { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; padding-top: 10px; }
+  .railtoggle { display: none; }
+
+  @media (min-width: 1280px) {
+    .rail { display: flex; }
+    .slide .inner { display: grid; grid-template-columns: 300px minmax(0, 1fr); max-width: 1100px; }
+    .slide .inner > * { grid-column: 2; }
+  }
+  @media (max-width: 1279px) {
+    .railtoggle {
+      display: inline-flex; position: fixed; right: 16px; bottom: 88px; z-index: 60;
+      background: #1a1a1a; color: #fff; border: 0; padding: 10px 14px; font: inherit;
+      font-size: 9px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
+    }
+    .rail.open { display: flex; left: auto; right: 0; top: 120px; bottom: 0; width: min(320px, 88vw); box-shadow: -12px 0 40px rgba(0,0,0,.18); z-index: 70; }
+  }
+
+  .eyebrow.title { font-size: 15px; letter-spacing: .26em; margin: 2px 0 18px; }
+  .eyebrow.title .mark { width: 22px; height: 22px; }
+  .mark { width: 18px; height: 18px; flex: 0 0 auto; overflow: visible; }
+  .mark rect, .mark circle, .mark path, .mark line { transform-box: fill-box; }
+
+  /* 01 split: a bar becoming three claims */
+  .m-split .a { animation: m-split 6s cubic-bezier(.6,0,.3,1) infinite; transform-origin: center; }
+  .m-split .a:nth-child(1) { animation-delay: 0s; }
+  .m-split .a:nth-child(2) { animation-delay: .18s; }
+  .m-split .a:nth-child(3) { animation-delay: .36s; }
+  @keyframes m-split { 0%,18%,100% { transform: translateX(0) } 42%,62% { transform: translateX(var(--dx)) } }
+
+  /* 02 gauge: the needle walking up to the limit */
+  .m-gauge .needle { animation: m-gauge 5.5s cubic-bezier(.5,0,.2,1) infinite; transform-origin: 12px 17px; }
+  @keyframes m-gauge { 0%,8% { transform: rotate(-52deg) } 46%,58% { transform: rotate(34deg) } 92%,100% { transform: rotate(-52deg) } }
+
+  /* 03 travel: one settlement hop */
+  .m-travel .dot { animation: m-travel 4.5s cubic-bezier(.55,0,.3,1) infinite; }
+  .m-travel .trail { animation: m-trail 4.5s linear infinite; }
+  @keyframes m-travel { 0% { transform: translateX(0) } 8%,14% { transform: translateX(0) } 55%,70% { transform: translateX(15px) } 92%,100% { transform: translateX(0) } }
+  @keyframes m-trail { 0%,8% { opacity: 0 } 20% { opacity: 1 } 55% { opacity: 1 } 70%,100% { opacity: 0 } }
+
+  /* 04 link: blocks joining up */
+  .m-link .b { animation: m-link 5s ease-in-out infinite; }
+  .m-link .b:nth-of-type(2) { animation-delay: .22s; }
+  .m-link .b:nth-of-type(3) { animation-delay: .44s; }
+  @keyframes m-link { 0%,10%,100% { opacity: .25 } 30%,70% { opacity: 1 } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark * { animation: none !important; }
+  }
+  h1 { font-weight: 300; font-size: 46px; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 14px; }
+  h2 { font-weight: 300; font-size: 30px; letter-spacing: -.02em; margin: 0 0 10px; }
+  .lede { font-size: 15.5px; color: #444; max-width: 560px; margin: 0 0 16px; line-height: 1.5; }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 120px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #767676; }
+
+  .challenge { border-left: 3px solid #e30613; background: #faf9f7; padding: 12px 16px; margin: 18px 0 0; }
+  .challenge .lab { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #e30613; margin-bottom: 6px; }
+  .challenge p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #222; }
+
+  .notice { border: 1px solid #1a1a1a; padding: 16px 18px; margin: 22px 0 16px; }
+  .notice h3 { margin: 0 0 10px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #e30613; }
+  .notice ul { margin: 0; padding-left: 16px; }
+  .notice li { font-size: 13px; line-height: 1.5; color: #333; margin-bottom: 6px; }
+  .ack { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #333; margin: 0 0 16px; cursor: pointer; }
+  .ack input { margin-top: 2px; width: 16px; height: 16px; accent-color: #e30613; }
+
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e5e5; display: flex; align-items: center; gap: 16px; padding: 12px 26px; }
+  .dots { display: flex; gap: 8px; margin-left: auto; margin-right: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #d6d6d6; }
+  .dot.on { background: #e30613; }
+  .nav .btn { width: auto; padding: 11px 22px; }
+  .nav .btn:disabled { opacity: .35; }
+
+  .modal { position: fixed; inset: 0; background: rgba(10,10,10,.72); display: flex; align-items: center; justify-content: center; z-index: 80; padding: 20px; }
+  .modal[hidden] { display: none; }
+  .modal.wide .modal-card { max-width: 680px; }
+  .modal-card { background: #fff; padding: 22px; width: 100%; max-width: 380px; border: 1px solid #1a1a1a; }
+  .modal-card video { width: 100%; display: block; background: #000; aspect-ratio: 1; object-fit: cover; }
+  .qrbox { display: flex; justify-content: center; padding: 6px 0 10px; }
+  .qrbox svg { width: 230px; height: 230px; display: block; }
+  .center { text-align: center; }
+  .addr { font-size: 11px; word-break: break-all; color: #555; margin: 6px 0 12px; }
+
+  .err { position: fixed; left: 0; right: 0; bottom: 62px; z-index: 45; margin: 0; background: #111; color: #fff; font-size: 13px; padding: 12px 26px; font-family: ui-monospace, monospace; }
+  .log { margin-top: 18px; font-size: 12.5px; }
+  .log a { color: #e30613; text-decoration: none; }
+
+  .txs { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .txs th { text-align: left; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #767676; font-weight: 500; padding: 0 10px 7px 0; border-bottom: 1px solid #e5e5e5; }
+  .txs td { font-size: 12.5px; padding: 9px 10px 9px 0; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  .txs td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .txs td.hash a { color: #e30613; text-decoration: none; font-family: ui-monospace, monospace; font-size: 11.5px; }
+  .txs td.addr { font-family: ui-monospace, monospace; font-size: 11.5px; color: #555; }
+  .txs .empty { color: #999; font-size: 12.5px; padding: 12px 0; }
+  .ok { color: #1a7f37; }
+
+  .status { position: fixed; left: 0; right: 0; bottom: 62px; background: #fff; border-top: 1px solid #e5e5e5; padding: 12px 26px 14px; z-index: 20; }
+  .status[hidden] { display: none; }
+  .status-row { display: flex; align-items: center; gap: 10px; max-width: 980px; margin: 0 auto; }
+  .spinner { width: 13px; height: 13px; border: 2px solid #e30613; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; flex: 0 0 auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status .txt { font-size: 13px; letter-spacing: .02em; }
+  .status .txt b { font-weight: 600; }
+  .status .secs { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 12px; color: #767676; }
+  .status-bar { height: 2px; background: #eee; margin: 9px auto 0; max-width: 980px; overflow: hidden; }
+  .status-fill { height: 100%; width: 6%; background: #e30613; transition: width .25s linear; }
+  .status.done .spinner { display: none; }
+  .status.done .status-fill { background: #1a7f37; }
+  .status.bad .spinner { display: none; }
+  .status.bad .status-fill { background: #e30613; }
+
+  .position { border: 1px solid #e5e5e5; padding: 16px 18px 14px; margin-top: 16px; }
+  .pstats { display: flex; gap: 28px; flex-wrap: wrap; }
+  .pstat { display: flex; flex-direction: column; gap: 4px; }
+  .pstat .k { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: #767676; }
+  .pstat .pv b { font-size: 22px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .pstat .pv i { font-style: normal; font-size: 10px; letter-spacing: .16em; color: #767676; margin-left: 4px; }
+  .gauge { margin-top: 30px; }
+  .track { position: relative; height: 12px; display: flex; }
+  .ltv-seg.safe { width: 60%; background: #1a7f37; }
+  .ltv-seg.warn { width: 20%; background: #d97706; }
+  .ltv-seg.danger { width: 20%; background: #e30613; }
+  .ltv-limit { position: absolute; left: 80%; top: -9px; height: 30px; border-left: 1px dashed #111; opacity: .55; }
+  .ltv-marker { position: absolute; top: -7px; width: 2px; height: 26px; background: #111; transition: left .45s ease; }
+  .ltv-marker b { position: absolute; top: -19px; left: 50%; transform: translateX(-50%); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .legend { display: flex; justify-content: space-between; margin-top: 9px; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: #9a9a9a; }
+  .riskline { margin: 12px 0 0; font-size: 13px; color: #333; }
+  .riskline b { color: #111; }
+
+  .legal { margin-top: 22px; border-top: 1px solid #e5e5e5; padding-top: 12px; }
+  .legal summary { cursor: pointer; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #767676; outline-offset: 4px; }
+  .legal summary:hover { color: #e30613; }
+  .legal p { font-size: 11.5px; line-height: 1.65; color: #666; margin: 10px 0 0; max-width: 700px; }
+  .legal b { color: #444; }
+  .legal .build { color: #b3b3b3; font-size: 10.5px; letter-spacing: .08em; margin-top: 14px; }
+
+  .sendgrid { display: grid; grid-template-columns: 1fr 150px; gap: 12px; align-items: end; }
+  .inputgroup { display: flex; align-items: stretch; border: 1px solid #d8d8d8; background: #fff; }
+  .inputgroup input { border: 0; flex: 1; min-width: 0; padding: 15px 14px; font-size: 15px; outline: none; background: transparent; }
+  .inputgroup:focus-within { border-color: #1a1a1a; }
+  .inlinebtn { border: 0; border-left: 1px solid #e5e5e5; background: #fff; width: 54px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1a1a1a; }
+  .inlinebtn:hover { background: #f6f5f3; color: #e30613; }
+  .inlinebtn:active { transform: translateY(1px); }
+  .sendactions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .sendactions .btn { width: auto; padding: 16px 26px; }
+  .sendactions #send { min-width: 210px; }
+  @media (max-width: 620px) { .sendgrid { grid-template-columns: 1fr; } }
+
+  .sel { width: 100%; padding: 9px 10px; border: 1px solid #d8d8d8; font: inherit; font-size: 13px; background: #fff; margin-bottom: 10px; }
+  .lbl { display: block; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #767676; }
+  .lbl input { width: 100%; margin-top: 3px; padding: 6px 7px; border: 1px solid #d8d8d8; font: inherit; font-size: 12px; letter-spacing: 0; text-transform: none; color: #1a1a1a; }
+  .cardgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cardgrid .wide { grid-column: 1 / -1; }
+  .cardpreview { margin-top: 12px; border: 6px solid #e8c85a; background: #fdf8e8; padding: 10px; }
+  .cardpreview .cphb { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #555; }
+  .cardpreview .cpname { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 2px 0 8px; }
+  .cardpreview .cpart { height: 96px; background: linear-gradient(135deg, #f0a14a, #e8542e); border: 2px solid #1a1a1a; margin-bottom: 8px; }
+  .cardpreview .cprow { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; padding: 4px 0; border-bottom: 1px solid #e2d9bd; }
+  .cardpreview .cprow em { font-style: normal; font-size: 20px; font-weight: 700; }
+  .cardpreview .cpmeta { display: flex; justify-content: space-between; font-size: 10px; color: #555; padding-top: 6px; }
+
+  .mintgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+  .mintcard { border: 1px solid #e5e5e5; padding: 16px; display: flex; flex-direction: column; }
+  .mintcard .field label { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: #767676; }
+  .mintcard input { width: 100%; margin-top: 5px; }
+  .mintout { margin-top: 12px; font-size: 12px; color: #555; line-height: 1.55; word-break: break-all; }
+  .mintout a { color: #e30613; }
+  .punkframe { border: 1px solid #e5e5e5; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; background: #fbfbfb; }
+  .punkframe span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #aaa; }
+  .punkframe img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+  @media (max-width: 720px) { .mintgrid { grid-template-columns: 1fr; } }
+
+  .toasts { position: fixed; right: 18px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 65; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+  .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #1a1a1a; border-left: 3px solid #e30613; padding: 10px 12px; min-width: 230px; max-width: 320px; transform: translateY(8px); opacity: 0; transition: all .25s ease; box-shadow: 5px 5px 0 rgba(10,10,10,.08); }
+  .toast.on { transform: none; opacity: 1; }
+  .toast b { display: block; font-size: 14px; }
+  .toast span { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #767676; margin-top: 2px; }
+  .toast a { margin-left: auto; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #e30613; text-decoration: none; }
+  @media (max-width: 720px) {
+    .toasts { left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom)); align-items: stretch; }
+    .toast { min-width: 0; max-width: none; }
+  }
+
+  .tourchip { margin-left: auto; border: 0; background: none; padding: 0; font-family: var(--font); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #b3b3b3; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .tourchip:hover { color: #e30613; }
+
+  .tourbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #1a1a1a; background: #fff; padding: 6px 10px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; color: #1a1a1a; font-family: var(--font); }
+  .tourbtn:hover { background: #1a1a1a; color: #fff; }
+  .tourbtn .ico { color: inherit; }
+
+  .tour { position: fixed; inset: 0; z-index: 70; }
+  .tour[hidden] { display: none; }
+  .tour-spot { position: absolute; border-radius: 2px; box-shadow: 0 0 0 9999px rgba(10,10,10,.55); outline: 2px solid #e30613; outline-offset: 0; transition: all .25s ease; }
+  .tour-bubble { position: absolute; width: 320px; max-width: calc(100vw - 28px); background: #fff; border: 1px solid #1a1a1a; padding: 16px 16px 14px; box-shadow: 8px 8px 0 rgba(10,10,10,.12); }
+  .tour-count { font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: #e30613; margin-bottom: 8px; }
+  .tour-bubble h4 { margin: 0 0 7px; font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+  .tour-bubble p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; color: #333; }
+  .tour-expect { color: #767676 !important; font-size: 12px !important; border-left: 2px solid #e30613; padding-left: 9px; }
+  .tour-expect b { color: #1a1a1a; }
+  .tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .tour-actions .btn { width: auto; padding: 9px 14px; font-size: 10px; }
+  .tour-skip { margin-left: auto; border: 0; background: none; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #767676; cursor: pointer; text-decoration: underline; }
+  .tour-arrow { position: absolute; width: 14px; height: 14px; background: #fff; border-left: 1px solid #1a1a1a; border-top: 1px solid #1a1a1a; transform: rotate(45deg); }
+  .tour-arrow.down { border-left: 0; border-top: 0; border-right: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; }
+
+  @media (max-width: 720px) {
+    .tourbtn span { display: none; }
+    .tourbtn { padding: 6px 8px; }
+    .tour-bubble { width: calc(100vw - 28px); padding: 14px; }
+    .tour-bubble h4 { font-size: 16px; }
+  }
+
+  .flowstage { position: relative; height: 250px; border: 1px solid #e5e5e5; background: #fff; overflow: hidden; }
+  .flowstage canvas { display: block; }
+  .fl { position: absolute; bottom: 12px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #767676; }
+  .fl.alice { left: 14px; color: #7b44c0; }
+  .fl.block { left: 50%; transform: translateX(-50%); }
+  .fl.bob { right: 14px; }
+  .flowcap { margin: 10px 0 26px; font-size: 12.5px; color: #666; max-width: 560px; }
+  @media (max-width: 620px) { .flowstage { height: 200px; } }
+
+  .swapcard { border: 1px solid #1a1a1a; padding: 16px; margin-top: 4px; }
+  .swaphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .dirtoggle { display: inline-flex; border: 1px solid #1a1a1a; }
+  .dirtoggle button { border: 0; background: #fff; padding: 8px 14px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; color: #555; }
+  .dirtoggle button.on { background: #1a1a1a; color: #fff; }
+  .fee { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #767676; }
+  .swapgrid { display: grid; grid-template-columns: 1fr 30px 1fr; gap: 8px; align-items: end; }
+  .amountrow { display: flex; align-items: baseline; gap: 8px; border: 1px solid #d8d8d8; padding: 10px 12px; }
+  .amountrow input { border: 0; outline: none; font-size: 24px; font-weight: 300; width: 100%; font-variant-numeric: tabular-nums; padding: 0; }
+  .amountrow b { font-size: 24px; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .amountrow span { font-size: 10px; letter-spacing: .16em; color: #767676; }
+  .arrowcol { display: flex; justify-content: center; padding-bottom: 14px; }
+  .swapmeta { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 14px; font-size: 11px; color: #767676; }
+  .swapmeta b { color: #111; font-variant-numeric: tabular-nums; }
+  .pools td:first-child { font-family: inherit; }
+  .copybtn { border: 0; background: transparent; padding: 2px 4px; cursor: pointer; color: #b3b3b3; vertical-align: middle; }
+  .copybtn:hover { color: #e30613; }
+  .copybtn.done { color: #1a7f37; }
+
+  .mintcell { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+  .mintcell input { width: 64px; padding: 6px 8px; border: 1px solid #d8d8d8; font: inherit; font-size: 12px; text-align: right; }
+  .mintcell button { border: 1px solid #1a1a1a; background: #fff; font: inherit; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 7px 9px; cursor: pointer; }
+  .mintcell button:hover { background: #1a1a1a; color: #fff; }
+
+  .weights { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
+  .wrow { display: flex; align-items: center; gap: 10px; font-size: 10.5px; letter-spacing: .06em; }
+  .wrow span:first-child { width: 74px; color: #555; }
+  .wbar { flex: 1; height: 6px; background: #eee; }
+  .wbar i { display: block; height: 100%; background: #1a1a1a; }
+  .wrow span:last-child { width: 40px; text-align: right; font-variant-numeric: tabular-nums; color: #767676; }
+
+  .pools .tag { display: inline-block; margin-left: 6px; font-size: 8.5px; letter-spacing: .14em; color: #e30613; border: 1px solid #e30613; padding: 1px 4px; vertical-align: 1px; }
+
+  .contract { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid #e5e5e5; padding: 12px 14px; margin-top: 18px; background: #fff; }
+  .contract .who { display: flex; flex-direction: column; gap: 3px; margin-right: auto; }
+  .contract .who .k { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: #767676; }
+  .contract .who .a { font-family: ui-monospace, monospace; font-size: 11.5px; color: #444; }
+  .contract .who .a a { color: #444; text-decoration: none; }
+  .contract .who .a a:hover { color: #e30613; }
+  .contract .btn { width: auto; padding: 9px 14px; font-size: 10.5px; }
+  .contract .ai { border: 1px solid #e30613; color: #e30613; background: #fff; }
+
+  .jsonview { background: #0f0e13; border: 1px solid #262330; max-height: 52vh; overflow: auto; margin: 12px 0 0; }
+  .jsonview pre { margin: 0; padding: 14px 14px 20px 52px; background: transparent; }
+  .jsonview code { color: #ece9f2; font-size: 11.5px; line-height: 18px; white-space: pre-wrap; word-break: break-word; }
+  .jsonview pre.line-numbers, .jsonview pre.line-numbers > code { white-space: pre-wrap; word-break: break-word; }
+  .jsonview .token.property { color: #b48ce8; }
+  .jsonview .token.string { color: #7ed99b; }
+  .jsonview .token.number { color: #ff5a5f; }
+  .jsonview .token.boolean, .jsonview .token.null { color: #ffd166; }
+  .jsonview .line-numbers .line-numbers-rows { left: -52px; border-right-color: #262330; }
+  .jsonview .line-numbers-rows > span:before { color: #4a4656; }
+  .jsonmeta { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .jsonmeta .btn { width: auto; padding: 8px 12px; font-size: 9.5px; }
+  .jsonmeta code { font-size: 10.5px; color: #767676; word-break: break-all; }
+  .linkbtn { border: 0; background: none; padding: 0; font: inherit; color: #e30613; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  .typed { font-size: 14.5px; line-height: 1.6; color: #222; min-height: 120px; margin: 10px 0 0; white-space: pre-wrap; }
+  .typed::after { content: "▍"; color: #e30613; animation: blink 1s step-end infinite; }
+  .typed.done::after { content: ""; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .mocknote { font-size: 10.5px; color: #9a9a9a; margin: 14px 0 0; letter-spacing: .02em; }
+
+  .ico { width: 15px; height: 15px; flex: 0 0 auto; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ico.sm { width: 13px; height: 13px; }
+  .ico.lg { width: 18px; height: 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .iconbtn { width: 30px; height: 30px; border: 1px solid #d8d8d8; background: #fff; border-radius: 50%; font-size: 14px; line-height: 1; color: #444; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .iconbtn:hover { border-color: #e30613; color: #e30613; }
+  .drawer .iconbtn, .drawer .themebtn { background: transparent; border-color: var(--chrome-line); color: var(--chrome-fg); }
+  .drawer .themebtn { height: 30px; padding: 0 12px; border: 1px solid var(--chrome-line); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; background: transparent; color: var(--chrome-fg); }
+  .drawer .themebtn.accent { border-color: #e30613; color: #e30613; }
+  .drawer .themebtn.accent:hover { background: #e30613; color: #fff; }
+  .iconbtn.spin { animation: spin .8s linear infinite; }
+
+  .audit-tab { position: fixed; right: 0; top: 44%; transform: rotate(180deg); writing-mode: vertical-rl; background: #111; color: #fff; border: 0; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; padding: 16px 9px; cursor: pointer; z-index: 40; }
+  .audit-tab:hover { background: #e30613; }
+
+  .drawer {
+    --code-bg: #fbfbfb; --code-fg: #24292f; --code-comment: #8a8a8a; --code-kw: #7B44C0;
+    --code-str: #1a7f37; --code-num: #e30613; --code-gutter: #c2c2c2; --code-line: #e8e8e8;
+    --chrome-bg: #ffffff; --chrome-fg: #1a1a1a; --chrome-line: #e5e5e5; --chrome-dim: #767676;
+  }
+  /* only the code chunk goes dark; the drawer chrome stays light */
+  .drawer.dark {
+    --code-bg: #0f0e13; --code-fg: #ece9f2; --code-comment: #8b8794; --code-kw: #b48ce8;
+    --code-str: #7ed99b; --code-num: #ff5a5f; --code-gutter: #46424f; --code-line: #262330;
+  }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 94vw); background: var(--chrome-bg); color: var(--chrome-fg); border-left: 1px solid var(--chrome-line); box-shadow: -20px 0 40px rgba(0,0,0,.08); transform: translateX(102%); transition: transform .28s ease; z-index: 60; display: flex; flex-direction: column; }
+  .drawer.on { transform: none; }
+  .drawer-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 20px 12px; border-bottom: 1px solid var(--chrome-line); }
+  .drawer-head h3 { margin: 2px 0 0; font-size: 18px; font-weight: 400; letter-spacing: -.01em; color: var(--chrome-fg); }
+  .drawer-tabs { display: flex; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--chrome-line); }
+  .drawer-tabs button { border: 1px solid var(--chrome-line); background: transparent; padding: 6px 12px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; color: var(--chrome-dim); }
+  .drawer-tabs button.on { background: var(--chrome-fg); color: var(--chrome-bg); border-color: var(--chrome-fg); }
+  .drawer-body { flex: 1; overflow: auto; background: var(--code-bg); }
+  .drawer-body pre { margin: 0; }
+  code[class*="language-"], pre[class*="language-"] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 19px; color: var(--code-fg); background: transparent; }
+  .token.comment { color: var(--code-comment); font-style: italic; }
+  .token.keyword, .token.builtin { color: var(--code-kw); }
+  .token.string { color: var(--code-str); }
+  .token.number { color: var(--code-num); }
+  .token.function { color: var(--code-fg); font-weight: 600; }
+  .token.punctuation { color: var(--code-comment); }
+  pre.line-numbers { position: relative; padding: 16px 16px 24px 52px; counter-reset: linenumber; }
+  pre.line-numbers > code { position: relative; white-space: pre; }
+  .line-numbers .line-numbers-rows { position: absolute; pointer-events: none; top: 0; left: -52px; width: 40px; border-right: 1px solid var(--code-line); padding-top: 0; }
+  .line-numbers-rows > span { display: block; counter-increment: linenumber; line-height: 19px; }
+  .line-numbers-rows > span:before { content: counter(linenumber); display: block; padding-right: 10px; text-align: right; color: var(--code-gutter); font-size: 10.5px; }
+  .bad { color: #e30613; }
+  .kicker { font-size: 13px; color: #666; }
+  .big { font-size: 56px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+
+  @media (max-width: 620px) {
+    h1 { font-size: 34px; }
+    h2 { font-size: 27px; }
+    .slide { padding: 34px 18px 110px; }
+    .bar { padding: 10px 18px; gap: 14px; }
+  }
+
+  /* ---------------------------------------------------------------- mobile */
+  @media (max-width: 720px) {
+    .top { padding: 12px 16px; }
+    .brand .name { font-size: 10px; letter-spacing: .1em; white-space: nowrap; }
+    .brand img { width: 22px; height: 22px; }
+    .top a { font-size: 9.5px; letter-spacing: .1em; white-space: nowrap; }
+    .top a .full { display: none; }
+    .top a .short { display: inline; }
+
+    .bar { gap: 9px 14px; padding: 9px 16px; flex-wrap: wrap; row-gap: 9px; min-height: 0; height: auto; align-content: flex-start; }
+    .bar .cell:nth-of-type(1) { order: 3; }
+    #refresh { order: 6; margin-left: auto; }
+    .tok .v { font-size: 17px; }
+    .tok img { width: 20px; height: 20px; }
+    .cell .v { font-size: 13px; }
+    .cell .k { font-size: 9px; letter-spacing: .14em; }
+    #refresh { width: 26px; height: 26px; flex: 0 0 auto; }
+
+    .audit-tab { display: none; }
+
+    .slide { padding: 22px 16px 96px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 26px; }
+    .lede { font-size: 15px; }
+
+    .sendgrid { grid-template-columns: 1fr; gap: 10px; }
+    .inputgroup input { font-size: 16px; padding: 13px 12px; }
+    .field input { font-size: 16px; }
+    .sendactions .btn { flex: 1 1 auto; min-width: 140px; padding: 14px 18px; }
+
+    .swapgrid { grid-template-columns: 1fr; gap: 6px; }
+    .arrowcol { padding: 0; transform: rotate(90deg); height: 22px; }
+    .amountrow { padding: 9px 11px; }
+    .amountrow input, .amountrow b { font-size: 21px; }
+    .swaphead { flex-wrap: wrap; gap: 8px; }
+    .dirtoggle button { padding: 7px 10px; font-size: 9px; letter-spacing: .1em; }
+    .fee { font-size: 9px; }
+
+    .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
+    .tablewrap .txs { min-width: 520px; }
+    .txs th { font-size: 8.5px; letter-spacing: .12em; }
+    .txs td { font-size: 11.5px; }
+
+    .pstats { gap: 16px; }
+    .pstat .pv b { font-size: 18px; }
+    .position { padding: 14px 14px 12px; }
+    .legend { font-size: 8px; letter-spacing: .06em; }
+
+    .flowstage { height: 190px; }
+    .rail {
+    position: fixed; left: calc(50% - 550px); top: 148px; bottom: 78px; width: 300px;
+    border-right: 1px solid #e5e5e5; padding: 18px 16px 10px; overflow: hidden;
+    display: none; flex-direction: column; background: #fff; z-index: 30;
+  }
+  .railhead { display: flex; align-items: baseline; justify-content: space-between; }
+  .railhead .rl { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #1a1a1a; }
+  .railhead .live { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #767676; display: inline-flex; align-items: center; gap: 5px; }
+  .railhead .live i { width: 5px; height: 5px; background: #1a7f37; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .railfilters { display: flex; gap: 6px; margin: 12px 0 8px; }
+  .railfilters .chip {
+    font: inherit; font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+    padding: 4px 9px; border: 1px solid #e0e0e0; background: #fff; color: #767676; cursor: pointer;
+  }
+  .railfilters .chip.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+  .raillist { flex: 1; overflow-y: auto; margin: 4px -4px 0; }
+  .raillist .empty { font-size: 11px; color: #999; padding: 12px 4px; }
+  .rrow { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; padding: 8px 4px; border-bottom: 1px solid #f2f2f2; text-decoration: none; color: inherit; }
+  .rrow:hover { background: #fafafa; }
+  .ract { font-size: 12px; color: #1a1a1a; letter-spacing: -.01em; }
+  .ract .dir { font-style: normal; font-size: 11px; margin-right: 4px; }
+  .ract .dir.in { color: #1a7f37; }
+  .ract .dir.out { color: #e30613; }
+  .rtime { font-size: 10px; color: #999; font-variant-numeric: tabular-nums; }
+  .rhash { font-size: 9.5px; color: #9a9a9a; letter-spacing: .04em; grid-column: 1 / -1; }
+  .rhash b { color: #1a7f37; font-weight: 400; }
+  .railfoot { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; padding-top: 10px; }
+  .railtoggle { display: none; }
+
+  @media (min-width: 1280px) {
+    .rail { display: flex; }
+    .slide .inner { display: grid; grid-template-columns: 300px minmax(0, 1fr); max-width: 1100px; }
+    .slide .inner > * { grid-column: 2; }
+  }
+  @media (max-width: 1279px) {
+    .railtoggle {
+      display: inline-flex; position: fixed; right: 16px; bottom: 88px; z-index: 60;
+      background: #1a1a1a; color: #fff; border: 0; padding: 10px 14px; font: inherit;
+      font-size: 9px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
+    }
+    .rail.open { display: flex; left: auto; right: 0; top: 120px; bottom: 0; width: min(320px, 88vw); box-shadow: -12px 0 40px rgba(0,0,0,.18); z-index: 70; }
+  }
+
+  .eyebrow.title { font-size: 12px; letter-spacing: .16em; }
+    .fl { font-size: 8.5px; letter-spacing: .12em; }
+
+    .nav { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+    .nav .btn { padding: 12px 16px; font-size: 11px; }
+    .dots { gap: 6px; margin-right: 0; }
+    .dot { width: 6px; height: 6px; }
+
+    .status { bottom: calc(60px + env(safe-area-inset-bottom)); padding: 10px 16px 12px; }
+    .err { bottom: calc(60px + env(safe-area-inset-bottom)); padding: 10px 16px; font-size: 11.5px; }
+
+    .drawer { width: 100vw; }
+    .drawer-head { padding: 14px 14px 10px; }
+    .drawer-tabs { padding: 8px 14px; }
+    .drawer-tabs button { padding: 5px 9px; font-size: 9.5px; }
+    .drawer .themebtn { height: 26px; padding: 0 9px; font-size: 9px; letter-spacing: .1em; }
+    code[class*="language-"], pre[class*="language-"] { font-size: 10.5px; line-height: 17px; }
+    .line-numbers-rows > span { line-height: 17px; }
+
+    .modal-card { max-width: 100%; padding: 16px; }
+    .qrbox svg { width: 200px; height: 200px; }
+
+    .contract { padding: 11px 12px; gap: 8px; }
+    .contract .who .a { font-size: 10.5px; word-break: break-all; }
+    .contract .btn { padding: 8px 11px; font-size: 9.5px; }
+  }
+</style>
+</head>
+<body>
+  <aside class="rail" id="rail" aria-label="Wallet ledger">
+    <div class="railhead">
+      <span class="rl">Ledger</span>
+      <span class="live"><i></i>live</span>
+    </div>
+    <div class="railfilters">
+      <button class="chip on" data-f="all">all</button>
+      <button class="chip" data-f="out">out</button>
+      <button class="chip" data-f="in">in</button>
+    </div>
+    <div class="raillist" id="railList"><p class="empty">Nothing yet.</p></div>
+    <div class="railfoot"><span id="railCount">0</span> entries · this wallet only</div>
+  </aside>
+  <button class="railtoggle" id="railToggle">Ledger</button>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M22 10s-2.005-2.7318-3.6338-4.3618S14.4864 3 12 3c-4.9706 0-9 4.0294-9 9s4.0294 9 9 9c4.1031 0 7.5649-2.7457 8.6482-6.5M22 10V4m0 6h-6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M2 8.3772c0-.3503 0-.5255.0146-.673.141-1.423 1.2667-2.5486 2.6896-2.6896C4.8517 5 5.0364 5 5.4056 5c.1423 0 .2134 0 .2738-.0037A2 2 0 0 0 7.414 3.746c.0226-.0561.0437-.1194.0859-.246s.0633-.1899.0859-.246a2 2 0 0 1 1.7347-1.2503C9.381 2 9.4477 2 9.5811 2h4.8378c.1334 0 .2001 0 .2605.0037a2 2 0 0 1 1.7347 1.2503c.0226.0561.0437.1194.0859.246s.0633.1899.0859.246a2 2 0 0 0 1.7347 1.2503C18.381 5 18.4521 5 18.5944 5c.3692 0 .5539 0 .7014.0146 1.4229.141 2.5486 1.2667 2.6896 2.6896.0146.1475.0146.3227.0146.673V16.2c0 1.6802 0 2.5202-.327 3.162a3 3 0 0 1-1.311 1.311C19.7202 21 18.8802 21 17.2 21H6.8c-1.6802 0-2.5202 0-3.162-.327a3 3 0 0 1-1.311-1.311C2 18.7202 2 17.8802 2 16.2z"/><path d="M12 16.5c2.2091 0 4-1.7909 4-4s-1.7909-4-4-4-4 1.7909-4 4 1.7909 4 4 4"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M7 12h5v5m-8.99-5H3m5.01 5H8m4.01 4H12m9.01-9H21M3 17h1.5m11-5h2M3 21h5m4-19v6m5.6 13h1.8c.5601 0 .8401 0 1.054-.109a1 1 0 0 0 .437-.437C21 20.2401 21 19.9601 21 19.4v-1.8c0-.5601 0-.8401-.109-1.054a1 1 0 0 0-.437-.437C20.2401 16 19.9601 16 19.4 16h-1.8c-.5601 0-.8401 0-1.054.109a1 1 0 0 0-.437.437C16 16.7599 16 17.0399 16 17.6v1.8c0 .5601 0 .8401.109 1.054a1 1 0 0 0 .437.437c.2139.109.4939.109 1.054.109m0-13h1.8c.5601 0 .8401 0 1.054-.109a1 1 0 0 0 .437-.437C21 7.24 21 6.96 21 6.4V4.6c0-.56 0-.84-.109-1.054a1 1 0 0 0-.437-.437C20.2401 3 19.9601 3 19.4 3h-1.8c-.5601 0-.8401 0-1.054.109a1 1 0 0 0-.437.437C16 3.76 16 4.04 16 4.6v1.8c0 .56 0 .84.109 1.054a1 1 0 0 0 .437.437C16.7599 8 17.0399 8 17.6 8m-13 0h1.8c.56 0 .84 0 1.054-.109a1 1 0 0 0 .437-.437C8 7.24 8 6.96 8 6.4V4.6c0-.56 0-.84-.109-1.054a1 1 0 0 0-.437-.437C7.24 3 6.96 3 6.4 3H4.6c-.56 0-.84 0-1.054.109a1 1 0 0 0-.437.437C3 3.76 3 4.04 3 4.6v1.8c0 .56 0 .84.109 1.054.0959.1882.2489.3411.437.437C3.76 8 4.04 8 4.6 8"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M14 2.2695v4.1306c0 .56 0 .84.109 1.054a1 1 0 0 0 .437.437C14.7599 8 15.0399 8 15.6 8h4.1305M14 17.5l2.5-2.5-2.5-2.5m-4 0L7.5 15l2.5 2.5m10-7.5118V17.2c0 1.6802 0 2.5202-.327 3.162a3 3 0 0 1-1.311 1.311C17.7202 22 16.8802 22 15.2 22H8.8c-1.6802 0-2.5202 0-3.162-.327a3 3 0 0 1-1.311-1.311C4 19.7202 4 18.8802 4 17.2V6.8c0-1.6802 0-2.5202.327-3.162a3 3 0 0 1 1.311-1.311C6.2798 2 7.1198 2 8.8 2h3.2118c.7337 0 1.1006 0 1.4459.0829.3061.0735.5987.1947.8672.3592.3027.1855.5621.445 1.081.9638l3.1882 3.1882c.5189.5189.7783.7783.9638 1.081.1645.2685.2857.5611.3592.8672C20 8.8876 20 9.2545 20 9.9883"/></symbol>
+<symbol id="i-explain" viewBox="0 0 24 24"><path d="M15 16.5V19c0 .9319 0 1.3978-.1522 1.7654-.203.49-.5924.8794-1.0824 1.0824C13.3978 22 12.9319 22 12 22s-1.3978 0-1.7654-.1522a2 2 0 0 1-1.0824-1.0824C9 20.3978 9 19.9319 9 19v-2.5m6 0c2.6489-1.1573 4.5-3.9245 4.5-7C19.5 5.3579 16.1421 2 12 2S4.5 5.3579 4.5 9.5c0 3.0755 1.8511 5.8427 4.5 7m6 0H9"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7m0 0H7m10 0v10"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m7.5 12 3 3 6-6m5.5 3c0 5.5228-4.4772 10-10 10S2 17.5228 2 12 6.4772 2 12 2s10 4.4772 10 10"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M22 12c0 5.5228-4.4772 10-10 10S2 17.5228 2 12 6.4772 2 12 2s10 4.4772 10 10"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M11.9998 9v4m0 4h.01M10.6151 3.8917l-8.225 14.2066c-.4561.788-.6842 1.182-.6505 1.5054.0294.282.1772.5383.4065.7051.263.1912.7182.1912 1.6288.1912h16.4497c.9106 0 1.3658 0 1.6288-.1912a1 1 0 0 0 .4065-.7051c.0337-.3234-.1944-.7174-.6506-1.5054L13.3844 3.8917c-.4545-.7852-.6818-1.1777-.9783-1.3096a1 1 0 0 0-.8126 0c-.2966.1319-.5239.5244-.9784 1.3096"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0 7-7m-7 7-7-7"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0-7 7m7-7 7 7"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><path d="M15.9377 15.9377C19.3603 15.4795 22 12.548 22 9c0-3.866-3.134-7-7-7-3.548 0-6.4795 2.6397-6.9377 6.0623M16 15c0 3.866-3.134 7-7 7s-7-3.134-7-7 3.134-7 7-7 7 3.134 7 7"/></symbol>
+<symbol id="i-repay" viewBox="0 0 24 24"><path d="M2 10s2.005-2.7318 3.6338-4.3618S9.5136 3 12 3c4.9706 0 9 4.0294 9 9s-4.0294 9-9 9c-4.103 0-7.5649-2.7457-8.6482-6.5M2 10V4m0 6h6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M20 17H4m0 0 4-4m-4 4 4 4M4 7h16m0 0-4-4m4 4-4 4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M22 8.5H2m0 4h3.5467c.5402 0 .8103 0 1.0714.0466.2318.0413.458.1097.6738.204.2431.1061.4679.2559.9173.5556l.5816.3876c.4494.2997.6742.4495.9173.5556a3 3 0 0 0 .6738.204c.2611.0466.5312.0466 1.0714.0466h1.0934c.5402 0 .8103 0 1.0714-.0466a3 3 0 0 0 .6738-.204c.2431-.1061.4679-.2559.9173-.5556l.5816-.3876c.4494-.2997.6742-.4495.9173-.5556a3 3 0 0 1 .6738-.204c.2611-.0466.5312-.0466 1.0714-.0466H22M2 7.2v9.6c0 1.1201 0 1.6802.218 2.108.1917.3763.4977.6823.874.874C3.5198 20 4.08 20 5.2 20h13.6c1.1201 0 1.6802 0 2.108-.218a2 2 0 0 0 .874-.874C22 18.4802 22 17.9201 22 16.8V7.2c0-1.1201 0-1.6802-.218-2.108a2 2 0 0 0-.874-.874C20.4802 4 19.9201 4 18.8 4H5.2c-1.1201 0-1.6802 0-2.108.218a2 2 0 0 0-.874.874C2 5.5198 2 6.08 2 7.2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10m-6 10V4M6 20v-6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-7-7m7 7-7 7"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M4 12H2m4.3141-5.6859L4.9 4.9m12.786 1.4142L19.1001 4.9M6.3141 17.69 4.9 19.1042M17.686 17.69l1.4142 1.4142M22 12h-2m-3 0c0 2.7614-2.2386 5-5 5s-5-2.2386-5-5 2.2386-5 5-5 5 2.2386 5 5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M22 15.8442c-1.3134.594-2.7714.9246-4.3065.9246-5.7782 0-10.4623-4.6841-10.4623-10.4623 0-1.5351.3306-2.9931.9246-4.3065C4.5258 3.6416 2 7.2947 2 11.5377 2 17.3159 6.6841 22 12.4623 22c4.243 0 7.8961-2.5258 9.5377-6.1558"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M5 15c-.9319 0-1.3978 0-1.7654-.1522a2 2 0 0 1-1.0824-1.0824C2 13.3978 2 12.9319 2 12V5.2c0-1.1201 0-1.6802.218-2.108a2 2 0 0 1 .874-.874C3.5198 2 4.08 2 5.2 2H12c.9319 0 1.3978 0 1.7654.1522.49.203.8794.5924 1.0824 1.0824C15 3.6022 15 4.0681 15 5m-2.8 17h6.6c1.1201 0 1.6802 0 2.108-.218a2 2 0 0 0 .874-.874C22 20.4802 22 19.9201 22 18.8v-6.6c0-1.1201 0-1.6802-.218-2.108a2 2 0 0 0-.874-.874C20.4802 9 19.9201 9 18.8 9h-6.6c-1.1201 0-1.6802 0-2.108.218a2 2 0 0 0-.874.874C9 10.5198 9 11.0799 9 12.2v6.6c0 1.1201 0 1.6802.218 2.108.1917.3763.4977.6823.874.874.4278.218.9879.218 2.108.218"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m9 11.4999 2 2 4.5-4.5m4.5 3c0 4.9084-5.354 8.4784-7.302 9.6148-.2214.1292-.3321.1938-.4883.2273-.1213.026-.2981.026-.4194 0-.1562-.0335-.2669-.0981-.4883-.2273C9.354 20.4783 4 16.9083 4 11.9999V7.2175c0-.7995 0-1.1993.1308-1.543a2 2 0 0 1 .5469-.7891c.2758-.243.6501-.3834 1.3987-.6642l5.3618-2.0107c.2079-.078.3118-.1169.4188-.1324a1 1 0 0 1 .286 0c.107.0155.2109.0545.4188.1324l5.3618 2.0107c.7486.2808 1.1229.4211 1.3987.6642.2437.2148.4314.4856.5469.7892C20 6.0182 20 6.418 20 7.2175z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12c0 5.5228-4.4772 10-10 10m10-10c0-5.5228-4.4772-10-10-10m10 10h-4m-6 10C6.4772 22 2 17.5228 2 12m10 10v-4M2 12C2 6.4772 6.4772 2 12 2M2 12h4m6-10v4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 16v-4m0-4h.01M22 12c0 5.5228-4.4772 10-10 10S2 17.5228 2 12 6.4772 2 12 2s10 4.4772 10 10"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4.0934 12.6879c-.3488.4185-.5232.6278-.5258.8046a.5.5 0 0 0 .1856.3964c.1375.1111.41.1111.9548.1111H12l-1 8 8.9065-10.6879c.3488-.4185.5232-.6278.5259-.8046a.5.5 0 0 0-.1857-.3964C20.1092 10 19.8368 10 19.292 10H12z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 14.5001 9.6422 4.8211c.1312.0656.1968.0984.2656.1113a.5.5 0 0 0 .1844 0c.0688-.0129.1344-.0457.2656-.1113L22 14.5001m-20-5 9.6422-4.8211c.1312-.0656.1968-.0984.2656-.1113a.5.5 0 0 1 .1844 0c.0688.0129.1344.0457.2656.1113L22 9.5l-9.6422 4.8212c-.1312.0656-.1968.0984-.2656.1113a.5.5 0 0 1-.1844 0c-.0688-.0129-.1344-.0457-.2656-.1113z"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><path d="M21 5c0 1.6569-4.0294 3-9 3S3 6.6569 3 5m18 0c0-1.6568-4.0294-3-9-3S3 3.3432 3 5m18 0v14c0 1.66-4 3-9 3s-9-1.34-9-3V5m18 7c0 1.66-4 3-9 3s-9-1.34-9-3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4.9895c0-.9711 0-1.4567.2025-1.7244a1 1 0 0 1 .7379-.395c.335-.02.739.2494 1.5471.7881l10.5156 7.0104c.6677.4451 1.0015.6677 1.1178.9482a1 1 0 0 1 0 .7662c-.1163.2805-.4501.503-1.1178.9482L7.4875 20.3415c-.808.5387-1.212.8081-1.5471.7881a1 1 0 0 1-.738-.3949C5 20.467 5 19.9814 5 19.0103z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v1.2c0 1.6802 0 2.5202-.327 3.162a3 3 0 0 1-1.311 1.311C18.7202 21 17.8802 21 16.2 21H7.8c-1.6802 0-2.5202 0-3.162-.327a3 3 0 0 1-1.311-1.311C3 18.7202 3 17.8802 3 16.2V15m14-5-5 5m0 0-5-5m5 5V3"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v1.2c0 1.6802 0 2.5202-.327 3.162a3 3 0 0 1-1.311 1.311C18.7202 21 17.8802 21 16.2 21H7.8c-1.6802 0-2.5202 0-3.162-.327a3 3 0 0 1-1.311-1.311C3 18.7202 3 17.8802 3 16.2V15m14-7-5-5m0 0L7 8m5-5v12"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><path d="M2 12h20M2 12c0 5.5228 4.4772 10 10 10M2 12C2 6.4772 6.4772 2 12 2m10 10c0 5.5228-4.4772 10-10 10m10-10c0-5.5228-4.4772-10-10-10m0 0a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10m0-20a15.3 15.3 0 0 0-4 10 15.3 15.3 0 0 0 4 10"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m12.7076 18.3639-1.4143 1.4142c-1.9526 1.9527-5.1184 1.9527-7.071 0-1.9526-1.9526-1.9526-5.1184 0-7.071l1.4142-1.4142m12.7279 1.4142 1.4142-1.4142c1.9526-1.9527 1.9526-5.1185 0-7.0711s-5.1184-1.9526-7.071 0L11.2933 5.636m-2.7928 9.8639 7-7"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M8 3v18m8-18v18"/></symbol>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="m-split" viewBox="0 0 24 24">
+    <g class="m-split">
+      <rect class="a" style="--dx:-5px" x="3" y="8" width="5" height="8" fill="#e30613"/>
+      <rect class="a" style="--dx:0px" x="9.5" y="8" width="5" height="8" fill="#1a1a1a"/>
+      <rect class="a" style="--dx:5px" x="16" y="8" width="5" height="8" fill="#1a1a1a"/>
+    </g>
+  </symbol>
+  <symbol id="m-gauge" viewBox="0 0 24 24">
+    <path class="m-gauge" d="M4.5 17A8 8 0 1 1 19.5 17" fill="none" stroke="#1a1a1a" stroke-width="1.4"/>
+    <line class="needle" x1="12" y1="17" x2="12" y2="10" stroke="#e30613" stroke-width="1.8" stroke-linecap="square"/>
+    <circle cx="12" cy="17" r="1.4" fill="#1a1a1a"/>
+  </symbol>
+  <symbol id="m-travel" viewBox="0 0 24 24">
+    <line x1="3" y1="12" x2="21" y2="12" stroke="#d8d8d8" stroke-width="1.2"/>
+    <line class="trail" x1="3" y1="12" x2="9" y2="12" stroke="#e30613" stroke-width="1.6"/>
+    <circle class="dot" cx="4.5" cy="12" r="2.6" fill="#e30613"/>
+    <circle cx="19.5" cy="12" r="1.4" fill="#1a1a1a"/>
+    <circle cx="4.5" cy="12" r="1.4" fill="#1a1a1a"/>
+  </symbol>
+  <symbol id="m-link" viewBox="0 0 24 24">
+    <rect class="b" x="2.5" y="7" width="5" height="10" fill="#1a1a1a"/>
+    <rect class="b" x="9.5" y="7" width="5" height="10" fill="#1a1a1a"/>
+    <rect class="b" x="16.5" y="7" width="5" height="10" fill="#e30613"/>
+  </symbol>
+</svg>
+  <div class="top">
+    <div class="brand"><img src="/tokens/wakanda.svg" alt="" /><span class="name">VIBRANIUM DLT LAB</span></div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="tourbtn" id="tourBtn"><svg class="ico sm"><use href="#i-info"/></svg><span>Tutorial</span></button>
+      <a href="/stats" class="toplink">report</a>
+      <a href="/anim.html"><span class="full">the acts</span><span class="short">acts</span></a>
+    </div>
+  </div>
+
+  <div class="bar" id="bar" hidden>
+    <a class="tok" id="vibLink" target="_blank" rel="noopener" href="#"><img src="/tokens/vib.svg" alt="VIB" /><span class="v" id="vib">0</span><span class="sym">VIB</span></a>
+    <a class="tok" id="usdlLink" target="_blank" rel="noopener" href="#"><img src="/tokens/usdl.svg" alt="USDL" /><span class="v" id="usdl">0</span><span class="sym">USDL</span></a>
+    <div class="cell"><span class="k">price</span><span class="v" id="price">0</span></div>
+    <div class="cell"><span class="k">LTV</span><span class="v" id="ltv">0%</span></div>
+    <div class="cell"><span class="k"><svg class="ico sm" style="width:11px;height:11px"><use href="#i-zap"/></svg> gas</span><span class="v" id="gas">—</span></div>
+    <button class="iconbtn" id="refresh" title="Refresh balances" aria-label="Refresh balances"><svg class="ico"><use href="#i-refresh"/></svg></button>
+    <div class="cell" style="margin-left:auto"><span class="k">wallet</span><a class="v mono" id="addr" target="_blank" rel="noopener" href="#">…</a></div>
+  </div>
+
+  <main id="deck">
+    <!-- 0 -->
+    <section class="slide on" data-step="0">
+      <div class="inner">
+        <div class="eyebrow">Sepolia testnet</div>
+        <h1>Press start.</h1>
+        <p class="lede">A wallet with 100 VIB and 100 USDL, created in one click. Six acts, from splitting a gram to pricing a fund with an oracle, and every step is a real transaction.</p>
+
+        <div class="notice">
+          <h3>Testnet only</h3>
+          <ul>
+            <li><b>This runs on Sepolia.</b> The tokens are demo tokens with no market value and no backing.</li>
+            <li><b>Do not send real funds.</b> Nothing here should ever receive an asset you care about.</li>
+            <li><b>Your wallet is a burner.</b> Its key is generated on this server, kept for the demo, and may be deleted at any time.</li>
+            <li><b>Sepolia can reset.</b> Balances and history may disappear for reasons outside our control.</li>
+            <li><b>Nothing here is financial advice.</b> It is a classroom exercise.</li>
+            <li><b>Vibranium is fictional.</b> This lab is unaffiliated with Marvel and Disney.</li>
+          </ul>
+        </div>
+
+        <label class="ack"><input type="checkbox" id="ack" /> I understand this is a testnet demo, the wallet is a burner, and I must not send real funds.</label>
+        <button class="btn" id="start" style="width:240px" disabled>Create my wallet</button>
+
+        <details class="legal">
+          <summary>Full disclaimers</summary>
+          <p><b>No real value.</b> Everything on this page exists on a public test network. VIB and USDL are toy tokens minted for this exercise. They cannot be redeemed, sold, or exchanged for anything, and no person or entity owes you anything for holding them.</p>
+          <p><b>Burner wallets and keys.</b> The wallet is generated server side so that you do not need an extension to try the demo. The operator can see the private key for as long as the session exists. It is not a secure wallet, it is not your wallet, and it must never hold assets of value.</p>
+          <p><b>No warranty.</b> Provided as is, without warranty of any kind, express or implied, including fitness for a particular purpose. The demo may be interrupted, redeployed, or wiped without notice.</p>
+          <p><b>Not financial, investment, or legal advice.</b> The 60% and 80% parameters are illustrative. Leveraged positions can lose the entire collateral. Do not copy these numbers into anything real.</p>
+          <p><b>Liability.</b> To the maximum extent permitted by law, the authors and operators accept no liability for any loss arising from use of this demo, including funds sent to demo addresses by mistake.</p>
+          <p><b>Third party infrastructure.</b> Transactions are broadcast through a public RPC provider and settle on the Sepolia network. Their availability and data handling are outside our control.</p>
+          <p><b>Personal data.</b> No name, email, or account is requested. A session cookie and the generated wallet are stored. Do not enter personal data into any field.</p>
+          <p><b>Fictional reference.</b> Vibranium and Wakanda are fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
+          <p class="build">build 20261127-1429</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- 1 -->
+    <section class="slide" data-step="1">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#m-split"/></svg>Act 01 · Fractionality<button class="tourchip" data-tour="1">Tutorial</button></div>
+
+        <div class="flowwrap">
+          <div class="flowstage" id="flow3d">
+            <span class="fl alice">Alice signs</span>
+            <span class="fl block">sealed in a block</span>
+            <span class="fl bob">Bob receives</span>
+          </div>
+          <p class="flowcap">Alice signs the transfer. The network seals it into a block. Bob's balance changes, in that order, and nobody in between ever holds the money.</p>
+        </div>
+
+        <p class="lede">One vault holds the vibranium, and a token stands in for a slice of it. Send a fraction to the person beside you, and their balance changes while the bar stays exactly where it is.</p>
+
+        <div class="sendgrid">
+          <div class="field">
+            <label>recipient</label>
+            <div class="inputgroup">
+              <input id="to" placeholder="0x address, or scan theirs" />
+              <button class="inlinebtn" id="scan" title="Scan a wallet QR" aria-label="Scan a wallet QR">
+                <svg class="ico"><use href="#i-camera"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label>amount, VIB</label>
+            <input id="amt" value="12.5" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="sendactions">
+          <button class="btn" id="send"><svg class="ico"><use href="#i-arrow"/></svg>Send VIB</button>
+          <button class="btn ghost" id="myqr"><svg class="ico"><use href="#i-qr"/></svg>My QR</button>
+        </div>
+
+        <div class="challenge">
+          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
+          <p>Ask the person on your right to show their QR. Scan it, send 12.5 VIB, then read their balance in the bar. Nobody moved a bar of metal.</p>
+        </div>
+
+        <div class="contract">
+          <div class="who">
+            <span class="k">The contract behind this act · VIB token</span>
+            <span class="a"><a id="addrVib" target="_blank" rel="noopener" href="#">0x…</a> <svg class="ico sm" style="opacity:.45"><use href="#i-external"/></svg></span>
+          </div>
+          <button class="btn ghost" data-source="TokenFactory"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
+        </div>
+
+        
+
+              </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" data-step="2">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#m-gauge"/></svg>Act 02 · Collateral<button class="tourchip" data-tour="2">Tutorial</button></div>
+
+                <div class="flowwrap">
+          <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
+          <div class="flowstage" id="flow3d2">
+            <span class="fl alice">collateral</span>
+            <span class="fl block">80% liquidation</span>
+            <span class="fl bob">debt</span>
+          </div>
+          <p class="flowcap">Your collateral sits in the contract. The red line is where the loan becomes someone else's profit to close, and nobody has to decide that.</p>
+        </div>
+        <p class="lede">Deposit VIB and the contract will lend you USDL against it, up to 60% of its value. The price comes from the pool, not from a valuation committee. Above 80% anyone can liquidate you and keep a bonus.</p>
+
+        <div class="position">
+          <div class="pstats">
+            <div class="pstat"><span class="k">collateral</span><span class="pv"><b id="pColl">0</b><i>VIB</i></span></div>
+            <div class="pstat"><span class="k">value</span><span class="pv"><b id="pVal">0</b><i>USDL</i></span></div>
+            <div class="pstat"><span class="k">debt</span><span class="pv"><b id="pDebt">0</b><i>USDL</i></span></div>
+            <div class="pstat"><span class="k">can still borrow</span><span class="pv"><b id="pMax">0</b><i>USDL</i></span></div>
+          </div>
+
+          <div class="gauge">
+            <div class="track">
+              <div class="ltv-seg safe"></div><div class="ltv-seg warn"></div><div class="ltv-seg danger"></div>
+              <div class="ltv-limit"></div>
+              <div class="ltv-marker" id="gMarker" style="left:0%"><b id="gLabel">0%</b></div>
+            </div>
+            <div class="legend"><span>0%</span><span>60% borrow limit</span><span>80% liquidation</span><span>100%</span></div>
+          </div>
+
+          <p class="riskline" id="riskline">No collateral deposited yet.</p>
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <div class="field">
+            <label>deposit VIB</label>
+            <input id="dep" value="50" />
+          </div>
+          <div class="field">
+            <label>borrow USDL</label>
+            <input id="bor" value="10" />
+          </div>
+          <div class="field">
+            <label>withdraw VIB</label>
+            <input id="wd" value="10" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn ghost" id="deposit"><svg class="ico"><use href="#i-down"/></svg>Deposit</button>
+          <button class="btn" id="borrow"><svg class="ico"><use href="#i-coins"/></svg>Borrow</button>
+          <button class="btn ghost" id="withdraw"><svg class="ico"><use href="#i-up"/></svg>Withdraw</button>
+          <button class="btn ghost" id="repay"><svg class="ico"><use href="#i-repay"/></svg>Repay all</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="field" style="flex:2">
+            <label>liquidate a position</label>
+            <input id="liq" placeholder="0x address that is over 80%" />
+          </div>
+          <button class="btn ghost" id="liquidate" style="flex:0 0 150px"><svg class="ico"><use href="#i-warn"/></svg>Liquidate</button>
+        </div>
+
+        <div class="challenge">
+          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
+          <p>Deposit 50 VIB, then borrow the most the contract allows at the current price. Ask for one USDL more and read the sentence it gives you back.</p>
+        </div>
+
+        <div class="contract">
+          <div class="who">
+            <span class="k">The contract behind this act · VibraniumLending</span>
+            <span class="a"><a id="addrLending" target="_blank" rel="noopener" href="#">0x…</a> <svg class="ico sm" style="opacity:.45"><use href="#i-external"/></svg></span>
+          </div>
+          <button class="btn ghost" data-source="VibraniumLending"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-step="3">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#m-travel"/></svg>Act 03 · Settlement<button class="tourchip" data-tour="3">Tutorial</button></div>
+
+                <div class="flowwrap">
+          <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
+          <div class="flowstage" id="flow3d3">
+            <span class="fl" style="left:14px;color:#1a1a1a">USDL reserve</span>
+            <span class="fl block">one transaction, both legs</span>
+            <span class="fl" style="right:14px;color:#7b44c0">VIB reserve</span>
+          </div>
+          <p class="flowcap">Two coins cross at once: your USDL goes in, your VIB comes out. Both reserves move inside a single transaction, so there is no moment where one side has paid and the other has not.</p>
+        </div>
+        <p class="lede">One transaction takes your USDL and hands you VIB. No counterparty to pay you later, no escrow, no moment where one side has moved and the other has not. Either both legs land in the same block, or neither happens.</p>
+
+        <div class="swapcard">
+          <div class="swaphead">
+            <div class="dirtoggle" id="dirToggle">
+              <button class="on" data-dir="buy">USDL to VIB</button>
+              <button data-dir="sell">VIB to USDL</button>
+            </div>
+            <span class="fee" id="poolMeta">0.30% fee</span>
+          </div>
+
+          <div class="swapgrid">
+            <div class="field">
+              <label>you pay</label>
+              <div class="amountrow"><input id="amountIn" value="5" inputmode="decimal" /><span id="paySym">USDL</span></div>
+            </div>
+            <div class="arrowcol" aria-hidden="true">
+              <svg class="ico lg"><use href="#i-arrow"/></svg>
+            </div>
+            <div class="field">
+              <label>you receive</label>
+              <div class="amountrow"><b id="outAmt">—</b><span id="outSym">VIB</span></div>
+            </div>
+          </div>
+
+          <div class="swapmeta">
+            <span>impact <b id="impact">—</b></span>
+            <span>minimum out <b id="minOut">—</b></span>
+            <span>pool <b id="poolPrice">—</b></span>
+          </div>
+
+          <button class="btn" id="swapBtn" style="width:100%"><svg class="ico"><use href="#i-swap"/></svg>Swap</button>
+        </div>
+
+        <div class="challenge">
+          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
+          <p>Swap 5 USDL for VIB. Then read the transaction on Etherscan and notice that one hash moved both tokens. There is no second transaction to wait for, and no counterparty who could fail to pay.</p>
+        </div>
+        <div style="margin-top:20px">
+          <div class="eyebrow" style="margin-bottom:4px">Liquidity pools</div>
+          <table class="txs pools">
+            <thead><tr><th>pool</th><th>reserve 0</th><th>reserve 1</th><th>price</th><th>liquidity</th><th>fee</th></tr></thead>
+            <tbody id="poolBody"><tr><td colspan="6" class="empty">Reading pools…</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="contract">
+          <div class="who">
+            <span class="k">The contract behind this act · the pool that prices it</span>
+            <span class="a"><a id="addrPool" target="_blank" rel="noopener" href="#">0x…</a> <svg class="ico sm" style="opacity:.45"><use href="#i-external"/></svg></span>
+          </div>
+          <button class="btn ghost" data-source="Pool"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
+        </div>
+
+        
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" data-step="4">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#m-link"/></svg>Act 04 · Auditability<button class="tourchip" data-tour="4">Tutorial</button></div>
+
+                <div class="flowwrap">
+          <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
+          <div class="flowstage" id="flow3d4" style="height:190px">
+            <span class="fl block">each block commits to the one before</span>
+          </div>
+          <p class="flowcap">Every action is written into a block, and each block commits to the one before it. Change a past entry and every later hash stops matching.</p>
+        </div>
+        <p class="lede">Everything you just did is public. Not "public on our website": public on a chain. Here are the contracts, and here is your address. Verify the three claims below without trusting this page.</p>
+
+        <div class="eyebrow" style="margin-bottom:4px">The five addresses</div>
+        <table class="txs">
+          <thead><tr><th>contract</th><th>what it is</th><th>address</th></tr></thead>
+          <tbody id="contractBody"><tr><td colspan="3" class="empty">Reading…</td></tr></tbody>
+        </table>
+        <div class="challenge">
+          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
+          <p>Open your address on Etherscan and find the transfer you made in Act 01. Read out the block number. Then open the VIB contract and confirm the supply exists without any help from this server.</p>
+        </div>
+
+        <div class="eyebrow" style="margin:22px 0 4px">Everything this wallet did</div>
+        <table class="txs">
+          <thead><tr><th>time</th><th>action</th><th>amount</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+          <tbody id="auditBody"><tr><td colspan="6" class="empty">Nothing yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" data-step="5">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#i-plus"/></svg>Act 05 · Your turn<button class="tourchip" data-tour="5">Tutorial</button></div>
+
+        <div class="flowwrap">
+          <div class="flowstage" id="flow3d5">
+            <span class="fl" style="left:14px;color:#7b44c0">your token</span>
+            <span class="fl block">generated by the contract</span>
+            <span class="fl" style="right:14px;color:#1a1a1a">your card</span>
+          </div>
+          <p class="flowcap">You deploy the token, then the contract stores the card section by section. The image is drawn from those fields, so it cannot drift from the metadata.</p>
+        </div>
+        <p class="lede">Everything so far used tokens we deployed through the Token Factory. Now deploy your own, then mint a trading card whose every section goes on chain: the HP, the power, the attack, the weakness, the retreat cost, the illustrator. Pick one of ten pre-filled cards or rewrite the fields.</p>
+
+        <div class="mintgrid">
+          <div class="mintcard">
+            <div class="eyebrow" style="margin-bottom:10px">Your token · Token Factory</div>
+            <div class="field"><label>name</label><input id="mName" value="Alpine Reserve" maxlength="32" /></div>
+            <div class="field" style="margin-top:8px"><label>symbol</label><input id="mSym" value="ALPR" maxlength="8" /></div>
+            <button class="btn" id="mintToken" style="margin-top:12px;width:100%"><svg class="ico"><use href="#i-coins"/></svg>Mint my token</button>
+            <div class="mintout" id="tokenOut">Nothing minted yet.</div>
+          </div>
+
+          <div class="mintcard">
+            <div class="eyebrow" style="margin-bottom:10px">Your card</div>
+            <label class="lbl">start from a card</label>
+            <select id="cardPick" class="sel"></select>
+
+            <div class="cardgrid">
+              <label class="lbl">name<input id="cName" /></label>
+              <label class="lbl">hp<input id="cHp" inputmode="numeric" /></label>
+              <label class="lbl">type<input id="cType" /></label>
+              <label class="lbl">stage<input id="cStage" /></label>
+              <label class="lbl">evolves from<input id="cEvolves" /></label>
+              <label class="lbl">attack<input id="cAttack" /></label>
+              <label class="lbl">damage<input id="cDamage" inputmode="numeric" /></label>
+              <label class="lbl">weakness<input id="cWeak" /></label>
+              <label class="lbl">resistance<input id="cRes" /></label>
+              <label class="lbl">retreat<input id="cRetreat" inputmode="numeric" /></label>
+              <label class="lbl wide">power name<input id="cPower" /></label>
+              <label class="lbl wide">power text<input id="cPowerText" /></label>
+              <label class="lbl wide">attack text<input id="cAttackText" /></label>
+              <label class="lbl wide">illustrator<input id="cIllus" /></label>
+              <label class="lbl wide">flavour<input id="cFlavour" /></label>
+            </div>
+
+            <div class="cardpreview" id="cardPreview">
+              <div class="cphb"><span id="cpStage">Stage 2</span><span id="cpHp">120 HP</span></div>
+              <div class="cpname" id="cpName">Emberwing</div>
+              <div class="cpart" id="cpArt"></div>
+              <div class="cprow"><b id="cpPower">Energy Burn</b></div>
+              <div class="cprow"><span id="cpAttack">Fire Spin</span><em id="cpDamage">100</em></div>
+              <div class="cpmeta"><span id="cpWeak">Water</span><span id="cpRes">Fighting</span><span id="cpRetreat">3</span></div>
+            </div>
+
+            <button class="btn" id="mintCard" style="margin-top:12px;width:100%"><svg class="ico"><use href="#i-plus"/></svg>Mint this card</button>
+            <div class="mintout" id="cardOut">Every field goes on chain. The image is drawn from them.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" data-step="6">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#i-layers"/></svg>Act 06 · Tokenised equities<button class="tourchip" data-tour="6">Tutorial</button></div>
+
+                <div class="flowwrap">
+          <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
+          <div class="flowstage" id="flow3d6">
+            <span class="fl" style="left:14px;color:#1a1a1a">five tickers</span>
+            <span class="fl block">oracle prices</span>
+            <span class="fl" style="right:14px;color:#7b44c0">one fund</span>
+          </div>
+          <p class="flowcap">Each bar is a holding priced by its own feed. The coin is your deposit. The fund is worth whatever the bars are worth at the moment you look.</p>
+        </div>
+        <p class="lede">Five mock tickers, each with a Chainlink-shaped feed. Mint them, deposit them into a fund, and watch the shares reprice when the oracle moves.</p>
+
+        <div style="margin-top:6px">
+          <div class="eyebrow" style="margin-bottom:4px">The list</div>
+          <table class="txs">
+            <thead><tr><th>ticker</th><th>oracle price</th><th>your balance</th><th>feed</th><th>mint</th></tr></thead>
+            <tbody id="stockBody"><tr><td colspan="4" class="empty">Reading feeds…</td></tr></tbody>
+          </table>
+        </div>
+
+        <p class="kicker" id="mintNote" style="margin-top:10px">Mint ten of each to see them land in your wallet.</p>
+
+        <div class="row" style="margin-top:12px;align-items:flex-end">
+          <div class="field" style="width:120px">
+            <label>amount, each</label>
+            <input id="mintAmt" value="10" inputmode="decimal" />
+          </div>
+          <button class="btn" id="mintStocks"><svg class="ico"><use href="#i-coins"/></svg>Mint of each</button>
+          <div class="field" style="width:120px">
+            <label>deposit, each</label>
+            <input id="depAmt" value="1" inputmode="decimal" />
+          </div>
+          <button class="btn ghost" id="etfSub"><svg class="ico"><use href="#i-layers"/></svg>Deposit</button>
+        </div>
+
+        <div class="position" style="margin-top:16px">
+          <div class="pstats">
+            <div class="pstat"><span class="k">fund nav</span><span class="pv"><b id="etfNav">0</b><i>USD</i></span></div>
+            <div class="pstat"><span class="k">share price</span><span class="pv"><b id="etfPrice">1.0000</b><i>USD</i></span></div>
+            <div class="pstat"><span class="k">your shares</span><span class="pv"><b id="etfShares">0</b><i>LABT</i></span></div>
+            <div class="pstat"><span class="k">your holding value</span><span class="pv"><b id="holdValue">0</b><i>USD</i></span></div>
+          </div>
+          <div class="weights" id="fundWeights"></div>
+          <p class="riskline" id="etfNote">Deposit one of each ticker to become a shareholder.</p>
+        </div>
+
+        <div class="contract" style="margin-top:16px">
+          <div class="who">
+            <span class="k">The contracts behind this act · the fund and its feeds</span>
+            <span class="a"><a id="addrEtf" target="_blank" rel="noopener" href="#">0x…</a></span>
+          </div>
+          <button class="btn ghost" data-source="EtfVault"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
+        </div>
+
+        
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" data-step="7">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Act 07 · The quiz<button class="tourchip" data-tour="7">Tutorial</button></div>
+
+        <div class="flowwrap">
+          <div class="flowstage" id="flow3d7">
+            <span class="fl" style="left:14px;color:#1a1a1a">four options</span>
+            <span class="fl block">one transaction each</span>
+            <span class="fl" style="right:14px;color:#e30613">one is right</span>
+          </div>
+          <p class="flowcap">Each answer signs a transaction and lands in the contract. The key stays off chain, so the right answers are not readable from state.</p>
+        </div>
+        <p class="lede">Ten questions about tokenisation. Every answer is a transaction your card signs and the contract records. One question, one hash. You cannot change an answer, and the contract does not store the key.</p>
+
+        <div class="challenge" style="margin-top:6px">
+          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Question <span id="quizProgress">1 of 10</span></div>
+          <p id="quizQ" style="font-size:15px;color:#111;margin:6px 0 10px">—</p>
+          <div id="quizOptions" style="display:flex;flex-direction:column;gap:7px"></div>
+          <div id="quizWhy" style="display:none;margin-top:12px;font-size:13px;color:#444;border-left:2px solid #e30613;padding-left:10px"></div>
+          <div id="quizActions" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn" id="quizNext" style="display:none;width:auto;padding:10px 18px">Next</button>
+            <span id="quizScore" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#767676"></span>
+            <span id="quizSig" class="mono" style="font-size:10px;color:#767676"></span>
+          </div>
+        </div>
+
+        <div class="contract" style="margin-top:18px">
+          <div class="who">
+            <span class="k">The contract behind this act · LabQuiz</span>
+            <span class="a"><a id="addrQuiz" target="_blank" rel="noopener" href="#">0x…</a></span>
+          </div>
+          <button class="btn ghost" data-source="LabQuiz"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" data-step="8">
+      <div class="inner">
+        <div class="eyebrow">Done</div>
+        <h2>Four things a bank does.</h2>
+        <p class="lede">You split an asset, borrowed against it, settled in one block, and proved all of it without asking permission. The bar never moved.</p>
+        <table class="txs">
+          <thead><tr><th>time</th><th>action</th><th>amount</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+          <tbody id="summaryBody"><tr><td colspan="6" class="empty">Nothing yet.</td></tr></tbody>
+        </table>
+        <div style="height:20px"></div>
+        <a class="btn" href="/anim.html" style="display:inline-block;width:auto;padding:12px 22px;text-decoration:none">See the four acts</a>
+
+        <details class="legal">
+          <summary>Full disclaimers</summary>
+          <p><b>No real value.</b> Everything on this page exists on a public test network. VIB and USDL are toy tokens minted for this exercise. They cannot be redeemed, sold, or exchanged for anything, and no person or entity owes you anything for holding them.</p>
+          <p><b>Burner wallets and keys.</b> The wallet is generated server side so that you do not need an extension to try the demo. The operator can see the private key for as long as the session exists. It is not a secure wallet, it is not your wallet, and it must never hold assets of value.</p>
+          <p><b>No warranty.</b> Provided as is, without warranty of any kind, express or implied, including fitness for a particular purpose. The demo may be interrupted, redeployed, or wiped without notice.</p>
+          <p><b>Not financial, investment, or legal advice.</b> The 60% and 80% parameters are illustrative. Leveraged positions can lose the entire collateral. Do not copy these numbers into anything real.</p>
+          <p><b>Liability.</b> To the maximum extent permitted by law, the authors and operators accept no liability for any loss arising from use of this demo, including funds sent to demo addresses by mistake.</p>
+          <p><b>Third party infrastructure.</b> Transactions are broadcast through a public RPC provider and settle on the Sepolia network. Their availability and data handling are outside our control.</p>
+          <p><b>Personal data.</b> No name, email, or account is requested. A session cookie and the generated wallet are stored. Do not enter personal data into any field.</p>
+          <p><b>Fictional reference.</b> Vibranium and Wakanda are fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
+          <p class="build">build 20261127-1429</p>
+        </details>
+
+      </div>
+    </section>
+  </main>
+
+  <div class="err" id="err" style="display:none"></div>
+
+  <div class="status" id="status" hidden>
+    <div class="status-row">
+      <span class="spinner"></span>
+      <span class="txt" id="statusTxt">—</span>
+      <span class="secs" id="statusSecs"></span>
+    </div>
+    <div class="status-bar"><div class="status-fill" id="statusFill"></div></div>
+  </div>
+
+  <div class="nav">
+    <button class="btn ghost" id="back" style="width:auto;padding:11px 20px"><svg class="ico"><use href="#i-left"/></svg>Back</button>
+    <button class="btn" id="next" style="width:auto;padding:11px 26px">Next<svg class="ico"><use href="#i-right"/></svg></button>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <button class="audit-tab" id="auditTab">Audit the contract</button>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:0">Solidity source</div>
+        <h3 style="display:flex;align-items:center;gap:9px"><svg class="mark" id="drawerMark"><use href="#m-link"/></svg><span id="drawerTitle">VibraniumLending</span></h3>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="themebtn accent" id="explainBtn" title="Explain this contract"><svg class="ico sm"><use href="#i-explain"/></svg>Explain it</button>
+        <button class="themebtn" id="codeTheme" title="Toggle code theme"><svg class="ico sm"><use href="#i-moon"/></svg><span>Dark</span></button>
+        <button class="iconbtn" id="drawerClose" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs">
+      <button class="on" data-file="VibraniumLending">Lending</button>
+      <button data-file="Pool">Pool</button>
+      <button data-file="TokenFactory">Token</button>
+      <button data-file="SwissPunks">Punks</button>
+      <button data-file="EtfVault">Fund</button>
+      <button data-file="LabQuiz">Quiz</button>
+    </div>
+    <div class="drawer-body">
+      <pre class="line-numbers"><code class="language-solidity" id="code">Loading…</code></pre>
+    </div>
+  </aside>
+
+  <div class="toasts" id="toasts"></div>
+
+  <div class="tour" id="tour" hidden>
+    <div class="tour-spot" id="tourSpot"></div>
+    <div class="tour-bubble" id="tourBubble">
+      <div class="tour-count" id="tourCount">1 / 8</div>
+      <h4 id="tourTitle">Title</h4>
+      <p id="tourText">Text</p>
+      <p class="tour-expect" id="tourExpect">Expect</p>
+      <div class="tour-actions">
+        <button class="btn ghost" id="tourPrev">Back</button>
+        <button class="btn" id="tourNext">Next</button>
+        <button class="tour-skip" id="tourSkip">Skip</button>
+      </div>
+      <span class="tour-arrow" id="tourArrow"></span>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <div id="modalBody"></div>
+      <button class="btn ghost" id="modalClose" style="width:100%"><svg class="ico"><use href="#i-close"/></svg>Close</button>
+    </div>
+  </div>
+
+<script src="/vendor/prism-core.js"></script>
+<script src="/vendor/prism-clike.js"></script>
+<script src="/vendor/prism-solidity.js"></script>
+<script src="/vendor/prism-json.js"></script>
+<script src="/vendor/prism-line-numbers.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/vendor/jsQR.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (w) => (Number(w) / 1e18).toLocaleString('en-CH', { maximumFractionDigits: 4 });
+const err = (m) => { $('err').textContent = m; $('err').style.display = 'block'; setTimeout(() => { $('err').style.display = 'none'; }, 7000); };
+
+let step = 0;
+let lastState = null;
+let stopScan = null;
+let busy = false;
+
+const TOTAL = 9;
+const dots = $('dots');
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  dots.appendChild(d);
+}
+
+function go(n) {
+  step = Math.max(0, Math.min(TOTAL - 1, n));
+  document.querySelectorAll('.slide').forEach((s) => s.classList.toggle('on', Number(s.dataset.step) === step));
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === step));
+  $('back').disabled = step === 0;
+  $('next').disabled = step === TOTAL - 1;
+  location.hash = step ? '#' + step : '';
+  if (step === 3) setTimeout(() => { loadDex().then(quoteNow); }, 120);
+  if (step === 6) setTimeout(() => { loadAct6(); }, 120);
+  if (step === 5) setTimeout(() => loadCards(), 150);
+  if (step === 7) setTimeout(async () => { await loadAct6(); await quizShow(); }, 120);
+  if (FLOW_STAGES[step]) { loadFlow(); setTimeout(loadFlow, 400); }
+}
+$('next').onclick = () => go(step + 1);
+$('back').onclick = () => go(step - 1);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') go(step + 1);
+  if (e.key === 'ArrowLeft') go(step - 1);
+});
+if (location.hash) go(Number(location.hash.slice(1)) || 0);
+$('back').disabled = true;
+
+async function reauth() {
+  const pk = localStorage.getItem('dlt_pk');
+  if (!pk) return false;
+  try {
+    await loadSigner(pk);
+    const address = window.__local && window.__local.address;
+    if (!address) return false;
+    const ch = await fetch('/api/auth/challenge', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address }),
+    }).then((r) => r.json());
+    if (!ch.message) return false;
+    const signature = await window.__local.signMessage({ message: ch.message });
+    const v = await fetch('/api/auth/verify', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address, signature }),
+    });
+    return v.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function api(path, opts, retried) {
+  const r = await fetch(path, { credentials: 'same-origin', headers: { 'content-type': 'application/json' }, ...opts });
+  if (r.status === 401 && !retried) {
+    // the session lives in server memory, so a restart logs this tab out while
+    // the wallet still shows. The key is in local storage, so sign back in.
+    if (await reauth()) return api(path, opts, true);
+  }
+  const b = await r.json().catch(() => ({}));
+  if (!r.ok || b.error) throw new Error(b.error || r.status);
+  return b;
+}
+
+// ---------------------------------------------------------------- explainer
+// Canned on purpose: a demo that calls a model can fail in front of a room,
+// and this text is the answer we have already checked.
+const EXPLAIN = {
+  TokenFactory: `This file defines the token every act in the lab moves around.
+
+LabToken is an ERC-20 with four moving parts: a name, a symbol, a total supply, and a balance per address. The constructor mints the entire supply to one address, so there is no later mint function for anyone to argue about.
+
+transfer moves tokens between addresses. approve lets another address spend on your behalf, which is exactly how the lending contract pulls your deposit out of your wallet in Act 02.
+
+There is no admin, no pause switch, and no upgrade path. What it does on the first day it does on the last, and you can read all of it in under a minute.`,
+
+  VibraniumLending: `This is the credit engine, and it is smaller than it looks.
+
+It holds your VIB and remembers two numbers: how much you deposited, and how much USDL you owe. pricePerGram does not ask an oracle. It asks the AMM pool, so the loan book marks itself to market on every block without anyone deciding anything.
+
+borrow checks debt times 100 against value times 60 before it sends a single USDL. The limit is arithmetic, not policy, and that is why the refusal reads the same for everyone.
+
+liquidate is the part worth reading twice. Anyone can repay an unhealthy position above 80% and keep 5% of the collateral. The incentive is the enforcement. Nobody has to be appointed to watch the book, because watching it pays.
+
+withdraw refuses to hand back collateral that would break the ratio, so you cannot borrow against a position and then walk away with it.`,
+
+  Pool: `Two reserves and one rule.
+
+price0 is simply reserve1 divided by reserve0. It is not a number someone sets. It is the ratio that the two piles happen to be in, and it changes the moment anyone trades.
+
+swap charges 0.3% and requires the product of the two reserves not to fall below what it was. That single invariant is what stops a trader from draining one side of the pool, and it is why every trade has a price impact.
+
+addLiquidity mints LP tokens proportional to your share of both reserves, so the liquidity provider owns a slice of every fee.
+
+This contract is why Act 02's collateral has a price at all. Dump vibranium into the pool and every loan in the system revalues on the next read, with no oracle, no committee, and no delay.`,
+};
+
+let typeTimer = null;
+
+function explain(file) {
+  clearInterval(typeTimer);
+  const title = file === 'TokenFactory' ? 'The VIB token' : file === 'Pool' ? 'The pool' : 'The lending contract';
+  openModal(`<div class="eyebrow" style="margin-bottom:6px">Explainer</div>
+    <h3 style="margin:0 0 4px;font-weight:400;font-size:20px">${title}</h3>
+    <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#767676">${file}.sol</div>
+    <p class="typed" id="typed"></p>
+    <p class="mocknote">Canned explanation, written and reviewed in advance. No model is called, so it cannot hallucinate in front of a client.</p>`);
+  const text = EXPLAIN[file] || 'No explanation for this file.';
+  const el = $('typed');
+  let i = 0;
+  const start = Date.now();
+  typeTimer = setInterval(() => {
+    const target = Math.min(text.length, Math.ceil((Date.now() - start) / 12));
+    if (target > i) { i = target; el.textContent = text.slice(0, i); }
+    if (i >= text.length) { clearInterval(typeTimer); el.classList.add('done'); }
+  }, 30);
+}
+
+
+// ---------------------------------------------------------------- tutorial
+// One walkthrough per act. The header button tours whatever slide you are on,
+// and each act carries its own chip so a client can ask for help in place.
+const TOURS = {
+  0: [
+    { sel: '#ack', title: 'Accept the notice', text: 'Tick this box. It unlocks the button below and it is the only formality in the lab.', expect: 'The button turns from grey to red.' },
+    { sel: '#start', title: 'Create your wallet', text: 'One click, no extension, no seed phrase. This is a burner on Sepolia.', expect: 'About fifteen seconds, then Act 01 opens with 100 VIB and 100 USDL.' },
+  ],
+  1: [
+    { sel: '#to', title: 'Who are you paying', text: 'Paste an address here, or let the camera read the QR of the person next to you.', expect: 'The address fills the field. Nothing is sent yet.' },
+    { sel: '#scan', title: 'Scan their QR', text: 'Opens the rear camera and reads any QR that contains an address. Their My QR screen works, and so does a wallet app receive code.', expect: 'The recipient field fills itself and the camera closes.' },
+    { sel: '#amt', title: 'How much to send', text: 'One token is one gram of the vault. You can send a fraction, which is the whole point of the act.', expect: 'The bar updates when the transaction confirms.' },
+    { sel: '#send', title: 'Send it', text: 'One transaction moves the claim and pays the gas. Watch the strip at the bottom for the phase and the clock.', expect: 'Confirmed, then your balance drops by the amount you sent.' },
+    { sel: '#myqr', title: 'Show your own', text: 'Your side of the same exchange. Hand the phone over, or hold it up.', expect: 'A QR of your address that someone else can scan.' },
+    { sel: '.railhead', title: 'Keep the receipt', text: 'The ledger on the left is every transaction this wallet made or received, newest first, each one linked to Etherscan.', expect: 'Your transfer at the top, with a hash and a block.' },
+    { sel: '[data-source="TokenFactory"]', title: 'Read the contract', text: 'Opens the Solidity behind this act in the side panel, with a theme switch and an explainer.', expect: 'The token contract, line numbered, with a summary one press away.' },
+  ],
+  2: [
+    { sel: '#dep', title: 'Put up collateral', text: 'Type how much VIB to deposit. The contract holds it while you borrow against it.', expect: 'Collateral and value move, and the 60% limit becomes visible on the gauge.' },
+    { sel: '#deposit', title: 'Sign the deposit', text: 'The transaction approves the loan contract once, then deposits. Both happen in the same window.', expect: 'A confirmation, and the collateral number fills.' },
+    { sel: '#bor', title: 'Choose how much to borrow', text: 'The contract will not lend past 60% of the collateral value. Ask for more and it refuses.', expect: 'A figure that keeps the lamp green on the gauge.' },
+    { sel: '#borrow', title: 'Borrow against it', text: 'Sign it. The limit is arithmetic rather than policy, so the same refusal reads the same for everyone.', expect: 'Debt appears in the bar and your LTV marker moves.' },
+    { sel: '#riskline', title: 'Read the risk', text: 'This sentence is the distance to a margin call, in plain words.', expect: 'A percentage the price can fall before anyone can liquidate you.' },
+    { sel: '#wd', title: 'Take some collateral back', text: 'Withdraw part of the deposit. Any amount that would break the ratio is refused.', expect: 'Either a refusal with a reason, or collateral drops and LTV rises.' },
+    { sel: '#withdraw', title: 'Sign the withdrawal', text: 'Same idea in reverse. The contract re-checks the ratio before it releases anything.', expect: 'A confirmation, or a refusal that names the reason.' },
+    { sel: '#repay', title: 'Close the loan', text: 'Repay all returns the USDL and clears the debt. Interest is zero in the lab, the mechanic is not.', expect: 'Debt returns to zero and the position is no longer liquidatable.' },
+    { sel: '#liq', title: 'Liquidate someone else', text: 'Paste a wallet that is over 80% LTV. Anyone can do this, and the caller keeps a 5% bonus in seized collateral.', expect: 'The position closes and the caller receives collateral plus the bonus.' },
+    { sel: '#liquidate', title: 'The call is permissionless', text: 'No committee decides this. When the ratio crosses the line, the contract pays whoever closes the position first.', expect: 'A confirmation, or a refusal if the position is healthy.' },
+    { sel: '[data-source="VibraniumLending"]', title: 'Read the contract', text: 'The lending contract in full, including the two thresholds this act keeps circling.', expect: '60% to borrow, 80% to liquidate, both in the source.' },
+  ],
+  3: [
+    { sel: '#dirToggle', title: 'Pick a direction', text: 'USDL to VIB, or VIB to USDL. The quote follows the arrow.', expect: 'The you pay and you receive labels swap.' },
+    { sel: '#amountIn', title: 'Type an amount', text: 'The quote updates as you type, with the fee and the price impact already applied.', expect: 'A receive figure, an impact percentage and a minimum out.' },
+    { sel: '#swapBtn', title: 'Swap in one transaction', text: 'One hash moves both tokens. There is no second leg to wait for.', expect: 'Confirmed, and the reserves in the pools table shift.' },
+    { sel: '[data-dir="sell"]', title: 'Try the other direction', text: 'Selling VIB works the same way, with the quote inverted. Both legs still settle in one transaction.', expect: 'The pay and receive labels swap and a new quote appears.' },
+    { sel: '#poolBody', title: 'Watch the market move', text: 'Each pool shows its reserves and its price. A trade moves both.', expect: 'VIB/USDL reserves changed by your swap.' },
+    { sel: '[data-source="Pool"]', title: 'Read the contract', text: 'The pool is the pricing engine for the whole lab. Two reserves and one invariant.', expect: 'getAmountOut and the 0.3% fee, in about forty lines.' },
+  ],
+  4: [
+    { sel: '#contractBody', title: 'The five addresses', text: 'Everything you used is a contract, and each one is a link to Etherscan.', expect: 'Your wallet, both tokens, the pool and the lending contract.' },
+    { sel: '#contractBody [data-copy]', title: 'Copy an address', text: 'The button beside an address puts the full value on your clipboard, with a check to confirm it worked.', expect: 'A tick where the copy icon was.' },
+    { sel: '#auditBody', title: 'Everything this wallet did', text: 'Not just what you signed. Incoming transfers are read from the chain too, so a wallet that receives tokens shows it here.', expect: 'Rows with block numbers you can match on Etherscan.' },
+    { sel: '#auditBody', title: 'Check it without trusting this page', text: 'Open your address on Etherscan, find the transfer from Act 01 and read its block number. It should match the row above.', expect: 'The same hash, the same block, from a source this server does not control.' },
+  ],
+  5: [
+    { sel: '#mName', title: 'Name your token', text: 'The Token Factory deploys a fresh contract for you. Name it anything you like, the full supply mints to your wallet.', expect: 'A deployed address, linked, with 1,000,000 supply.' },
+    { sel: '#mSym', title: 'Give it a ticker', text: 'Two to eight characters. It shows up wherever the token is listed.', expect: 'The symbol appears on the deployed token page.' },
+    { sel: '#mintToken', title: 'Deploy it', text: 'This is a real contract deployment signed by your wallet.', expect: 'Confirmed, then the address appears under the button.' },
+    { sel: '#cardPick', title: 'Start from a card', text: 'Ten cards, pre-filled with every section: HP, type, stage, power, attack, damage, weakness, resistance, retreat, illustrator, flavour.', expect: 'The fields fill and the preview redraws in the type colour.' },
+    { sel: '.cardgrid', title: 'Rewrite any section', text: 'Every field is editable. Whatever you leave here is what the contract stores and what the metadata reports.', expect: 'The preview follows as you type.' },
+    { sel: '#mintCard', title: 'Mint the card', text: 'The whole card goes on chain in one transaction. The image is drawn from those fields by this domain, so it cannot disagree with the metadata.', expect: 'A card number, the metadata, the image and the hash.' },
+  ],
+  6: [
+    { sel: '#stockBody', title: 'Five mock tickers', text: 'Each one has its own oracle feed. The price you see is read from that feed, not typed into this page.', expect: 'A price and a timestamp per ticker.' },
+    { sel: '#stockBody', title: 'Mint what you want', text: 'Each row has its own amount and its own mint button, so a wallet can take three of one ticker and nothing else. The bulk field below mints the same amount of all five.', expect: 'Balances move per ticker, and the total under the table follows.' },
+    { sel: '#mintAmt', title: 'Bulk amount', text: 'The number here applies to every ticker at once when you press mint of each.', expect: 'All five balances rise by that amount.' },
+    { sel: '#mintStocks', title: 'Mint of each', text: 'One press, five transfers, one row in the ledger.', expect: 'Five balances move and the rail records it.' },
+    { sel: '#depAmt', title: 'Choose your deposit', text: 'The vault takes the same amount of each ticker, and you can pick it. Two of each buys twice the shares of one of each.', expect: 'Your shares equal the value deposited at the current NAV.' },
+    { sel: '#etfSub', title: 'Deposit', text: 'Approves each ticker once, then deposits them in a single call. The shares are priced at the NAV the oracles report.', expect: 'Shares appear and the fund weights redraw.' },
+    { sel: '[data-source="EtfVault"]', title: 'Read the fund', text: 'The vault, the oracle reads and the staleness check that refuses to price a dead feed.', expect: 'A subscribe function, a nav function, and one require about freshness.' },
+  ],
+  7: [
+    { sel: '#quizQ', title: 'The question', text: 'Ten questions about tokenisation, real numbers, no trick maths.', expect: 'One question at a time, with four options.' },
+    { sel: '#quizOptions', title: 'Sign your answer', text: 'Picking an option signs a transaction in this browser and sends it to LabQuiz. The contract records your choice, and answers cannot be changed.', expect: 'Signing, then a hash, then the answer confirmed in a block.' },
+    { sel: '#quizWhy', title: 'Read why', text: 'Every answer explains itself, right or wrong. That explanation is the point of the act.', expect: 'A short paragraph under the question.' },
+    { sel: '#quizActions', title: 'Next, and the receipt', text: 'Next moves to the following question. The line on the right is the hash of the transaction you signed, linked to Etherscan.', expect: 'A new question, and the signed hash of the last answer.' },
+    { sel: '[data-source="LabQuiz"]', title: 'Read the contract', text: 'The whole quiz contract is about twenty lines. Choices live in a mapping, the answer key does not live on chain at all.', expect: 'One submit function and one event.' },
+  ],
+};
+
+window.__TOURS = TOURS;
+let tourSet = [];
+let tourIdx = -1;
+let tourOn = false;
+
+function tourShow(i) {
+  const t = tourSet[i];
+  if (!t) return tourEnd();
+  tourIdx = i;
+  $('tour').hidden = false;
+  $('tourCount').textContent = `${i + 1} / ${tourSet.length}`;
+  $('tourTitle').textContent = t.title;
+  $('tourText').textContent = t.text;
+  $('tourExpect').innerHTML = '<b>You should see:</b> ' + t.expect;
+  $('tourPrev').disabled = i === 0;
+  $('tourNext').textContent = i === tourSet.length - 1 ? 'Done' : 'Next';
+  setTimeout(tourPlace, 300);
+}
+
+function tourPlace() {
+  const t = tourSet[tourIdx];
+  if (!t || !tourOn) return;
+  const el = document.querySelector(t.sel);
+  if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  setTimeout(() => {
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    const spot = $('tourSpot');
+    spot.style.left = r.left - pad + 'px';
+    spot.style.top = r.top - pad + 'px';
+    spot.style.width = r.width + pad * 2 + 'px';
+    spot.style.height = r.height + pad * 2 + 'px';
+
+    const bubble = $('tourBubble');
+    const bw = Math.min(320, window.innerWidth - 28);
+    const bh = bubble.offsetHeight || 200;
+    const above = r.top > bh + 46;
+    const x = Math.max(14, Math.min(window.innerWidth - bw - 14, r.left + r.width / 2 - bw / 2));
+    const y = above ? r.top - bh - 22 : Math.min(window.innerHeight - bh - 14, r.bottom + 22);
+    bubble.style.left = x + 'px';
+    bubble.style.top = Math.max(14, y) + 'px';
+
+    const arrow = $('tourArrow');
+    const ax = Math.max(16, Math.min(bw - 30, r.left + r.width / 2 - x - 7));
+    arrow.style.left = ax + 'px';
+    arrow.style.top = above ? (bh - 8) + 'px' : '-8px';
+    arrow.classList.toggle('down', above);
+  }, 360);
+}
+
+function startTour(slide) {
+  tourSet = TOURS[slide] || TOURS[0];
+  tourOn = true;
+  tourShow(0);
+}
+function tourEnd() {
+  tourOn = false;
+  $('tour').hidden = true;
+  tourIdx = -1;
+}
+
+$('tourBtn').onclick = () => startTour(TOURS[step] ? step : 0);
+$('tourNext').onclick = () => (tourIdx >= tourSet.length - 1 ? tourEnd() : tourShow(tourIdx + 1));
+$('tourPrev').onclick = () => tourShow(Math.max(0, tourIdx - 1));
+$('tourSkip').onclick = tourEnd;
+window.addEventListener('resize', () => { if (tourOn) tourPlace(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+window.addEventListener('focus', () => refresh());
+document.addEventListener('keydown', (e) => {
+  if (!tourOn) return;
+  if (e.key === 'Escape') tourEnd();
+  if (e.key === 'ArrowRight') $('tourNext').click();
+  if (e.key === 'ArrowLeft') $('tourPrev').click();
+});
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-tour]');
+  if (chip) startTour(Number(chip.dataset.tour));
+});
+
+// ---------------------------------------------------------------- audit
+const SOURCES = {};
+let currentFile = 'VibraniumLending';
+
+async function showContract(file) {
+  currentFile = file;
+  $('drawerTitle').textContent = file;
+  const sym = file === 'VibraniumLending' ? '#m-gauge' : file === 'Pool' ? '#m-travel' : '#m-split';
+  $('drawerMark').querySelector('use').setAttribute('href', sym);
+  const code = $('code');
+  try {
+    if (!SOURCES[file]) SOURCES[file] = await fetch(`/contracts/${file}.sol`).then((r) => {
+      if (!r.ok) throw new Error('source not found');
+      return r.text();
+    });
+    code.textContent = SOURCES[file];
+    if (window.Prism) Prism.highlightElement(code);
+  } catch (e) {
+    code.textContent = '// ' + e.message;
+  }
+}
+function applyTheme(dark) {
+  $('drawer').classList.toggle('dark', dark);
+  $('codeTheme').querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  $('codeTheme').querySelector('span').textContent = dark ? 'Light' : 'Dark';
+  localStorage.setItem('dlt_code_theme', dark ? 'dark' : 'light');
+}
+$('codeTheme').onclick = () => applyTheme(!$('drawer').classList.contains('dark'));
+
+function openDrawer() {
+  $('drawer').classList.add('on');
+  $('drawer').setAttribute('aria-hidden', 'false');
+  showContract('VibraniumLending');
+}
+function closeDrawer() {
+  $('drawer').classList.remove('on');
+  $('drawer').setAttribute('aria-hidden', 'true');
+}
+applyTheme(localStorage.getItem('dlt_code_theme') === 'dark');
+document.querySelectorAll('[data-source]').forEach((b) => {
+  b.onclick = () => {
+    openDrawer();
+    $('drawerTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.file === b.dataset.source));
+    showContract(b.dataset.source);
+  };
+});
+$('explainBtn').onclick = () => explain(currentFile);
+
+$('auditTab').onclick = openDrawer;
+$('drawerClose').onclick = closeDrawer;
+$('drawerTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-file]');
+  if (!b) return;
+  $('drawerTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  showContract(b.dataset.file);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeModal(); } });
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.copybtn');
+  if (!b) return;
+  try {
+    await navigator.clipboard.writeText(b.dataset.copy);
+    b.innerHTML = '<svg class="ico sm"><use href="#i-check"/></svg>';
+    b.classList.add('done');
+    setTimeout(() => { b.innerHTML = '<svg class="ico sm"><use href="#i-copy"/></svg>'; b.classList.remove('done'); }, 1600);
+  } catch (err) { /* clipboard blocked, no drama */ }
+});
+
+$('refresh').onclick = async () => {
+  $('refresh').classList.add('spin');
+  await document.querySelectorAll('table.txs').forEach((t) => {
+  if (t.parentElement && t.parentElement.classList.contains('tablewrap')) return;
+  const w = document.createElement('div');
+  w.className = 'tablewrap';
+  t.parentNode.insertBefore(w, t);
+  w.appendChild(t);
+});
+
+refresh();
+  $('refresh').classList.remove('spin');
+};
+
+async function openJson(path, title) {
+  $('modal').classList.add('wide');
+  openModal(`<div class="eyebrow" style="margin-bottom:6px">${title || 'Metadata'}</div>
+    <h3 style="margin:0 0 2px;font-weight:400;font-size:19px">ERC-721 metadata</h3>
+    <div class="jsonmeta"><code>${path}</code><button class="btn ghost" id="jsonCopy">Copy</button><a class="btn ghost" href="${path}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open</a></div>
+    <div class="jsonview"><pre class="line-numbers"><code class="language-json" id="jsonCode">loading…</code></pre></div>`);
+  try {
+    const raw = await fetch(path).then((r) => r.text());
+    const pretty = JSON.stringify(JSON.parse(raw), null, 2);
+    const code = $('jsonCode');
+    code.textContent = pretty;
+    if (window.Prism && Prism.languages.json) Prism.highlightElement(code);
+    $('jsonCopy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pretty);
+        $('jsonCopy').textContent = 'Copied';
+        setTimeout(() => { $('jsonCopy').textContent = 'Copy'; }, 1400);
+      } catch (e) { /* clipboard blocked */ }
+    };
+  } catch (e) {
+    $('jsonCode').textContent = '// could not load metadata: ' + e.message;
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-json]');
+  if (b) openJson(b.dataset.json, 'NFT metadata');
+});
+
+function openModal(html) { $('modalBody').innerHTML = html; $('modal').hidden = false; }
+function closeModal() { $('modal').classList.remove('wide'); clearInterval(typeTimer); if (stopScan) { stopScan(); stopScan = null; } $('modalBody').innerHTML = ''; $('modal').hidden = true; }
+const addressIn = (t) => (String(t).match(/0x[0-9a-fA-F]{40}/) || [])[0] || null;
+
+function showMyQR() {
+  if (!lastState) return;
+  const qr = qrcode(0, 'M');
+  qr.addData(lastState.address);
+  qr.make();
+  openModal(`<div class="qrbox">${qr.createSvgTag({ cellSize: 6, margin: 2 })}</div>
+    <div class="addr center mono">${lastState.address}</div>
+    <p class="center" style="font-size:13px;color:#555;margin:0 0 4px">Show this, or scan theirs.</p>`);
+}
+
+async function scanQR() {
+  openModal(`<video id="cam" playsinline muted></video><p class="center" style="font-size:13px;color:#555;margin:10px 0 4px">Point at a wallet QR.</p>`);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    stopScan = () => stream.getTracks().forEach((t) => t.stop());
+    const video = $('cam');
+    video.srcObject = stream;
+    await video.play();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const tick = () => {
+      if ($('modal').hidden) return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        if (code) { $('to').value = addressIn(code.data) || code.data.trim(); closeModal(); return; }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } catch (e) {
+    openModal(`<p style="font-size:14px;margin:0 0 8px">The camera is not available here. Paste an address instead.</p>`);
+  }
+}
+
+let dex = null;
+let dir = 'buy';
+
+const POOL_STATE = () => (dex?.pools || []).find((p) => p.tradable) || null;
+
+async function loadDex() {
+  try {
+    dex = await api('/api/dex/state');
+    paintDex();
+  } catch (e) { /* ignore */ }
+}
+
+function paintDex() {
+  if (!dex) return;
+  const tradable = POOL_STATE();
+  if (tradable) {
+    $('addrPool').textContent = tradable.address;
+    $('addrPool').href = 'https://sepolia.etherscan.io/address/' + tradable.address;
+    $('poolMeta').textContent = `${tradable.symbol0}/${tradable.symbol1} · 0.30% fee`;
+    $('poolPrice').textContent = `${tradable.price.toFixed(4)} ${tradable.symbol1} per ${tradable.symbol0}`;
+    $('paySym').textContent = dir === 'buy' ? tradable.symbol0 : tradable.symbol1;
+    $('outSym').textContent = dir === 'buy' ? tradable.symbol1 : tradable.symbol0;
+  }
+
+  $('poolBody').innerHTML = dex.pools.map((p) => {
+    const r0 = (Number(p.reserve0) / 1e18).toLocaleString('en-CH', { maximumFractionDigits: 0 });
+    const r1 = (Number(p.reserve1) / 1e18).toLocaleString('en-CH', { maximumFractionDigits: 0 });
+    const liq = (Number(p.reserve0) / 1e18 + (Number(p.reserve1) / 1e18) * p.price).toLocaleString('en-CH', { maximumFractionDigits: 0 });
+    return `<tr>
+      <td>${p.name}${p.tradable ? '<span class="tag">live</span>' : ''}</td>
+      <td class="num">${r0} ${p.symbol0}</td>
+      <td class="num">${r1} ${p.symbol1}</td>
+      <td class="num">${p.price.toFixed(4)}</td>
+      <td class="num">${liq}</td>
+      <td class="num">0.30%</td>
+    </tr>`;
+  }).join('');
+}
+
+async function quoteNow() {
+  const p = POOL_STATE();
+  if (!p) return;
+  const amount = Number($('amountIn').value);
+  if (!(amount > 0)) { $('outAmt').textContent = '—'; $('impact').textContent = '—'; $('minOut').textContent = '—'; return; }
+  const tokenIn = dir === 'buy' ? p.token0 : p.token1;
+  try {
+    const q = await api('/api/dex/quote', { method: 'POST', body: JSON.stringify({ pool: p.address, tokenIn, amount: String(amount) }) });
+    const out = Number(q.amountOut) / 1e18;
+    $('outAmt').textContent = out.toLocaleString('en-CH', { maximumFractionDigits: 4 });
+    $('impact').textContent = q.impact.toFixed(2) + '%';
+    $('minOut').textContent = (out * 0.995).toLocaleString('en-CH', { maximumFractionDigits: 4 });
+    $('swapBtn').dataset.minOut = String(Math.floor(Number(q.amountOut) * 0.995));
+    $('swapBtn').dataset.tokenIn = tokenIn;
+  } catch (e) { $('outAmt').textContent = '—'; }
+}
+
+const seenTx = new Set();
+let firstPaint = true;
+
+function toast(t) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<svg class="ico sm" style="color:#e30613"><use href="#i-down"/></svg>
+    <div><b>+${t.detail}</b><span>received · block ${t.block || '—'}</span></div>
+    <a href="https://sepolia.etherscan.io/tx/${t.hash}" target="_blank" rel="noopener">view</a>`;
+  $('toasts').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('on'));
+  setTimeout(() => {
+    el.classList.remove('on');
+    setTimeout(() => el.remove(), 300);
+  }, 7000);
+}
+
+function watchIncoming(list) {
+  const fresh = [];
+  for (const t of list || []) {
+    if (seenTx.has(t.hash)) continue;
+    seenTx.add(t.hash);
+    if (t.type === 'received') fresh.push(t);
+  }
+  // do not announce the funding a wallet gets the moment it is created
+  if (firstPaint) return;
+  fresh.forEach(toast);
+}
+
+let railFilter = 'all';
+
+function railLabel(t) {
+  const dir = /received|incoming/i.test(t.type) ? 'in' : 'out';
+  const amount = (t.detail || '').replace(/\s+/g, ' ').trim();
+  return { dir, text: `${t.type}${amount ? ' · ' + amount : ''}` };
+}
+
+function paintRail(txs) {
+  const list = document.getElementById('railList');
+  if (!list) return;
+  const rows = (txs || []).map((t) => ({ ...t, ...railLabel(t) }))
+    .filter((t) => railFilter === 'all' || t.dir === railFilter);
+  document.getElementById('railCount').textContent = String((txs || []).length);
+  list.innerHTML = rows.length ? rows.map((t) => {
+    const time = t.at ? new Date(t.at).toLocaleTimeString('en-GB', { hour12: false }) : '';
+    const ok = t.status === undefined || t.status === 'success' || t.status === 1;
+    return `<a class="rrow" href="${t.hash ? 'https://sepolia.etherscan.io/tx/' + t.hash : '#'}" target="_blank" rel="noopener">
+      <span class="ract"><em class="dir ${t.dir}">${t.dir === 'in' ? '↓' : '↑'}</em>${t.text}</span>
+      <span class="rtime">${time}</span>
+      <span class="rhash">${t.hash ? String(t.hash).slice(0, 12) + '…' : 'relayed'} · <b>${ok ? 'ok' : 'failed'}</b></span>
+    </a>`;
+  }).join('') : '<p class="empty">Nothing yet. Send something.</p>';
+}
+
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('.railfilters .chip');
+  if (chip) {
+    railFilter = chip.dataset.f;
+    document.querySelectorAll('.railfilters .chip').forEach((c) => c.classList.toggle('on', c === chip));
+    paintRail(window.__lastTxs);
+    return;
+  }
+  if (e.target.closest('#railToggle')) document.getElementById('rail').classList.toggle('open');
+});
+
+function paint(s) {
+  lastState = s;
+  $('bar').hidden = false;
+  $('addr').textContent = s.address.slice(0, 6) + '…' + s.address.slice(-4);
+  const paintNum = (id, val) => {
+    const el = $(id);
+    const next = fmt(val);
+    if (el.textContent !== next && el.textContent !== '0') {
+      el.classList.add('changed');
+      setTimeout(() => el.classList.remove('changed'), 1400);
+    }
+    el.textContent = next;
+  };
+  paintNum('vib', s.vib);
+  paintNum('usdl', s.usdl);
+  $('price').textContent = fmt(s.price) + ' USDL/g';
+  $('ltv').textContent = Number(s.ltv).toFixed(0) + '%';
+  // Sepolia currently prices gas in single-digit wei, so gwei alone reads as 0.
+  const wei = Number(s.gasPrice);
+  const gwei = wei / 1e9;
+  const txCost = (wei * 21000) / 1e18;
+  $('gas').textContent = wei >= 1e6 ? gwei.toFixed(3) + ' gwei' : wei + ' wei';
+  $('gas').title = `${gwei.toPrecision(3)} gwei · a plain transfer costs about ${txCost.toPrecision(2)} ETH`;
+  const coll = Number(s.collateral) / 1e18;
+  const value = Number(s.value || 0) / 1e18;
+  const debt = Number(s.debt) / 1e18;
+  const maxB = Math.max(0, Number(s.maxBorrow || 0) / 1e18);
+  const ltv = Number(s.ltv) || 0;
+
+  $('pColl').textContent = coll.toLocaleString('en-CH', { maximumFractionDigits: 2 });
+  $('pVal').textContent = value.toLocaleString('en-CH', { maximumFractionDigits: 2 });
+  $('pDebt').textContent = debt.toLocaleString('en-CH', { maximumFractionDigits: 2 });
+  $('pMax').textContent = maxB.toLocaleString('en-CH', { maximumFractionDigits: 2 });
+
+  const marker = $('gMarker');
+  marker.style.left = Math.min(ltv, 100).toFixed(1) + '%';
+  $('gLabel').textContent = ltv.toFixed(0) + '%';
+  $('gLabel').style.color = ltv >= 80 ? '#e30613' : ltv >= 60 ? '#d97706' : '#111';
+
+  let risk;
+  if (coll <= 0) risk = 'No collateral deposited yet.';
+  else if (debt <= 0) risk = 'No debt. This position cannot be liquidated.';
+  else {
+    const drop = (1 - debt / (0.8 * value)) * 100;
+    risk = drop <= 0
+      ? '<b>Underwater.</b> Anyone can liquidate this position right now.'
+      : `The price can fall <b>${drop.toFixed(0)}%</b> before this position becomes liquidatable.`;
+  }
+  $('riskline').innerHTML = risk;
+
+  watchIncoming(s.txs);
+  firstPaint = false;
+
+  const t = s.tokens || {};
+  const contractRow = (name, what, addr) => addr
+    ? `<tr><td>${name}</td><td style="color:#666">${what}</td><td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/address/${addr}">${addr.slice(0, 10)}…${addr.slice(-6)}</a> <button class="copybtn" data-copy="${addr}" title="Copy address"><svg class="ico sm"><use href="#i-copy"/></svg></button></td></tr>`
+    : '';
+  $('contractBody').innerHTML =
+    contractRow('your wallet', 'the burner you are using', s.address)
+    + contractRow('VIB token', 'vibranium, 1 token per gram', t.vib)
+    + contractRow('USDL token', 'the stablecoin you borrow', t.usdl)
+    + contractRow('pool', 'VIB / USDL market, sets the price', t.pool)
+    + contractRow('lending', 'credit against VIB', t.lending);
+
+  $('addrVib').textContent = s.tokens?.vib || '0x…';
+  $('addrVib').href = s.tokens?.vib ? 'https://sepolia.etherscan.io/address/' + s.tokens.vib : '#';
+  $('addrLending').textContent = s.tokens?.lending || '0x…';
+  $('addrLending').href = s.tokens?.lending ? 'https://sepolia.etherscan.io/address/' + s.tokens.lending : '#';
+  const factory = s.tokens?.factory;
+  if (factory && $('addrFactory')) {
+    $('addrFactory').textContent = factory;
+    $('addrFactory').href = 'https://sepolia.etherscan.io/address/' + factory;
+  }
+  const cardsAddr = s.tokens?.cards;
+  if (cardsAddr && $('addrCards')) {
+    $('addrCards').textContent = cardsAddr;
+    $('addrCards').href = 'https://sepolia.etherscan.io/address/' + cardsAddr;
+  }
+  if (act6?.fund && $('addrEtf')) {
+    $('addrEtf').textContent = act6.fund;
+    $('addrEtf').href = 'https://sepolia.etherscan.io/address/' + act6.fund;
+  }
+
+  const quizAddr = s.tokens?.quiz;
+  if (quizAddr) {
+    $('addrQuiz').textContent = quizAddr;
+    $('addrQuiz').href = 'https://sepolia.etherscan.io/address/' + quizAddr;
+  }
+
+  $('addrPool').textContent = s.tokens?.pool || '0x…';
+  $('addrPool').href = s.tokens?.pool ? 'https://sepolia.etherscan.io/address/' + s.tokens.pool : '#';
+
+  $('vibLink').href = s.tokens?.vib ? 'https://sepolia.etherscan.io/address/' + s.tokens.vib : '#';
+  $('usdlLink').href = s.tokens?.usdl ? 'https://sepolia.etherscan.io/address/' + s.tokens.usdl : '#';
+  $('addr').href = 'https://sepolia.etherscan.io/address/' + s.address;
+
+  const row = (x) => {
+    const t = new Date(x.at).toLocaleTimeString('en-GB', { hour12: false });
+    const h = `${x.hash.slice(0, 10)}…${x.hash.slice(-6)}`;
+    const to = x.to ? `${x.to.slice(0, 6)}…${x.to.slice(-4)}` : '—';
+    return `<tr>
+      <td class="num">${t}</td>
+      <td>${x.type}</td>
+      <td class="num">${(x.detail || '').replace(' VIB', '').replace(' USDL', '')}</td>
+      <td class="addr">${to}</td>
+      <td class="num">${x.block || ''}</td>
+      <td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${h}</a></td>
+      <td class="${x.status === 'success' ? 'ok' : 'bad'}">${x.status || 'ok'}</td>
+    </tr>`;
+  };
+  const fill = (id, list) => {
+    const el = $(id);
+    if (!el) return; // the ledger lives in the rail now
+    el.innerHTML = list.length ? list.map(row).join('') : `<tr><td colspan="7" class="empty">Nothing yet.</td></tr>`;
+  };
+
+  const txs = s.txs || [];
+  window.__lastTxs = txs;
+  paintRail(txs);
+
+  const auditRow = (x) => {
+    const time = new Date(x.at).toLocaleTimeString('en-GB', { hour12: false });
+    return `<tr>
+      <td class="num">${time}</td>
+      <td>${x.type}</td>
+      <td class="num">${x.detail || '—'}</td>
+      <td class="num">${x.block || '—'}</td>
+      <td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${x.hash.slice(0, 10)}…${x.hash.slice(-6)}</a></td>
+      <td class="${x.status === 'success' || !x.status ? 'ok' : 'bad'}">${x.status || 'ok'}</td>
+    </tr>`;
+  };
+  const rows = (s.txs || []).map(auditRow).join('');
+  $('auditBody').innerHTML = rows || '<tr><td colspan="6" class="empty">Nothing yet.</td></tr>';
+  $('summaryBody').innerHTML = rows || '<tr><td colspan="6" class="empty">Nothing yet.</td></tr>';
+}
+
+let walletStarted = false;
+
+async function refresh() {
+  if (!walletStarted) return;
+  try { paint(await api('/api/vib/state')); } catch (e) { /* transient */ }
+  await loadDex();
+}
+
+let statusTimer = null;
+let statusStart = 0;
+
+const FLOW_STAGES = { 1: 'flow3d', 2: 'flow3d2', 3: 'flow3d3', 4: 'flow3d4', 5: 'flow3d5', 6: 'flow3d6', 7: 'flow3d7' };
+let flowLoading = false;
+
+let act6 = null;
+let quiz = null;
+let quizIndex = 0;
+let quizAnswered = false;
+
+async function loadAct6() {
+  try {
+    act6 = await api('/api/act6/state');
+    paintAct6();
+  } catch (e) { /* no wallet yet */ }
+}
+
+function paintAct6() {
+  if (!act6) return;
+  $('stockBody').innerHTML = act6.stocks.map((s) => {
+    const when = s.updated ? new Date(s.updated).toLocaleTimeString('en-GB', { hour12: false }) : '—';
+    return `<tr><td><b>${s.symbol}</b></td><td class="num">$${s.price}</td><td class="num">${s.balance}</td><td class="num">${when}</td>
+      <td class="mintcell"><input class="mintamt" data-sym="${s.symbol}" value="10" inputmode="decimal" /><button class="mintrow" data-sym="${s.symbol}">mint</button></td></tr>`;
+  }).join('');
+  if (act6.fund) {
+    const a = document.getElementById('addrEtf');
+    if (a) { a.textContent = act6.fund; a.href = 'https://sepolia.etherscan.io/address/' + act6.fund; }
+  }
+  $('etfNav').textContent = act6.etf.nav;
+  $('etfPrice').textContent = act6.etf.sharePrice;
+  $('etfShares').textContent = act6.etf.shares;
+  const holdingsTotal = act6.analytics?.mintedNotional || 0;
+  const held = act6.stocks.filter((s) => Number(s.balance) > 0);
+  const units = held.reduce((n, s) => n + Number(s.balance), 0);
+  $('mintNote').textContent = holdingsTotal > 0
+    ? `You hold ${units.toLocaleString('en-CH')} tokens across ${held.length} ticker${held.length === 1 ? '' : 's'}, worth $${holdingsTotal.toLocaleString('en-CH', { maximumFractionDigits: 0 })} at oracle prices.`
+    : 'Mint any amount of any ticker to see it land in your wallet.';
+  $('holdValue').textContent = (Number(act6.etf.shares) * Number(act6.etf.sharePrice)).toLocaleString('en-CH', { maximumFractionDigits: 0 });
+  $('fundWeights').innerHTML = (act6.analytics?.weights || []).map((w) =>
+    `<div class="wrow"><span>${w.symbol}</span><span class="wbar"><i style="width:${Math.max(2, w.pct).toFixed(1)}%"></i></span><span>${w.pct.toFixed(0)}%</span></div>`).join('');
+
+  const actRows = (act6.txs || []).map((t) => {
+    const time = new Date(t.at).toLocaleTimeString('en-GB', { hour12: false });
+    return `<tr><td class="num">${time}</td><td>${t.type}</td><td class="num">${t.detail || '—'}</td><td class="addr">—</td><td class="num">${t.block || '—'}</td><td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${t.hash}">${String(t.hash).slice(0, 10)}…</a></td><td class="ok">${t.status || 'ok'}</td></tr>`;
+  }).join('');
+  const act6El = document.getElementById('act6Body');
+  if (act6El) act6El.innerHTML = actRows || '<tr><td colspan="7" class="empty">Nothing yet.</td></tr>';
+
+  $('etfNote').textContent = Number(act6.etf.shares) > 0
+    ? `You own ${act6.etf.shares} shares of a fund holding five tickers, priced by its oracles.`
+    : 'Deposit one of each ticker to become a shareholder.';
+}
+
+async function loadQuiz() {
+  if (quiz) return quiz;
+  quiz = await api('/api/act6/questions');
+  return quiz;
+}
+
+const word = (n) => Number(n).toString(16).padStart(64, '0');
+
+async function loadSigner(pk) {
+  if (!window.DLTLocal) {
+    await new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = '/local.js';
+      sc.onload = res;
+      sc.onerror = () => rej(new Error('signer failed to load'));
+      document.head.appendChild(sc);
+    });
+  }
+  return window.DLTLocal.load(pk);
+}
+
+async function signAnswer(qid, pick) {
+  const pk = localStorage.getItem('dlt_pk');
+  if (!pk) throw new Error('no key in this browser');
+  if (!window.DLTLocal) throw new Error('signer not loaded');
+  const params = await api('/api/tx/params');
+  const tx = {
+    chainId: params.chainId,
+    to: params.to,
+    data: '0x32a4d49c' + word(qid) + word(pick),
+    nonce: params.nonce,
+    gas: BigInt(params.gas),
+    maxFeePerGas: BigInt(params.maxFeePerGas),
+    maxPriorityFeePerGas: BigInt(params.maxPriorityFeePerGas),
+    type: 'eip1559',
+  };
+  const raw = await window.DLTLocal.signTx(pk, tx);
+  return api('/api/tx/send', { method: 'POST', body: JSON.stringify({ raw }) });
+}
+
+async function waitForAnswer(qid) {
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 1500));
+    await loadAct6();
+    const row = (act6?.quiz?.rows || []).find((r) => r.id === qid);
+    if (row && row.pick !== null) return row;
+  }
+  return null;
+}
+
+async function quizShow() {
+  const qs = await loadQuiz();
+  const q = qs[quizIndex];
+  const row = (act6?.quiz?.rows || []).find((r) => r.id === q.id);
+  quizAnswered = Boolean(row && row.pick !== null);
+  $('quizProgress').textContent = `${quizIndex + 1} of ${qs.length}`;
+  $('quizQ').textContent = q.q;
+  $('quizScore').textContent = act6?.quiz ? `${act6.quiz.score} correct · ${act6.quiz.answered} answered` : '';
+  $('quizSig').textContent = '';
+  $('quizOptions').innerHTML = q.options.map((o, i) =>
+    `<button class="btn ghost" data-opt="${i}" style="width:100%;justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:13px;padding:12px 14px;text-align:left">${o}</button>`).join('');
+
+  if (quizAnswered) {
+    document.querySelectorAll('[data-opt]').forEach((x) => {
+      const i = Number(x.dataset.opt);
+      if (i === q.answer) { x.style.borderColor = '#1a7f37'; x.style.color = '#1a7f37'; }
+      if (i === row.pick && !row.correct) { x.style.borderColor = '#e30613'; x.style.color = '#e30613'; }
+    });
+    $('quizWhy').textContent = q.why;
+    $('quizWhy').style.display = 'block';
+    const next = $('quizNext');
+    next.style.display = 'inline-flex';
+    next.textContent = quizIndex === qs.length - 1 ? 'Finish' : 'Next';
+    $('quizSig').textContent = 'answered on chain';
+  }
+}
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-opt]');
+  if (!b || quizAnswered || busy) return;
+  const qs = quiz; const q = qs[quizIndex];
+  const pick = Number(b.dataset.opt);
+  busy = true;
+  quizAnswered = true;
+  document.querySelectorAll('[data-opt]').forEach((x) => { x.disabled = true; });
+  $('quizSig').textContent = 'signing in your browser…';
+  try {
+    const sent = await signAnswer(q.id, pick);
+    $('quizSig').textContent = 'sent ' + String(sent.hash).slice(0, 12) + '… waiting for the block';
+    const row = await waitForAnswer(q.id);
+    if (!row) throw new Error('the answer did not land in time');
+    document.querySelectorAll('[data-opt]').forEach((x) => {
+      const i = Number(x.dataset.opt);
+      x.disabled = false;
+      if (i === q.answer) { x.style.borderColor = '#1a7f37'; x.style.color = '#1a7f37'; }
+      if (i === pick && pick !== q.answer) { x.style.borderColor = '#e30613'; x.style.color = '#e30613'; }
+    });
+    $('quizWhy').textContent = q.why;
+    $('quizWhy').style.display = 'block';
+    $('quizScore').textContent = `${act6.quiz.score} correct · ${act6.quiz.answered} answered`;
+    $('quizSig').innerHTML = `<a href="https://sepolia.etherscan.io/tx/${sent.hash}" target="_blank" rel="noopener" style="color:#e30613">signed tx ${String(sent.hash).slice(0, 10)}…</a>`;
+    const next = $('quizNext');
+    next.style.display = 'inline-flex';
+    next.textContent = quizIndex === qs.length - 1 ? 'Finish' : 'Next';
+  } catch (err) {
+    $('quizSig').textContent = 'not sent: ' + err.message;
+    document.querySelectorAll('[data-opt]').forEach((x) => { x.disabled = false; });
+    quizAnswered = false;
+  } finally {
+    busy = false;
+  }
+});
+
+$('quizNext').onclick = async () => {
+  const qs = await loadQuiz();
+  if (quizIndex === qs.length - 1) {
+    $('quizQ').textContent = `Done. ${act6?.quiz?.score || 0} of ${qs.length} correct.`;
+    $('quizOptions').innerHTML = '';
+    $('quizWhy').style.display = 'none';
+    $('quizNext').style.display = 'none';
+    $('quizProgress').textContent = 'all ten answered';
+    return;
+  }
+  quizIndex += 1;
+  quizShow();
+};
+
+$('mintStocks').onclick = () => act(async () => {
+  const amount = Number($('mintAmt').value) || 10;
+  await api('/api/act6/mint', { method: 'POST', body: JSON.stringify({ amount }) });
+  await loadAct6();
+}, 'Minting stock');
+
+$('etfSub').onclick = () => act(async () => {
+  const amount = Number($('depAmt').value) || 1;
+  await api('/api/act6/subscribe', { method: 'POST', body: JSON.stringify({ amount }) });
+  await loadAct6();
+}, 'Depositing into the ETF');
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.mintrow');
+  if (!b) return;
+  const sym = b.dataset.sym;
+  const input = document.querySelector(`.mintamt[data-sym="${sym}"]`);
+  const amount = Number(input?.value) || 10;
+  act(async () => {
+    await api('/api/act6/mint', { method: 'POST', body: JSON.stringify({ symbol: sym, amount }) });
+    await loadAct6();
+  }, `Minting ${amount} ${sym}`);
+});
+
+function loadFlow() {
+  const id = FLOW_STAGES[step];
+  if (!id) return;
+  const mount = () => { if (window.LAB_FLOW) window.LAB_FLOW.start($(id), step); };
+
+  if (window.LAB_FLOW) return mount();
+
+  if (!flowLoading) {
+    flowLoading = true;
+    const three = document.createElement('script');
+    three.src = '/vendor/three.min.js';
+    three.onload = () => {
+      const flow = document.createElement('script');
+      flow.src = '/flow.js';
+      // re-enter with whatever slide is current now, not the one that started the load
+      flow.onload = () => { flowLoading = false; loadFlow(); };
+      flow.onerror = () => { flowLoading = false; };
+      document.head.appendChild(flow);
+    };
+    three.onerror = () => { flowLoading = false; };
+    document.head.appendChild(three);
+    return;
+  }
+
+  // the player is still in flight; check again shortly
+  clearTimeout(window.__flowRetry);
+  window.__flowRetry = setTimeout(loadFlow, 300);
+}
+
+function beginStatus(label, first = 'signing', second = 'waiting for the block') {
+  statusStart = performance.now();
+  $('status').hidden = false;
+  $('status').className = 'status';
+  $('statusTxt').innerHTML = `<b>${label}</b> · ${first}`;
+  $('statusSecs').textContent = '';
+  $('statusFill').style.transition = 'none';
+  $('statusFill').style.width = '6%';
+  requestAnimationFrame(() => { $('statusFill').style.transition = 'width .25s linear'; });
+  let phase = 'sign';
+  statusTimer = setInterval(() => {
+    const s = (performance.now() - statusStart) / 1000;
+    $('statusSecs').textContent = s.toFixed(1) + ' s';
+    if (phase === 'sign' && s > 1.6) {
+      phase = 'block';
+      $('statusTxt').innerHTML = `<b>${label}</b> · ${second}`;
+    }
+    // creep towards 94% so the bar always looks alive but never lies about finishing
+    $('statusFill').style.width = Math.min(94, 6 + s * 6).toFixed(1) + '%';
+  }, 100);
+}
+
+function endStatus(ok, msg) {
+  clearInterval(statusTimer);
+  statusTimer = null;
+  const s = ((performance.now() - statusStart) / 1000).toFixed(1);
+  $('status').className = 'status ' + (ok ? 'done' : 'bad');
+  $('statusFill').style.width = '100%';
+  const badge = ok
+    ? '<svg class="ico sm" style="color:#1a7f37"><use href="#i-check"/></svg>'
+    : '<svg class="ico sm" style="color:#e30613"><use href="#i-alert"/></svg>';
+  $('statusTxt').innerHTML = (ok ? `${badge}<b>${msg}</b> · ${s} s` : `${badge}<b>${msg}</b>`);
+  $('statusSecs').textContent = '';
+  setTimeout(() => { $('status').hidden = true; }, ok ? 2600 : 6000);
+}
+
+async function act(fn, label) {
+  if (busy) return;
+  busy = true;
+  beginStatus(label || 'Transaction');
+  document.querySelectorAll('button').forEach((b) => { if (b.id !== 'modalClose') { b.disabled = true; b.style.opacity = '.55'; } });
+  $('err').style.display = 'none';
+  try { await fn(); await document.querySelectorAll('table.txs').forEach((t) => {
+  if (t.parentElement && t.parentElement.classList.contains('tablewrap')) return;
+  const w = document.createElement('div');
+  w.className = 'tablewrap';
+  t.parentNode.insertBefore(w, t);
+  w.appendChild(t);
+});
+
+refresh(); endStatus(true, 'Confirmed'); }
+  catch (e) { endStatus(false, 'Not sent'); err(e.message); }
+  finally {
+    busy = false;
+    document.querySelectorAll('button').forEach((b) => { b.disabled = false; b.style.opacity = '1'; });
+    $('back').disabled = step === 0;
+    $('next').disabled = step === TOTAL - 1;
+  }
+}
+
+$('ack').onchange = () => { $('start').disabled = !$('ack').checked; };
+$('start').onclick = async () => {
+  $('start').disabled = true;
+  $('start').textContent = 'Funding…';
+  $('ack').disabled = true;
+  beginStatus('Creating your wallet', 'generating the key', 'funding 100 VIB and 100 USDL');
+  try {
+    const started = await api('/api/try/start', { method: 'POST' });
+    if (started.key) {
+      localStorage.setItem('dlt_pk', started.key);
+      await loadSigner(started.key);
+    }
+    paint(started);
+    walletStarted = true;
+    endStatus(true, 'Wallet ready');
+    go(1);
+    setInterval(refresh, 4000);
+    document.querySelectorAll('table.txs').forEach((t) => {
+  if (t.parentElement && t.parentElement.classList.contains('tablewrap')) return;
+  const w = document.createElement('div');
+  w.className = 'tablewrap';
+  t.parentNode.insertBefore(w, t);
+  w.appendChild(t);
+});
+
+refresh();
+  } catch (e) {
+    endStatus(false, 'Not created');
+    err(e.message);
+    $('start').disabled = false;
+    $('ack').disabled = false;
+    $('start').textContent = 'Create my wallet';
+  }
+};
+
+$('mintToken').onclick = () => act(async () => {
+  const r = await api('/api/factory/token', {
+    method: 'POST',
+    body: JSON.stringify({ name: $('mName').value.trim(), symbol: $('mSym').value.trim().toUpperCase(), supply: 1000000 }),
+  });
+  const addr = r.token && r.token.address ? r.token.address : r.token;
+  $('tokenOut').innerHTML = `Deployed at <a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/address/${addr}">${addr}</a><br>1,000,000 supply, all of it yours.`;
+}, 'Deploying your token');
+
+let cardPresets = [];
+let cardReady = false;
+
+const cardFields = {
+  name: 'cName', hp: 'cHp', typeName: 'cType', stage: 'cStage', evolvesFrom: 'cEvolves',
+  attack: 'cAttack', damage: 'cDamage', weakness: 'cWeak', resistance: 'cRes',
+  retreat: 'cRetreat', power: 'cPower', powerText: 'cPowerText', attackText: 'cAttackText',
+  illustrator: 'cIllus', flavour: 'cFlavour',
+};
+const cardFallback = { kind: 'Flame Pokemon', number: 4, total: 102 };
+
+function paintCardPreview() {
+  const v = (id) => ($(id)?.value || '').trim();
+  $('cpName').textContent = v('cName') || 'Untitled';
+  $('cpStage').textContent = v('cStage') || 'Basic';
+  $('cpHp').textContent = `${v('cHp') || '60'} HP`;
+  $('cpPower').textContent = v('cPower') || 'Power';
+  $('cpAttack').textContent = v('cAttack') || 'Attack';
+  $('cpDamage').textContent = v('cDamage') || '10';
+  $('cpWeak').textContent = `weak ${v('cWeak') || '—'}`;
+  $('cpRes').textContent = `res ${v('cRes') || '—'}`;
+  $('cpRetreat').textContent = `retreat ${v('cRetreat') || '0'}`;
+  const colors = { Fire: '#e8542e', Water: '#2f7fd4', Grass: '#3f9b4f', Electric: '#e6b422', Psychic: '#8a4fbf', Metal: '#6d7b86', Dark: '#3b3b46', Fighting: '#a4552c', Flying: '#5f8fd6' };
+  $('cpArt').style.background = `linear-gradient(135deg, ${colors[v('cType')] || '#6d7b86'}, #f0e2b8)`;
+}
+
+function fillCard(c) {
+  window.__cardBase = { kind: c.kind, number: c.number, total: c.total };
+  for (const [k, id] of Object.entries(cardFields)) {
+    const el = $(id);
+    if (el) el.value = c[k] ?? '';
+  }
+  paintCardPreview();
+}
+
+async function loadCards() {
+  if (cardReady) return;
+  try {
+    cardPresets = await api('/api/cards');
+    $('cardPick').innerHTML = cardPresets.map((c, i) => `<option value="${i}">${c.name} · ${c.typeName} · ${c.hp} HP</option>`).join('');
+    fillCard(cardPresets[0]);
+    cardReady = true;
+  } catch (e) { /* no wallet yet */ }
+}
+
+$('cardPick').onchange = () => {
+  const i = Number($('cardPick').value);
+  if (cardPresets[i]) fillCard(cardPresets[i]);
+};
+
+document.querySelectorAll('.cardgrid input').forEach((el) => el.addEventListener('input', paintCardPreview));
+
+$('mintCard').onclick = () => act(async () => {
+  const card = { ...cardFallback, ...(window.__cardBase || {}) };
+  for (const [k, id] of Object.entries(cardFields)) card[k] = $(id).value.trim();
+  const out = await api('/api/cards/mint', { method: 'POST', body: JSON.stringify({ card }) });
+  $('cardOut').innerHTML = `Card #${out.id} minted. <a href="/card/${out.id}.json" target="_blank" rel="noopener">metadata</a> · <a href="/card/${out.id}.svg" target="_blank" rel="noopener">image</a> · <a href="https://sepolia.etherscan.io/tx/${out.hash}" target="_blank" rel="noopener">tx</a>`;
+}, 'Minting a card');
+
+$('myqr').onclick = showMyQR;
+$('scan').onclick = scanQR;
+$('modalClose').onclick = closeModal;
+$('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+
+$('send').onclick = () => act(() => api('/api/vib/transfer', { method: 'POST', body: JSON.stringify({ to: $('to').value.trim(), amount: $('amt').value }) }), 'Sending VIB');
+$('deposit').onclick = () => act(() => api('/api/vib/deposit', { method: 'POST', body: JSON.stringify({ amount: $('dep').value }) }), 'Depositing VIB');
+$('withdraw').onclick = () => act(() => api('/api/vib/withdraw', { method: 'POST', body: JSON.stringify({ amount: $('wd').value }) }), 'Withdrawing VIB');
+$('borrow').onclick = () => act(() => api('/api/vib/borrow', { method: 'POST', body: JSON.stringify({ amount: $('bor').value }) }), 'Borrowing USDL');
+$('repay').onclick = () => act(async () => {
+  const s = await api('/api/vib/state');
+  if (!Number(s.debt)) throw new Error('nothing to repay');
+  await api('/api/vib/repay', { method: 'POST', body: JSON.stringify({ amount: fmt(s.debt) }) });
+}, 'Repaying USDL');
+$('liquidate').onclick = () => act(() => api('/api/vib/liquidate', { method: 'POST', body: JSON.stringify({ user: $('liq').value.trim() }) }), 'Liquidating position');
+$('dirToggle').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-dir]');
+  if (!b) return;
+  dir = b.dataset.dir;
+  $('dirToggle').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  quoteNow();
+});
+$('amountIn').addEventListener('input', () => { clearTimeout(window.__q); window.__q = setTimeout(quoteNow, 220); });
+
+$('swapBtn').onclick = () => act(async () => {
+  const p = POOL_STATE();
+  if (!p) throw new Error('pool not loaded');
+  await api('/api/dex/swap', {
+    method: 'POST',
+    body: JSON.stringify({
+      pool: p.address,
+      tokenIn: $('swapBtn').dataset.tokenIn,
+      amount: $('amountIn').value,
+      minOut: $('swapBtn').dataset.minOut || '0',
+    }),
+  });
+  await loadDex();
+  await quoteNow();
+}, 'Swapping');
+
+
+
+document.querySelectorAll('table.txs').forEach((t) => {
+  if (t.parentElement && t.parentElement.classList.contains('tablewrap')) return;
+  const w = document.createElement('div');
+  w.className = 'tablewrap';
+  t.parentNode.insertBefore(w, t);
+  w.appendChild(t);
+});
+
+refresh();
+</script>
+</body>
+</html>

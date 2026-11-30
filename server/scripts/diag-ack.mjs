@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext()).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)));
+p.on('console', (m) => { if (m.type() === 'error') console.log('console', m.text().slice(0, 160)); });
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.waitForTimeout(800);
+console.log('ack exists:', await p.$eval('#ack', (e) => Boolean(e)).catch(() => false));
+await p.check('#ack');
+await p.waitForTimeout(200);
+console.log('checked:', await p.$eval('#ack', (e) => e.checked), '| start disabled:', await p.$eval('#start', (e) => e.disabled));
+await b.close();

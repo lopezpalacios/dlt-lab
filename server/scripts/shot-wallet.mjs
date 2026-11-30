@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+const seat = JSON.parse(fs.readFileSync('paper/seat-004.txt', 'utf8'));
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const ctx = await b.newContext({ viewport: { width: 1000, height: 1100 } });
+const p = await ctx.newPage();
+await p.goto(seat.url, { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(4000);
+await p.click('[data-tab="exchange"]');
+await p.waitForTimeout(2500);
+await p.screenshot({ path: 'shot-wallet.png', fullPage: true });
+console.log('eth span:', await p.$eval('#wEth', e => e.textContent).catch(() => 'missing'));
+await b.close();

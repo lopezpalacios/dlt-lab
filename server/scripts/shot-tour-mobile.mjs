@@ -1,0 +1,13 @@
+import { chromium, devices } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 140)));
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.waitForTimeout(500);
+await p.click('#tourBtn');
+await p.waitForTimeout(1000);
+console.log('mobile step:', await p.$eval('#tourTitle', (e) => e.textContent));
+const box = await p.evaluate(() => { const b = document.getElementById('tourBubble').getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), vw: window.innerWidth, vh: window.innerHeight }; });
+console.log('bubble:', JSON.stringify(box), 'fits:', box.l >= 0 && box.t >= 0 && box.l + box.w <= box.vw && box.t + box.h <= box.vh);
+await p.screenshot({ path: 'tour-mobile.png' });
+await b.close();

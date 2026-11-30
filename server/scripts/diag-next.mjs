@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1100, height: 950 } })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 140)));
+await p.goto('https://dlt.kameloso.com/', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 180000 });
+await p.waitForTimeout(1200);
+console.log('step after start:', await p.evaluate(() => document.querySelector('.slide.on').dataset.step));
+console.log('next disabled:', await p.$eval('#next', (e) => e.disabled));
+await p.click('#next');
+await p.waitForTimeout(800);
+console.log('after click:', await p.evaluate(() => document.querySelector('.slide.on').dataset.step));
+const r = await p.evaluate(() => { try { go(4); return 'go ok'; } catch (e) { return 'go err ' + e.message; } });
+await p.waitForTimeout(500);
+console.log('after go(4):', await p.evaluate(() => document.querySelector('.slide.on').dataset.step), '|', r);
+await b.close();

@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle'] });
+const p = await (await b.newContext({ viewport: { width: 1000, height: 1000 }, deviceScaleFactor: 2 })).newPage();
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 150000 });
+await p.mouse.move(5, 5);
+const next = async () => { await p.waitForFunction(() => !document.getElementById('next').disabled, { timeout: 60000 }); await p.click('#next'); await p.waitForTimeout(500); };
+await next(); await next();
+await p.waitForTimeout(800);
+await p.evaluate(() => { const s = document.getElementById('flow3d3'); s.scrollIntoView({ block: 'center' }); });
+await p.waitForTimeout(2400);
+const box = await p.evaluate(() => { const r = document.getElementById('flow3d3').getBoundingClientRect(); return { x: 0, y: Math.max(0, Math.round(r.y) - 6), width: 1000, height: Math.min(330, Math.round(r.height) + 24) }; });
+await p.screenshot({ path: 'flow-act3b.png', clip: box });
+await b.close();

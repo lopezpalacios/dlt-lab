@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+const seat = JSON.parse(fs.readFileSync('paper/seat-006.txt', 'utf8'));
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const ctx = await b.newContext({ viewport: { width: 1000, height: 760 } });
+const p = await ctx.newPage();
+await p.goto(seat.url, { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(3200);
+await p.screenshot({ path: 'shot-fresh.png' });
+console.log('view:', await p.evaluate(() => document.getElementById('view')?.innerText.slice(0, 60)));
+await b.close();

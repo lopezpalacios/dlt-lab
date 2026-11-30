@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+const seat = JSON.parse(fs.readFileSync('paper/seat-001.txt', 'utf8'));
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const ctx = await b.newContext({ viewport: { width: 1000, height: 800 } });
+const p = await ctx.newPage();
+await p.goto(seat.url, { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(4000);
+console.log('url after import:', p.url());
+console.log('local key stored:', await p.evaluate(() => Boolean(localStorage.getItem('dlt_pk'))));
+const txt = await p.evaluate(() => document.getElementById('view')?.innerText?.slice(0, 90));
+console.log('view:', JSON.stringify(txt));
+await p.screenshot({ path: 'shot-paper.png' });
+await b.close();

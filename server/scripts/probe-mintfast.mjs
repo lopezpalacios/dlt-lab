@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1500, height: 1000 } })).newPage();
+await p.goto('https://dlt.kameloso.com/', { waitUntil: 'networkidle' });
+await p.check('#ack'); await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 180000 });
+const next = async () => { await p.waitForFunction(() => !document.getElementById('next').disabled, { timeout: 60000 }); await p.click('#next'); await p.waitForTimeout(500); };
+for (let i = 0; i < 5; i++) await next();
+await p.waitForTimeout(1200);
+const t0 = Date.now();
+await p.click('.mintrow[data-sym="PVIDIA"]');
+await p.waitForFunction(() => !document.getElementById('mintStocks').disabled, { timeout: 120000 });
+console.log('mint round trip', Date.now() - t0, 'ms');
+await p.waitForTimeout(20000);
+const rows = await p.$$eval('#stockBody tr', (n) => n.map((x) => x.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)));
+console.log('rows after a block:', rows[0]);
+console.log('rail top:', (await p.$eval('.rrow', (e) => e.textContent)).replace(/\s+/g, ' ').slice(0, 60));
+await b.close();

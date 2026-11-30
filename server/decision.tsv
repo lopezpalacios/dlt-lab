@@ -1,0 +1,8 @@
+id	hypothesis	change	before	after	delta	tests	verdict	note
+0	baseline	none	-	7/12	-	-	-	dynamic-check v1
+1	the report exists but nothing links to it	add a report link in the deck header	7/12	8/12	+1	pass	kept	one line
+2	the mock feeds are immutable, so the fund can never move	admin endpoint calling MockAggregator.setPrice	8/12	10/12	+2	pass	kept	guarded by admin token or admin wallet
+3	the quiz score lives only in the browser	POST /api/act6/answer records per wallet	10/12	11/12	+1	pass	kept	state file now carries the score
+4	the harness set the same price every run	fix the harness to alternate the price	11/12	11/12	0	pass	reverted	harness bug, not product
+5	after the harness fix, repricing is measurable	-	11/12	12/12	+1	pass	kept	nav 4335 to 6135
+6	the check assumed repricing only goes up	assert any change, direction follows the price	11/12	12/12	+1	pass	kept	nav drop is a valid reprice

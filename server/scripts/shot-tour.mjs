@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1100, height: 860 }, deviceScaleFactor: 2 })).newPage();
+p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 140)));
+await p.goto('https://dlt.kameloso.com/try', { waitUntil: 'networkidle' });
+await p.waitForTimeout(500);
+await p.click('#tourBtn');
+await p.waitForTimeout(900);
+console.log('step 1:', await p.$eval('#tourTitle', (e) => e.textContent), '|', await p.$eval('#tourCount', (e) => e.textContent));
+await p.screenshot({ path: 'tour-1.png' });
+await p.click('#tourNext');
+await p.click('#tourNext');
+await p.waitForTimeout(1200);
+console.log('step 3:', await p.$eval('#tourTitle', (e) => e.textContent), '| slide', await p.$eval('.slide.on', (e) => e.dataset.step));
+await p.screenshot({ path: 'tour-2.png' });
+await b.close();

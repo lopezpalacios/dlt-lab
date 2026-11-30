@@ -1,0 +1,112 @@
+[
+  {
+    "q": "You deployed a token with a supply of 1,000,000. Where did those tokens go?",
+    "options": [
+      "To the factory contract",
+      "To your own address",
+      "Into the liquidity pool",
+      "They were burned"
+    ],
+    "answer": 1,
+    "why": "The constructor minted them to you. The factory only deployed the contract."
+  },
+  {
+    "q": "What does a wallet actually store?",
+    "options": [
+      "Your coins",
+      "Your balance",
+      "Your private keys",
+      "Your NFTs"
+    ],
+    "answer": 2,
+    "why": "The chain holds the balances. The wallet holds the keys that prove you may move them."
+  },
+  {
+    "q": "Two pools quote 1.00 and 1.30 SWISS per LAB. In which one do you get more SWISS for a single LAB?",
+    "options": [
+      "The 1.00 pool",
+      "The 1.30 pool",
+      "Exactly the same",
+      "It depends on the fee"
+    ],
+    "answer": 1,
+    "why": "1.30 SWISS per LAB means each LAB buys more SWISS there, so SWISS is the cheap side in that market."
+  },
+  {
+    "q": "Someone buys LAB from a pool. What happens to the price?",
+    "options": [
+      "It goes up",
+      "It goes down",
+      "It stays flat",
+      "The pool closes"
+    ],
+    "answer": 0,
+    "why": "Buying removes LAB from the pool and adds SWISS, so the next LAB costs more."
+  },
+  {
+    "q": "Who collects the 0.30% fee on every swap?",
+    "options": [
+      "The token creator",
+      "The liquidity providers",
+      "The wallet app",
+      "Sepolia validators"
+    ],
+    "answer": 1,
+    "why": "The fee stays in the reserves, so it belongs to whoever supplied the liquidity."
+  },
+  {
+    "q": "Why did you need an approve before adding liquidity?",
+    "options": [
+      "To pay the fee",
+      "So the pool can move your tokens",
+      "To prove you own them",
+      "To mint LP shares"
+    ],
+    "answer": 1,
+    "why": "A contract cannot pull tokens from your wallet without an allowance. Approval is that permission."
+  },
+  {
+    "q": "Who paid the gas for your token deployment?",
+    "options": [
+      "Your MetaMask account",
+      "The gas pot funded by the room",
+      "Sepolia",
+      "Nobody, deploys are free"
+    ],
+    "answer": 1,
+    "why": "Your lab wallet spent ETH that came from the pot the room filled at the start."
+  },
+  {
+    "q": "What makes a Swiss Punk non-fungible?",
+    "options": [
+      "Its image",
+      "Its unique token id",
+      "Its price",
+      "Its metadata file"
+    ],
+    "answer": 1,
+    "why": "Every punk shares one contract but has its own id, and the id is what makes it distinct."
+  },
+  {
+    "q": "What does burning a token do?",
+    "options": [
+      "Sends it to a dead address",
+      "Destroys it and drops total supply",
+      "Freezes it",
+      "Returns it to the creator"
+    ],
+    "answer": 1,
+    "why": "A burn deletes the owner. Sending to 0xdead is a transfer that still exists on-chain."
+  },
+  {
+    "q": "A confirmed transaction on Sepolia is reversed. Can that happen?",
+    "options": [
+      "Yes, within an hour",
+      "Yes, if you pay a fee",
+      "No",
+      "Only on weekends"
+    ],
+    "answer": 2,
+    "why": "Once confirmed, a transaction cannot be undone. Your trade reprices the pool but cannot be reversed."
+  }
+]
