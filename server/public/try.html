@@ -126,6 +126,7 @@
   .txs .empty { color: #999; font-size: 12.5px; padding: 12px 0; }
   .ok { color: #1a7f37; }
   .wait { color: #b07d16; }
+  .tok { font-size: 10px; letter-spacing: .1em; color: #555; }
   .dir { font-size: 11px; margin-right: 3px; }
   .dir.in { color: #1a7f37; }
   .dir.out { color: #e30613; }
@@ -637,8 +638,8 @@
                 <div class="tablescroll" style="margin-top:22px">
           <div class="eyebrow" style="margin-bottom:4px">Your transfers</div>
           <table class="txs">
-            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-            <tbody id="txBody"><tr><td colspan="7" class="empty">No transfers yet.</td></tr></tbody>
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="txBody"><tr><td colspan="8" class="empty">No transfers yet.</td></tr></tbody>
           </table>
         </div>
 
@@ -727,8 +728,8 @@
                 <div class="tablescroll" style="margin-top:22px">
           <div class="eyebrow" style="margin-bottom:4px">Lending activity</div>
           <table class="txs">
-            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-            <tbody id="txBody2"><tr><td colspan="7" class="empty">Nothing yet.</td></tr></tbody>
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="txBody2"><tr><td colspan="8" class="empty">Nothing yet.</td></tr></tbody>
           </table>
         </div>
 
@@ -806,8 +807,8 @@
                 <div class="tablescroll" style="margin-top:22px">
           <div class="eyebrow" style="margin-bottom:4px">Your swaps</div>
           <table class="txs">
-            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-            <tbody id="txBody3"><tr><td colspan="7" class="empty">Nothing yet.</td></tr></tbody>
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="txBody3"><tr><td colspan="8" class="empty">Nothing yet.</td></tr></tbody>
           </table>
         </div>
 
@@ -849,8 +850,8 @@
 
         <div class="eyebrow" style="margin:22px 0 4px">Everything this wallet did</div>
         <table class="txs">
-          <thead><tr><th>time</th><th>action</th><th>amount</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-          <tbody id="auditBody"><tr><td colspan="6" class="empty">Nothing yet.</td></tr></tbody>
+          <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+          <tbody id="auditBody"><tr><td colspan="8" class="empty">Nothing yet.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -971,8 +972,8 @@
                 <div class="tablescroll" style="margin-top:18px">
           <div class="eyebrow" style="margin-bottom:4px">Your transactions</div>
           <table class="txs">
-            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-            <tbody id="act6Body"><tr><td colspan="7" class="empty">Nothing yet.</td></tr></tbody>
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="act6Body"><tr><td colspan="8" class="empty">Nothing yet.</td></tr></tbody>
           </table>
         </div>
 
@@ -1032,8 +1033,8 @@
         <h2>Four things a bank does.</h2>
         <p class="lede">You split an asset, borrowed against it, settled in one block, and proved all of it without asking permission. The bar never moved.</p>
         <table class="txs">
-          <thead><tr><th>time</th><th>action</th><th>amount</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-          <tbody id="summaryBody"><tr><td colspan="6" class="empty">Nothing yet.</td></tr></tbody>
+          <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+          <tbody id="summaryBody"><tr><td colspan="8" class="empty">Nothing yet.</td></tr></tbody>
         </table>
         <div style="height:20px"></div>
         <a class="btn" href="/anim.html" style="display:inline-block;width:auto;padding:12px 22px;text-decoration:none">See the four acts</a>
@@ -1750,15 +1751,24 @@ function paint(s) {
   const statusLabel = (st) => (st === 'success' ? 'complete' : st === 'failed' ? 'failed' : 'pending');
   const statusClass = (st) => (st === 'success' ? 'ok' : st === 'failed' ? 'bad' : 'wait');
 
+  const split = (detail) => {
+    const parts = String(detail || '').trim().split(/\s+/);
+    const last = parts[parts.length - 1] || '';
+    if (parts.length > 1 && /^[A-Z0-9]{2,10}$/.test(last)) return { amount: parts.slice(0, -1).join(' '), token: last };
+    return { amount: detail || '—', token: '—' };
+  };
+
   const row = (x) => {
     const t = x.at ? new Date(x.at).toLocaleTimeString('en-GB', { hour12: false }) : '—';
+    const { amount, token } = split(x.detail);
     const h = x.hash ? `${x.hash.slice(0, 10)}…${x.hash.slice(-6)}` : '—';
     const to = x.to ? `${x.to.slice(0, 6)}…${x.to.slice(-4)}` : '—';
     const inbound = x.type === 'received' || x.type === 'sent';
     return `<tr>
       <td class="num">${t}</td>
       <td><span class="dir ${inbound ? 'in' : 'out'}">${inbound ? '↓' : '↑'}</span> ${x.type}</td>
-      <td class="num">${(x.detail || '—').replace(' VIB', '').replace(' USDL', '')}</td>
+      <td class="num">${amount}</td>
+      <td class="tok">${token}</td>
       <td class="addr">${to}</td>
       <td class="num">${x.block || '—'}</td>
       <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${h}</a>` : '—'}</td>
@@ -1769,7 +1779,7 @@ function paint(s) {
   const fill = (id, list, empty) => {
     const el = $(id);
     if (!el) return;
-    el.innerHTML = list.length ? list.map(row).join('') : `<tr><td colspan="7" class="empty">${empty}</td></tr>`;
+    el.innerHTML = list.length ? list.map(row).join('') : `<tr><td colspan="8" class="empty">${empty}</td></tr>`;
   };
 
   const txs = s.txs || [];
@@ -1779,18 +1789,22 @@ function paint(s) {
 
   const auditRow = (x) => {
     const time = x.at ? new Date(x.at).toLocaleTimeString('en-GB', { hour12: false }) : '—';
+    const party = x.to ? `${x.to.slice(0, 6)}…${x.to.slice(-4)}` : '—';
+    const { amount, token } = split(x.detail);
     return `<tr>
       <td class="num">${time}</td>
       <td>${x.type}</td>
-      <td class="num">${x.detail || '—'}</td>
+      <td class="num">${amount}</td>
+      <td class="tok">${token}</td>
+      <td class="addr">${party}</td>
       <td class="num">${x.block || '—'}</td>
       <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${x.hash.slice(0, 10)}…${x.hash.slice(-6)}</a>` : '—'}</td>
       <td class="${statusClass(x.status)}">${statusLabel(x.status)}</td>
     </tr>`;
   };
   const rows = (s.txs || []).map(auditRow).join('');
-  $('auditBody').innerHTML = rows || '<tr><td colspan="6" class="empty">Nothing yet.</td></tr>';
-  $('summaryBody').innerHTML = rows || '<tr><td colspan="6" class="empty">Nothing yet.</td></tr>';
+  $('auditBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
+  $('summaryBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
 }
 
 let walletStarted = false;
@@ -1848,7 +1862,7 @@ function paintAct6() {
     return `<tr><td class="num">${time}</td><td>${t.type}</td><td class="num">${t.detail || '—'}</td><td class="addr">—</td><td class="num">${t.block || '—'}</td><td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${t.hash}">${String(t.hash).slice(0, 10)}…</a></td><td class="ok">${t.status || 'ok'}</td></tr>`;
   }).join('');
   const act6El = document.getElementById('act6Body');
-  if (act6El) act6El.innerHTML = actRows || '<tr><td colspan="7" class="empty">Nothing yet.</td></tr>';
+  if (act6El) act6El.innerHTML = actRows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
 
   $('etfNote').textContent = Number(act6.etf.shares) > 0
     ? `You own ${act6.etf.shares} shares of a fund holding five tickers, priced by its oracles.`
