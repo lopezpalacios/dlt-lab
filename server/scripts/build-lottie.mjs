@@ -433,3 +433,70 @@ console.log('wrote', fs.readdirSync(OUT).join(', '));
 
   fs.writeFileSync(path.join(OUT, 'transfer.json'), JSON.stringify(doc(520, 240, 60, layers)));
 }
+
+// ------------------------------------------------------------------- 9. mint
+// Act 05: a card is minted. The frame appears, a token lands on it, a seal
+// stamps the corner.
+{
+  const layers = [];
+  // the token dropping onto the card
+  layers.push(shapeLayer({ ind: 1, pos: [260, 120], size: [44, 44], color: VIB, radius: 6, op: 70,
+    posKeys: [K(0, [260, 20]), K(18, [260, 20]), K(32, [260, 128])],
+    opKeys: [K(0, 100), K(32, 100), K(38, 0), K(70, 0)] }));
+  // the seal stamping the corner
+  layers.push(shapeLayer({ ind: 2, pos: [392, 178], size: [44, 44], color: RED, radius: 4, op: 70,
+    scaleKeys: [K(0, [0, 0]), K(40, [0, 0]), K(50, [120, 120]), K(58, [100, 100])] }));
+  // the metadata line drawing itself under the card
+  layers.push(shapeLayer({ ind: 3, pos: [260, 214], size: [380, 6], color: INK, radius: 3, op: 70,
+    scaleKeys: [K(0, [0, 100]), K(52, [0, 100]), K(68, [100, 100])] }));
+  // the card itself
+  layers.push(shapeLayer({ ind: 4, pos: [260, 128], size: [150, 190], color: [0.93, 0.93, 0.92, 1], radius: 6, op: 70,
+    scaleKeys: [K(0, [90, 90]), K(10, [100, 100])] }));
+
+  fs.writeFileSync(path.join(OUT, 'mint.json'), JSON.stringify(doc(520, 240, 70, layers)));
+}
+
+// ----------------------------------------------------------------- 10. oracle
+// Act 06: three feeds price three holdings, the bars settle, a share of the
+// fund is issued against the total.
+{
+  const layers = [];
+  const base = 200;
+  const bars = [
+    { x: 150, h: 120, ind: 1 },
+    { x: 260, h: 70, ind: 2 },
+    { x: 370, h: 150, ind: 3 },
+  ];
+  for (const b of bars) {
+    layers.push(shapeLayer({ ind: b.ind, pos: [b.x, base - b.h / 2], size: [54, b.h], color: INK, radius: 3, op: 80,
+      scaleKeys: [K(0, [100, 0]), K(20, [100, 0]), K(44, [100, 100])] }));
+  }
+  // the feed pulse above the tallest bar
+  layers.push(shapeLayer({ ind: 4, pos: [150, 96], size: [12, 12], color: RED, radius: 6, op: 80,
+    opKeys: [K(0, 0), K(30, 0), K(36, 100), K(52, 100), K(58, 0), K(80, 0)] }));
+  // the share line under the bars
+  layers.push(shapeLayer({ ind: 5, pos: [260, 214], size: [300, 6], color: VIB, radius: 3, op: 80,
+    scaleKeys: [K(0, [0, 100]), K(50, [0, 100]), K(66, [100, 100])] }));
+
+  fs.writeFileSync(path.join(OUT, 'oracle.json'), JSON.stringify(doc(520, 240, 80, layers)));
+}
+
+// ----------------------------------------------------------------- 11. answer
+// Act 07: four options, one is picked, the answer is signed.
+// Lottie paints the last item first, so the pick goes before the bars.
+{
+  const layers = [];
+  const y0 = 40;
+  // the pick, filling the second option
+  layers.push(shapeLayer({ ind: 1, pos: [260, y0 + 40], size: [420, 22], color: RED, radius: 3, op: 70,
+    opKeys: [K(0, 0), K(16, 0), K(24, 100), K(80, 100)] }));
+  for (let i = 0; i < 4; i++) {
+    // all four are drawn; the pick sits above the second one
+    layers.push(shapeLayer({ ind: 2 + i, pos: [260, y0 + i * 40], size: [420, 22], color: [0.87, 0.87, 0.86, 1], radius: 3, op: 70 }));
+  }
+  // the signature line
+  layers.push(shapeLayer({ ind: 7, pos: [260, 214], size: [420, 4], color: INK, radius: 2, op: 70,
+    scaleKeys: [K(0, [0, 100]), K(30, [0, 100]), K(46, [100, 100])] }));
+
+  fs.writeFileSync(path.join(OUT, 'answer.json'), JSON.stringify(doc(520, 240, 80, layers)));
+}
