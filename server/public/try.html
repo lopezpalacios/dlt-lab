@@ -665,12 +665,12 @@
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
           <div class="flowstage" id="flow3d2">
             <span class="fl alice">collateral</span>
-            <span class="fl block">80% liquidation</span>
+            <span class="fl block">the price moves</span>
             <span class="fl bob">debt</span>
           </div>
           <p class="flowcap">Your collateral sits in the contract. The red line is where the loan becomes someone else's profit to close, and nobody has to decide that.</p>
         </div>
-        <p class="lede">Deposit VIB and the contract will lend you USDL against it, up to 60% of its value. The price comes from the pool, not from a valuation committee. Above 80% anyone can liquidate you and keep a bonus.</p>
+        <p class="lede">Deposit VIB and the contract will lend you USDL against it, up to 60% of its value. The price comes from the pool, not from a valuation committee, and the gauge shows how far the price can fall before the position is at risk.</p>
 
         <div class="position">
           <div class="pstats">
@@ -701,23 +701,11 @@
             <label>borrow USDL</label>
             <input id="bor" value="10" />
           </div>
-          <div class="field">
-            <label>withdraw VIB</label>
-            <input id="wd" value="10" />
-          </div>
         </div>
         <div class="row" style="margin-top:12px">
           <button class="btn ghost" id="deposit"><svg class="ico"><use href="#i-down"/></svg>Deposit</button>
           <button class="btn" id="borrow"><svg class="ico"><use href="#i-coins"/></svg>Borrow</button>
-          <button class="btn ghost" id="withdraw"><svg class="ico"><use href="#i-up"/></svg>Withdraw</button>
           <button class="btn ghost" id="repay"><svg class="ico"><use href="#i-repay"/></svg>Repay all</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <div class="field" style="flex:2">
-            <label>liquidate a position</label>
-            <input id="liq" placeholder="0x address that is over 80%" />
-          </div>
-          <button class="btn ghost" id="liquidate" style="flex:0 0 150px"><svg class="ico"><use href="#i-warn"/></svg>Liquidate</button>
         </div>
 
         <div class="challenge">
@@ -1287,11 +1275,11 @@ const TOURS = {
     { sel: '#bor', title: 'Choose how much to borrow', text: 'The contract will not lend past 60% of the collateral value. Ask for more and it refuses.', expect: 'A figure that keeps the lamp green on the gauge.' },
     { sel: '#borrow', title: 'Borrow against it', text: 'Sign it. The limit is arithmetic rather than policy, so the same refusal reads the same for everyone.', expect: 'Debt appears in the bar and your LTV marker moves.' },
     { sel: '#riskline', title: 'Read the risk', text: 'This sentence is the distance to a margin call, in plain words.', expect: 'A percentage the price can fall before anyone can liquidate you.' },
-    { sel: '#wd', title: 'Take some collateral back', text: 'Withdraw part of the deposit. Any amount that would break the ratio is refused.', expect: 'Either a refusal with a reason, or collateral drops and LTV rises.' },
-    { sel: '#withdraw', title: 'Sign the withdrawal', text: 'Same idea in reverse. The contract re-checks the ratio before it releases anything.', expect: 'A confirmation, or a refusal that names the reason.' },
+    
+    
     { sel: '#repay', title: 'Close the loan', text: 'Repay all returns the USDL and clears the debt. Interest is zero in the lab, the mechanic is not.', expect: 'Debt returns to zero and the position is no longer liquidatable.' },
-    { sel: '#liq', title: 'Liquidate someone else', text: 'Paste a wallet that is over 80% LTV. Anyone can do this, and the caller keeps a 5% bonus in seized collateral.', expect: 'The position closes and the caller receives collateral plus the bonus.' },
-    { sel: '#liquidate', title: 'The call is permissionless', text: 'No committee decides this. When the ratio crosses the line, the contract pays whoever closes the position first.', expect: 'A confirmation, or a refusal if the position is healthy.' },
+    
+    
     { sel: '[data-source="VibraniumLending"]', title: 'Read the contract', text: 'The lending contract in full, including the two thresholds this act keeps circling.', expect: '60% to borrow, 80% to liquidate, both in the source.' },
   ],
   3: [
@@ -2225,14 +2213,12 @@ $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') close
 
 $('send').onclick = () => act(() => api('/api/vib/transfer', { method: 'POST', body: JSON.stringify({ to: $('to').value.trim(), amount: $('amt').value }) }), 'Sending VIB');
 $('deposit').onclick = () => act(() => api('/api/vib/deposit', { method: 'POST', body: JSON.stringify({ amount: $('dep').value }) }), 'Depositing VIB');
-$('withdraw').onclick = () => act(() => api('/api/vib/withdraw', { method: 'POST', body: JSON.stringify({ amount: $('wd').value }) }), 'Withdrawing VIB');
 $('borrow').onclick = () => act(() => api('/api/vib/borrow', { method: 'POST', body: JSON.stringify({ amount: $('bor').value }) }), 'Borrowing USDL');
 $('repay').onclick = () => act(async () => {
   const s = await api('/api/vib/state');
   if (!Number(s.debt)) throw new Error('nothing to repay');
   await api('/api/vib/repay', { method: 'POST', body: JSON.stringify({ amount: fmt(s.debt) }) });
 }, 'Repaying USDL');
-$('liquidate').onclick = () => act(() => api('/api/vib/liquidate', { method: 'POST', body: JSON.stringify({ user: $('liq').value.trim() }) }), 'Liquidating position');
 $('dirToggle').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-dir]');
   if (!b) return;
