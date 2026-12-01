@@ -909,7 +909,14 @@ export async function dexSwap(p, poolAddress, tokenIn, amountIn, minOut) {
   const symIn = tokenIn.toLowerCase() === VIB.toLowerCase() ? 'VIB' : 'USDL';
   const symOut = symIn === 'VIB' ? 'USDL' : 'VIB';
 
-  const h = await sendAs(p, poolAddress, 'poolSwap', 'swap', [tokenIn, amountIn, minOut], 320000n);
+  // The UI quotes, then the approve has to mine, then the swap is broadcast.
+  // By then the pool may have moved, so a minOut taken from the old quote
+  // reverts on a busy room. When the caller passes zero, re-quote now and keep
+  // a small margin instead of trusting a stale number.
+  let guard = minOut;
+  if (guard === 0n && amountOut > 0n) guard = (amountOut * 985n) / 1000n;
+
+  const h = await sendAs(p, poolAddress, 'poolSwap', 'swap', [tokenIn, amountIn, guard], 320000n);
   const tx = {
     type: 'swap',
     hash: h,

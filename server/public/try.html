@@ -1796,12 +1796,35 @@ function paint(s) {
       <td class="${statusClass(x.status)}">${statusLabel(x.status)}</td>
     </tr>`;
   };
+  const newest = (s.txs || [])[0];
+  const strip = $('status');
+  if (newest && newest.status && newest.status !== 'pending' && strip && !strip.hidden && /Sent/.test(strip.textContent || '')) {
+    endStatus(true, 'Confirmed on chain');
+  }
+
   const rows = (s.txs || []).map(auditRow).join('');
   $('auditBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
   $('summaryBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
 }
 
 let walletStarted = false;
+
+// The request returns on broadcast, so the balance bar is still one block
+// behind. Keep polling until the newest row stops saying pending, and only
+// then call it confirmed.
+async function settleWatch() {
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 2500));
+    const st = await api('/api/vib/state').catch(() => null);
+    if (!st) continue;
+    paint(st);
+    const newest = (st.txs || [])[0];
+    if (newest && newest.status && newest.status !== 'pending') {
+      endStatus(true, 'Confirmed on chain');
+      return;
+    }
+  }
+}
 
 async function refresh() {
   if (!walletStarted) return;
@@ -2093,7 +2116,7 @@ async function act(fn, label) {
   w.appendChild(t);
 });
 
-refresh(); endStatus(true, 'Confirmed'); }
+refresh(); endStatus(true, 'Sent'); settleWatch(); }
   catch (e) { endStatus(false, 'Not sent'); err(e.message); }
   finally {
     busy = false;
@@ -2239,7 +2262,7 @@ $('swapBtn').onclick = () => act(async () => {
       // may not have finished when the button is pressed
       tokenIn: dir === 'buy' ? p.token0 : p.token1,
       amount: $('amountIn').value,
-      minOut: $('swapBtn').dataset.minOut || '0',
+      minOut: '0',
     }),
   });
   await loadDex();
