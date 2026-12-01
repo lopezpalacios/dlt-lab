@@ -9,10 +9,16 @@ const next = async () => { await p.waitForFunction(() => !document.getElementByI
 
 let bad = 0;
 let total = 0;
-for (let act = 1; act <= 7; act++) {
-  if (act > 1) await next();
-  await p.waitForTimeout(500);
-  await p.click(`[data-tour="${act}"]`);
+const acts = await p.evaluate(() => [...document.querySelectorAll('.slide .tourchip')].map((c) => Number(c.dataset.tour)));
+for (const act of acts) {
+  // find the slide that carries this act's chip and open it directly
+  const idx = await p.evaluate((a) => {
+    const slides = [...document.querySelectorAll('.slide')];
+    return slides.findIndex((s) => s.querySelector(`[data-tour="${a}"]`));
+  }, act);
+  await p.evaluate((i) => go(i), idx);
+  await p.waitForTimeout(600);
+  await p.click(`.slide.on [data-tour="${act}"]`);
   await p.waitForTimeout(900);
   const steps = [];
   for (;;) {

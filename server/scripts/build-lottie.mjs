@@ -306,3 +306,110 @@ const doc = (w, h, op, layers) => ({
 }
 
 console.log('wrote', fs.readdirSync(OUT).join(', '));
+
+// ------------------------------------------------------------------- 5. seal
+// Immutability: a block is stamped, the lock closes, and the record stays.
+{
+  const layers = [];
+  const y = 120;
+  // three blocks in a row
+  for (let i = 0; i < 3; i++) {
+    const x = 110 + i * 140;
+    layers.push(
+      shapeLayer({
+        ind: 1 + i,
+        pos: [x, y],
+        size: [96, 96],
+        color: i === 1 ? INK : [0.85, 0.85, 0.84, 1],
+        radius: 3,
+        scaleKeys: [K(0, [80, 80]), K(10 + i * 8, [100, 100])],
+        op: 70,
+      })
+    );
+  }
+  // the lock body, drawn red over the middle block
+  layers.push(
+    shapeLayer({
+      ind: 10,
+      pos: [250, 132],
+      size: [46, 34],
+      color: RED,
+      radius: 4,
+      scaleKeys: [K(0, [0, 0]), K(34, [0, 0]), K(46, [100, 100])],
+      op: 70,
+    })
+  );
+  // the shackle, two thin bars closing over it
+  layers.push(
+    shapeLayer({
+      ind: 11,
+      pos: [250, 104],
+      size: [30, 6],
+      color: RED,
+      radius: 3,
+      scaleKeys: [K(0, [0, 100]), K(40, [0, 100]), K(52, [100, 100])],
+      op: 70,
+    })
+  );
+  // a hash line under the row that draws itself in
+  layers.push(
+    shapeLayer({
+      ind: 12,
+      pos: [250, 210],
+      size: [320, 6],
+      color: INK,
+      radius: 3,
+      scaleKeys: [K(0, [0, 100]), K(52, [0, 100]), K(68, [100, 100])],
+      op: 70,
+    })
+  );
+
+  fs.writeFileSync(path.join(OUT, 'seal.json'), JSON.stringify(doc(520, 260, 70, layers)));
+}
+
+// ------------------------------------------------------------------ 6. vault
+// Collateral: value goes into a vault, a loan comes out against it.
+// Lottie paints the last item in the array first, so the background goes last.
+{
+  const layers = [];
+  // a deposit coin entering from the left
+  layers.push(shapeLayer({ ind: 1, pos: [60, 206], size: [30, 30], color: VIB, radius: 15, op: 80,
+    posKeys: [K(0, [60, 206]), K(22, [214, 132])], opKeys: [K(0, 100), K(22, 100), K(30, 0), K(80, 0)] }));
+  // a loan coin leaving to the right
+  layers.push(shapeLayer({ ind: 2, pos: [214, 132], size: [30, 30], color: RED, radius: 15, op: 80,
+    posKeys: [K(0, [214, 132]), K(34, [214, 132]), K(56, [462, 58])], opKeys: [K(0, 0), K(34, 0), K(38, 100), K(80, 100)] }));
+  // the handle, which turns once the deposit lands
+  layers.push(shapeLayer({ ind: 3, pos: [260, 132], size: [46, 10], color: WHITE, radius: 5, op: 80,
+    scaleKeys: [K(0, [100, 100]), K(30, [100, 100]), K(44, [130, 130])] }));
+  // the door
+  layers.push(shapeLayer({ ind: 4, pos: [260, 132], size: [124, 124], color: INK, radius: 62, op: 80 }));
+  // the counter that fills as the position is used
+  layers.push(shapeLayer({ ind: 5, pos: [260, 238], size: [300, 8], color: [0.85, 0.85, 0.84, 1], radius: 4, op: 80 }));
+  layers.push(shapeLayer({ ind: 6, pos: [110, 238], size: [300, 8], color: VIB, radius: 4, op: 80,
+    scaleKeys: [K(0, [0, 100]), K(40, [0, 100]), K(62, [100, 100])] }));
+  // the vault body, drawn first so everything sits on it
+  layers.push(shapeLayer({ ind: 7, pos: [260, 132], size: [312, 176], color: [0.9, 0.9, 0.89, 1], radius: 8, op: 80, rot: 0 }));
+
+  fs.writeFileSync(path.join(OUT, 'vault.json'), JSON.stringify(doc(520, 268, 80, layers)));
+}
+
+// -------------------------------------------------------------------- 7. dvp
+// Atomicity: delivery and payment cross in the same instant, or neither moves.
+{
+  const layers = [];
+  const y = 120;
+  // delivery: the violet token crosses left to right
+  layers.push(shapeLayer({ ind: 1, pos: [110, y], size: [58, 58], color: VIB, radius: 4, op: 70,
+    posKeys: [K(0, [110, y]), K(14, [110, y]), K(42, [410, y])] }));
+  // payment: the red token crosses right to left at the same time
+  layers.push(shapeLayer({ ind: 2, pos: [410, y], size: [58, 58], color: RED, radius: 4, op: 70,
+    posKeys: [K(0, [410, y]), K(14, [410, y]), K(42, [110, y])] }));
+  // the seal that lands once both have moved
+  layers.push(shapeLayer({ ind: 3, pos: [260, y], size: [380, 6], color: INK, radius: 3, op: 70,
+    scaleKeys: [K(0, [0, 100]), K(44, [0, 100]), K(58, [100, 100])] }));
+  // the block, underneath
+  layers.push(shapeLayer({ ind: 4, pos: [260, y], size: [360, 130], color: [0.93, 0.93, 0.92, 1], radius: 4, op: 70,
+    scaleKeys: [K(0, [90, 90]), K(10, [100, 100])] }));
+
+  fs.writeFileSync(path.join(OUT, 'dvp.json'), JSON.stringify(doc(520, 240, 70, layers)));
+}

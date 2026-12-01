@@ -32,7 +32,14 @@
   .cell .v { font-variant-numeric: tabular-nums; font-size: 15px; }
 
   main { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
-  .slide { position: absolute; inset: 0; overflow-y: auto; padding: 36px 26px 96px; display: none; }
+  .slide { position: absolute; inset: 0; overflow: hidden; padding: 36px 26px 96px; display: none; }
+  .slide .inner { transform-origin: top center; will-change: transform; }
+  .slide.dense .flowcap { display: none; }
+  .slide.dense .contract { display: none; }
+  .slide.dense2 .challenge { display: none; }
+  .slide.dense2 .lede { font-size: 14px; }
+  .slide.dense2 .cardpreview { display: none; }
+  .slide.dense2 .cardgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .slide.on { display: block; }
   .inner { max-width: 660px; margin: 0 auto; }
   .eyebrow { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #e30613; margin-bottom: 10px; display: flex; align-items: center; gap: 9px; }
@@ -282,6 +289,18 @@
   .mintcell button { border: 1px solid #1a1a1a; background: #fff; font: inherit; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 7px 9px; cursor: pointer; }
   .mintcell button:hover { background: #1a1a1a; color: #fff; }
 
+  .props { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e5e5e5; border: 1px solid #e5e5e5; margin-top: 8px; }
+  .prop { margin: 0; background: #fff; padding: 10px 12px 14px; }
+  .flowstage.lottie { background: #fff; border: 1px solid #e5e5e5; }
+  .flowstage.lottie svg { width: 100%; height: 100%; }
+
+  .pstage { height: 150px; display: flex; align-items: center; justify-content: center; }
+  .pstage svg { width: 100%; height: 100%; }
+  .prop figcaption { display: flex; flex-direction: column; gap: 3px; }
+  .prop figcaption b { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+  .prop figcaption span { font-size: 12.5px; color: #555; }
+  @media (max-width: 640px) { .props { grid-template-columns: 1fr; } .pstage { height: 130px; } }
+
   .weights { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
   .wrow { display: flex; align-items: center; gap: 10px; font-size: 10.5px; letter-spacing: .06em; }
   .wrow span:first-child { width: 74px; color: #555; }
@@ -398,7 +417,8 @@
 
     .audit-tab { display: none; }
 
-    .slide { padding: 22px 16px 96px; }
+    .slide { padding: 22px 16px 96px; overflow-y: auto; }
+    .slide .inner { transform: none !important; }
     h1 { font-size: 32px; }
     h2 { font-size: 26px; }
     .lede { font-size: 15px; }
@@ -561,6 +581,32 @@
     <section class="slide on" data-step="0">
       <div class="inner">
         <div class="eyebrow">Sepolia testnet</div>
+        <h1>Four things a token does.</h1>
+        <p class="lede">Fractionality splits the claim. Atomicity moves both legs at once or neither. Auditability lets a stranger check. Immutability means the record stays. Everything that follows is one of these four.</p>
+        <div class="props">
+          <figure class="prop">
+            <div class="pstage" id="pFrac"></div>
+            <figcaption><b>Fractionality</b><span>A bar that cannot be cut becomes claims that can move.</span></figcaption>
+          </figure>
+          <figure class="prop">
+            <div class="pstage" id="pAtomic"></div>
+            <figcaption><b>Atomicity</b><span>Both legs land in one block, or neither does.</span></figcaption>
+          </figure>
+          <figure class="prop">
+            <div class="pstage" id="pAudit"></div>
+            <figcaption><b>Auditability</b><span>Every action links to the next, and anyone can read it.</span></figcaption>
+          </figure>
+          <figure class="prop">
+            <div class="pstage" id="pImmutable"></div>
+            <figcaption><b>Immutability</b><span>Once written, the record stays written.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-step="1">
+      <div class="inner">
+        <div class="eyebrow">Sepolia testnet</div>
         <h1>Press start.</h1>
         <p class="lede">A wallet with 100 VIB and 100 USDL, created in one click. Six acts, from splitting a gram to pricing a fund with an oracle, and every step is a real transaction.</p>
 
@@ -595,7 +641,7 @@
     </section>
 
     <!-- 1 -->
-    <section class="slide" data-step="1">
+    <section class="slide" data-step="2">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-split"/></svg>Act 01 · Fractionality<button class="tourchip" data-tour="1">Tutorial</button></div>
 
@@ -657,17 +703,13 @@
     </section>
 
     <!-- 2 -->
-    <section class="slide" data-step="2">
+    <section class="slide" data-step="3">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-gauge"/></svg>Act 02 · Collateral<button class="tourchip" data-tour="2">Tutorial</button></div>
 
                 <div class="flowwrap">
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
-          <div class="flowstage" id="flow3d2">
-            <span class="fl alice">collateral</span>
-            <span class="fl block">the price moves</span>
-            <span class="fl bob">debt</span>
-          </div>
+          <div class="flowstage lottie" id="lottieVault"></div>
           <p class="flowcap">Your collateral sits in the contract. The red line is where the loan becomes someone else's profit to close, and nobody has to decide that.</p>
         </div>
         <p class="lede">Deposit VIB and the contract will lend you USDL against it, up to 60% of its value. The price comes from the pool, not from a valuation committee, and the gauge shows how far the price can fall before the position is at risk.</p>
@@ -733,17 +775,13 @@
     </section>
 
     <!-- 3 -->
-    <section class="slide" data-step="3">
+    <section class="slide" data-step="4">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-travel"/></svg>Act 03 · Settlement<button class="tourchip" data-tour="3">Tutorial</button></div>
 
                 <div class="flowwrap">
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
-          <div class="flowstage" id="flow3d3">
-            <span class="fl" style="left:14px;color:#1a1a1a">USDL reserve</span>
-            <span class="fl block">one transaction, both legs</span>
-            <span class="fl" style="right:14px;color:#7b44c0">VIB reserve</span>
-          </div>
+          <div class="flowstage lottie" id="lottieDvp"></div>
           <p class="flowcap">Two coins cross at once: your USDL goes in, your VIB comes out. Both reserves move inside a single transaction, so there is no moment where one side has paid and the other has not.</p>
         </div>
         <p class="lede">One transaction takes your USDL and hands you VIB. No counterparty to pay you later, no escrow, no moment where one side has moved and the other has not. Either both legs land in the same block, or neither happens.</p>
@@ -813,7 +851,7 @@
     </section>
 
     <!-- 4 -->
-    <section class="slide" data-step="4">
+    <section class="slide" data-step="5">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-link"/></svg>Act 04 · Auditability<button class="tourchip" data-tour="4">Tutorial</button></div>
 
@@ -845,7 +883,7 @@
     </section>
 
     <!-- 5 -->
-    <section class="slide" data-step="5">
+    <section class="slide" data-step="6">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#i-plus"/></svg>Act 05 · Your turn<button class="tourchip" data-tour="5">Tutorial</button></div>
 
@@ -908,7 +946,7 @@
     </section>
 
     <!-- 6 -->
-    <section class="slide" data-step="6">
+    <section class="slide" data-step="7">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#i-layers"/></svg>Act 06 · Tokenised equities<button class="tourchip" data-tour="6">Tutorial</button></div>
 
@@ -978,7 +1016,7 @@
     </section>
 
     <!-- 7 -->
-    <section class="slide" data-step="7">
+    <section class="slide" data-step="8">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Act 07 · The quiz<button class="tourchip" data-tour="7">Tutorial</button></div>
 
@@ -1015,7 +1053,7 @@
     </section>
 
     <!-- 8 -->
-    <section class="slide" data-step="8">
+    <section class="slide" data-step="9">
       <div class="inner">
         <div class="eyebrow">Done</div>
         <h2>Four things a bank does.</h2>
@@ -1130,13 +1168,53 @@ let lastState = null;
 let stopScan = null;
 let busy = false;
 
-const TOTAL = 9;
+const TOTAL = 10;
 const dots = $('dots');
 for (let i = 0; i < TOTAL; i++) {
   const d = document.createElement('div');
   d.className = 'dot' + (i === 0 ? ' on' : '');
   dots.appendChild(d);
 }
+
+const PROP_ANIMS = [['pFrac', 'shard-split'], ['pAtomic', 'dvp'], ['pAudit', 'audit'], ['pImmutable', 'seal']];
+let propsMounted = false;
+function mountProps() {
+  if (propsMounted || !window.lottie) return;
+  for (const [id, file] of PROP_ANIMS) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    window.lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: '/anim/' + file + '.json' });
+  }
+  propsMounted = true;
+  setTimeout(fitSlide, 80);
+}
+setTimeout(mountProps, 300);
+setTimeout(fitSlide, 320);
+setTimeout(fitSlide, 1200);
+window.addEventListener('load', () => setTimeout(mountProps, 80));
+
+function fitSlide() {
+  const slide = document.querySelector('.slide.on');
+  if (!slide) return;
+  const inner = slide.querySelector('.inner');
+  if (!inner) return;
+  inner.style.transform = 'none';
+  inner.style.width = '100%';
+  slide.classList.remove('dense', 'dense2');
+  if (window.innerWidth < 900) return;
+
+  const avail = slide.clientHeight - 22;
+  const measure = () => inner.scrollHeight;
+  let k = Math.min(1, avail / measure());
+
+  // a slide that would have to shrink past 80% is carrying secondary blocks
+  // the act does not need on screen: trim them before shrinking the type
+  if (k < 0.8) { slide.classList.add('dense'); k = Math.min(1, avail / measure()); }
+  if (k < 0.7) { slide.classList.add('dense2'); k = Math.min(1, avail / measure()); }
+
+  if (k < 0.999) inner.style.transform = `scale(${k.toFixed(4)})`;
+}
+window.addEventListener('resize', () => { clearTimeout(window.__fit); window.__fit = setTimeout(fitSlide, 120); });
 
 function go(n) {
   step = Math.max(0, Math.min(TOTAL - 1, n));
@@ -1149,6 +1227,10 @@ function go(n) {
   if (step === 6) setTimeout(() => { loadAct6(); }, 120);
   if (step === 5) setTimeout(() => loadCards(), 150);
   if (step === 7) setTimeout(async () => { await loadAct6(); await quizShow(); }, 120);
+  if (step === 0) setTimeout(mountProps, 60);
+  if (ACT_ANIMS[step]) setTimeout(() => mountActAnim(step), 80);
+  setTimeout(fitSlide, 60);
+  setTimeout(fitSlide, 500);
   if (FLOW_STAGES[step]) { loadFlow(); setTimeout(loadFlow, 400); }
 }
 $('next').onclick = () => go(step + 1);
@@ -1803,6 +1885,7 @@ function paint(s) {
   }
 
   const rows = (s.txs || []).map(auditRow).join('');
+  setTimeout(fitSlide, 40);
   $('auditBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
   $('summaryBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
 }
@@ -1835,7 +1918,17 @@ async function refresh() {
 let statusTimer = null;
 let statusStart = 0;
 
-const FLOW_STAGES = { 1: 'flow3d', 2: 'flow3d2', 3: 'flow3d3', 4: 'flow3d4', 5: 'flow3d5', 6: 'flow3d6', 7: 'flow3d7' };
+const FLOW_STAGES = { 2: 'flow3d', 5: 'flow3d4', 6: 'flow3d5', 7: 'flow3d6', 8: 'flow3d7' };
+const ACT_ANIMS = { 3: ['lottieVault', 'vault'], 4: ['lottieDvp', 'dvp'] };
+const actAnimated = new Set();
+function mountActAnim(step) {
+  const cfg = ACT_ANIMS[step];
+  if (!cfg || actAnimated.has(step) || !window.lottie) return;
+  const el = document.getElementById(cfg[0]);
+  if (!el) return;
+  window.lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: '/anim/' + cfg[1] + '.json' });
+  actAnimated.add(step);
+}
 let flowLoading = false;
 
 let act6 = null;
@@ -2141,7 +2234,7 @@ $('start').onclick = async () => {
     paint(started);
     walletStarted = true;
     endStatus(true, 'Wallet ready');
-    go(1);
+    go(2); // the properties slide stays behind; the first act opens
     setInterval(refresh, 4000);
     document.querySelectorAll('table.txs').forEach((t) => {
   if (t.parentElement && t.parentElement.classList.contains('tablewrap')) return;
@@ -2281,5 +2374,6 @@ document.querySelectorAll('table.txs').forEach((t) => {
 
 refresh();
 </script>
+<script src="/lottie.min.js"></script>
 </body>
 </html>

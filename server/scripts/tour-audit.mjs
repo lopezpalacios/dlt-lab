@@ -10,9 +10,16 @@ await p.waitForTimeout(800);
 const tours = await p.evaluate(() => window.__TOURS);
 const next = async () => { await p.waitForFunction(() => !document.getElementById('next').disabled, { timeout: 60000 }); await p.click('#next'); await p.waitForTimeout(500); };
 
-for (let act = 1; act <= 7; act++) {
-  if (act > 1) await next();
-  await p.waitForTimeout(600);
+// walk every slide and read the act number from its own tutorial chip, so the
+// audit survives slides being reordered
+for (let n = 1; n <= 9; n++) {
+  if (n > 1) await next();
+  await p.waitForTimeout(500);
+  const act = await p.evaluate(() => {
+    const chip = document.querySelector('.slide.on .tourchip');
+    return chip ? Number(chip.dataset.tour) : 0;
+  });
+  if (!act) continue;
   // every interactive thing on this slide, minus navigation chrome
   const interactive = await p.evaluate(() => {
     const slide = document.querySelector('.slide.on');
@@ -32,6 +39,6 @@ for (let act = 1; act <= 7; act++) {
     return nodes.filter((n) => !covered(n))
       .map((n) => (n.id || n.textContent.trim().slice(0, 16) || n.tagName).toString());
   }, covered);
-  console.log(`act ${act}: ${covered.length} tutorial steps | interactive ${uniq.length} | uncovered ${missing.length}${missing.length ? ' -> ' + missing.join(', ') : ''}`);
+  console.log(`slide ${n} act ${act}: ${covered.length} tutorial steps | interactive ${uniq.length} | uncovered ${missing.length}${missing.length ? ' -> ' + missing.join(', ') : ''}`);
 }
 await b.close();
