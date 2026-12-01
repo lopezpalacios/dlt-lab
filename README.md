@@ -19,7 +19,7 @@ Live: https://dlt.kameloso.com
 | 07 | The quiz | Ten questions, each answer signed by the student and recorded by a contract |
 | 08 | Close | Summary |
 
-Every act carries a guided tutorial that highlights each control on the slide, and a live ledger rail that shows every transaction the wallet made or received.
+Every act carries a guided tutorial that highlights each control, and each act ends with the wallet's own transaction table: transfers in Act 01, lending in Act 02, swaps in Act 03, stock and fund activity in Act 06. Act 04 carries the full audit table, with every hash linked to Etherscan.
 
 ## Architecture
 

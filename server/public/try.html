@@ -36,49 +36,8 @@
   .slide.on { display: block; }
   .inner { max-width: 660px; margin: 0 auto; }
   .eyebrow { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #e30613; margin-bottom: 10px; display: flex; align-items: center; gap: 9px; }
-  .rail {
-    position: fixed; left: calc(50% - 550px); top: 148px; bottom: 78px; width: 300px;
-    border-right: 1px solid #e5e5e5; padding: 18px 16px 10px; overflow: hidden;
-    display: none; flex-direction: column; background: #fff; z-index: 30;
-  }
-  .railhead { display: flex; align-items: baseline; justify-content: space-between; }
-  .railhead .rl { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #1a1a1a; }
-  .railhead .live { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #767676; display: inline-flex; align-items: center; gap: 5px; }
-  .railhead .live i { width: 5px; height: 5px; background: #1a7f37; border-radius: 50%; animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity: .25; } }
-  .railfilters { display: flex; gap: 6px; margin: 12px 0 8px; }
-  .railfilters .chip {
-    font: inherit; font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
-    padding: 4px 9px; border: 1px solid #e0e0e0; background: #fff; color: #767676; cursor: pointer;
-  }
-  .railfilters .chip.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
-  .raillist { flex: 1; overflow-y: auto; margin: 4px -4px 0; }
-  .raillist .empty { font-size: 11px; color: #999; padding: 12px 4px; }
-  .rrow { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; padding: 8px 4px; border-bottom: 1px solid #f2f2f2; text-decoration: none; color: inherit; }
-  .rrow:hover { background: #fafafa; }
-  .ract { font-size: 12px; color: #1a1a1a; letter-spacing: -.01em; }
-  .ract .dir { font-style: normal; font-size: 11px; margin-right: 4px; }
-  .ract .dir.in { color: #1a7f37; }
-  .ract .dir.out { color: #e30613; }
-  .rtime { font-size: 10px; color: #999; font-variant-numeric: tabular-nums; }
-  .rhash { font-size: 9.5px; color: #9a9a9a; letter-spacing: .04em; grid-column: 1 / -1; }
-  .rhash b { color: #1a7f37; font-weight: 400; }
-  .railfoot { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; padding-top: 10px; }
-  .railtoggle { display: none; }
 
-  @media (min-width: 1280px) {
-    .rail { display: flex; }
-    .slide .inner { display: grid; grid-template-columns: 300px minmax(0, 1fr); max-width: 1100px; }
-    .slide .inner > * { grid-column: 2; }
-  }
-  @media (max-width: 1279px) {
-    .railtoggle {
-      display: inline-flex; position: fixed; right: 16px; bottom: 88px; z-index: 60;
-      background: #1a1a1a; color: #fff; border: 0; padding: 10px 14px; font: inherit;
-      font-size: 9px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
-    }
-    .rail.open { display: flex; left: auto; right: 0; top: 120px; bottom: 0; width: min(320px, 88vw); box-shadow: -12px 0 40px rgba(0,0,0,.18); z-index: 70; }
-  }
+
 
   .eyebrow.title { font-size: 15px; letter-spacing: .26em; margin: 2px 0 18px; }
   .eyebrow.title .mark { width: 22px; height: 22px; }
@@ -152,6 +111,12 @@
   .log { margin-top: 18px; font-size: 12.5px; }
   .log a { color: #e30613; text-decoration: none; }
 
+  .tablescroll { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; }
+  @media (max-width: 720px) {
+    .tablescroll::before { content: 'swipe →'; position: absolute; top: -18px; right: 0; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #b3b3b3; }
+  }
+  .tablescroll .txs { min-width: 620px; }
+
   .txs { width: 100%; border-collapse: collapse; margin-top: 8px; }
   .txs th { text-align: left; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #767676; font-weight: 500; padding: 0 10px 7px 0; border-bottom: 1px solid #e5e5e5; }
   .txs td { font-size: 12.5px; padding: 9px 10px 9px 0; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
@@ -160,6 +125,7 @@
   .txs td.addr { font-family: ui-monospace, monospace; font-size: 11.5px; color: #555; }
   .txs .empty { color: #999; font-size: 12.5px; padding: 12px 0; }
   .ok { color: #1a7f37; }
+  .wait { color: #b07d16; }
 
   .status { position: fixed; left: 0; right: 0; bottom: 62px; background: #fff; border-top: 1px solid #e5e5e5; padding: 12px 26px 14px; z-index: 20; }
   .status[hidden] { display: none; }
@@ -245,7 +211,9 @@
   .toast a { margin-left: auto; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #e30613; text-decoration: none; }
   @media (max-width: 720px) {
     .toasts { left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom)); align-items: stretch; }
-    .toast { min-width: 0; max-width: none; }
+    .toast { min-width: 0; max-width: none; padding: 8px 10px; }
+    .toast b { font-size: 13px; }
+    .toast a { display: none; }
   }
 
   .tourchip { margin-left: auto; border: 0; background: none; padding: 0; font-family: var(--font); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #b3b3b3; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -449,55 +417,25 @@
     .txs th { font-size: 8.5px; letter-spacing: .12em; }
     .txs td { font-size: 11.5px; }
 
+    .tablescroll .txs { min-width: 560px; }
+    .cardgrid { grid-template-columns: 1fr; }
+
     .pstats { gap: 16px; }
     .pstat .pv b { font-size: 18px; }
     .position { padding: 14px 14px 12px; }
     .legend { font-size: 8px; letter-spacing: .06em; }
 
-    .flowstage { height: 190px; }
-    .rail {
-    position: fixed; left: calc(50% - 550px); top: 148px; bottom: 78px; width: 300px;
-    border-right: 1px solid #e5e5e5; padding: 18px 16px 10px; overflow: hidden;
-    display: none; flex-direction: column; background: #fff; z-index: 30;
-  }
-  .railhead { display: flex; align-items: baseline; justify-content: space-between; }
-  .railhead .rl { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #1a1a1a; }
-  .railhead .live { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #767676; display: inline-flex; align-items: center; gap: 5px; }
-  .railhead .live i { width: 5px; height: 5px; background: #1a7f37; border-radius: 50%; animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity: .25; } }
-  .railfilters { display: flex; gap: 6px; margin: 12px 0 8px; }
-  .railfilters .chip {
-    font: inherit; font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
-    padding: 4px 9px; border: 1px solid #e0e0e0; background: #fff; color: #767676; cursor: pointer;
-  }
-  .railfilters .chip.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
-  .raillist { flex: 1; overflow-y: auto; margin: 4px -4px 0; }
-  .raillist .empty { font-size: 11px; color: #999; padding: 12px 4px; }
-  .rrow { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; padding: 8px 4px; border-bottom: 1px solid #f2f2f2; text-decoration: none; color: inherit; }
-  .rrow:hover { background: #fafafa; }
-  .ract { font-size: 12px; color: #1a1a1a; letter-spacing: -.01em; }
-  .ract .dir { font-style: normal; font-size: 11px; margin-right: 4px; }
-  .ract .dir.in { color: #1a7f37; }
-  .ract .dir.out { color: #e30613; }
-  .rtime { font-size: 10px; color: #999; font-variant-numeric: tabular-nums; }
-  .rhash { font-size: 9.5px; color: #9a9a9a; letter-spacing: .04em; grid-column: 1 / -1; }
-  .rhash b { color: #1a7f37; font-weight: 400; }
-  .railfoot { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #aaa; padding-top: 10px; }
-  .railtoggle { display: none; }
+    .flowstage { height: 180px; }
+    .top { margin-bottom: 0; padding: 10px 14px; }
+    .bar { margin-top: 0; padding: 7px 14px 8px; gap: 2px 14px; row-gap: 2px; }
+    .bar .tok .v, .bar .cell .v { font-size: 14px; }
+    .bar .tok .sym { font-size: 8px; }
+    .bar .cell .k { font-size: 8px; letter-spacing: .1em; }
+    .bar .cell .k .ico { width: 9px; height: 9px; }
+    .bar .tok img { width: 16px; height: 16px; }
+    .slide .inner { padding-top: 4px; }
+    .tablescroll { margin-left: -2px; margin-right: -2px; }
 
-  @media (min-width: 1280px) {
-    .rail { display: flex; }
-    .slide .inner { display: grid; grid-template-columns: 300px minmax(0, 1fr); max-width: 1100px; }
-    .slide .inner > * { grid-column: 2; }
-  }
-  @media (max-width: 1279px) {
-    .railtoggle {
-      display: inline-flex; position: fixed; right: 16px; bottom: 88px; z-index: 60;
-      background: #1a1a1a; color: #fff; border: 0; padding: 10px 14px; font: inherit;
-      font-size: 9px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
-    }
-    .rail.open { display: flex; left: auto; right: 0; top: 120px; bottom: 0; width: min(320px, 88vw); box-shadow: -12px 0 40px rgba(0,0,0,.18); z-index: 70; }
-  }
 
   .eyebrow.title { font-size: 12px; letter-spacing: .16em; }
     .fl { font-size: 8.5px; letter-spacing: .12em; }
@@ -528,20 +466,7 @@
 </style>
 </head>
 <body>
-  <aside class="rail" id="rail" aria-label="Wallet ledger">
-    <div class="railhead">
-      <span class="rl">Ledger</span>
-      <span class="live"><i></i>live</span>
-    </div>
-    <div class="railfilters">
-      <button class="chip on" data-f="all">all</button>
-      <button class="chip" data-f="out">out</button>
-      <button class="chip" data-f="in">in</button>
-    </div>
-    <div class="raillist" id="railList"><p class="empty">Nothing yet.</p></div>
-    <div class="railfoot"><span id="railCount">0</span> entries · this wallet only</div>
-  </aside>
-  <button class="railtoggle" id="railToggle">Ledger</button>
+
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M22 10s-2.005-2.7318-3.6338-4.3618S14.4864 3 12 3c-4.9706 0-9 4.0294-9 9s4.0294 9 9 9c4.1031 0 7.5649-2.7457 8.6482-6.5M22 10V4m0 6h-6"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M2 8.3772c0-.3503 0-.5255.0146-.673.141-1.423 1.2667-2.5486 2.6896-2.6896C4.8517 5 5.0364 5 5.4056 5c.1423 0 .2134 0 .2738-.0037A2 2 0 0 0 7.414 3.746c.0226-.0561.0437-.1194.0859-.246s.0633-.1899.0859-.246a2 2 0 0 1 1.7347-1.2503C9.381 2 9.4477 2 9.5811 2h4.8378c.1334 0 .2001 0 .2605.0037a2 2 0 0 1 1.7347 1.2503c.0226.0561.0437.1194.0859.246s.0633.1899.0859.246a2 2 0 0 0 1.7347 1.2503C18.381 5 18.4521 5 18.5944 5c.3692 0 .5539 0 .7014.0146 1.4229.141 2.5486 1.2667 2.6896 2.6896.0146.1475.0146.3227.0146.673V16.2c0 1.6802 0 2.5202-.327 3.162a3 3 0 0 1-1.311 1.311C19.7202 21 18.8802 21 17.2 21H6.8c-1.6802 0-2.5202 0-3.162-.327a3 3 0 0 1-1.311-1.311C2 18.7202 2 17.8802 2 16.2z"/><path d="M12 16.5c2.2091 0 4-1.7909 4-4s-1.7909-4-4-4-4 1.7909-4 4 1.7909 4 4 4"/></symbol>
@@ -706,7 +631,15 @@
           <p>Ask the person on your right to show their QR. Scan it, send 12.5 VIB, then read their balance in the bar. Nobody moved a bar of metal.</p>
         </div>
 
-        <div class="contract">
+                <div class="tablescroll" style="margin-top:22px">
+          <div class="eyebrow" style="margin-bottom:4px">Your transfers</div>
+          <table class="txs">
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="txBody"><tr><td colspan="7" class="empty">No transfers yet.</td></tr></tbody>
+          </table>
+        </div>
+
+<div class="contract">
           <div class="who">
             <span class="k">The contract behind this act · VIB token</span>
             <span class="a"><a id="addrVib" target="_blank" rel="noopener" href="#">0x…</a> <svg class="ico sm" style="opacity:.45"><use href="#i-external"/></svg></span>
@@ -788,7 +721,15 @@
           <p>Deposit 50 VIB, then borrow the most the contract allows at the current price. Ask for one USDL more and read the sentence it gives you back.</p>
         </div>
 
-        <div class="contract">
+                <div class="tablescroll" style="margin-top:22px">
+          <div class="eyebrow" style="margin-bottom:4px">Lending activity</div>
+          <table class="txs">
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="txBody2"><tr><td colspan="7" class="empty">Nothing yet.</td></tr></tbody>
+          </table>
+        </div>
+
+<div class="contract">
           <div class="who">
             <span class="k">The contract behind this act · VibraniumLending</span>
             <span class="a"><a id="addrLending" target="_blank" rel="noopener" href="#">0x…</a> <svg class="ico sm" style="opacity:.45"><use href="#i-external"/></svg></span>
@@ -859,7 +800,15 @@
           </table>
         </div>
 
-        <div class="contract">
+                <div class="tablescroll" style="margin-top:22px">
+          <div class="eyebrow" style="margin-bottom:4px">Your swaps</div>
+          <table class="txs">
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="txBody3"><tr><td colspan="7" class="empty">Nothing yet.</td></tr></tbody>
+          </table>
+        </div>
+
+<div class="contract">
           <div class="who">
             <span class="k">The contract behind this act · the pool that prices it</span>
             <span class="a"><a id="addrPool" target="_blank" rel="noopener" href="#">0x…</a> <svg class="ico sm" style="opacity:.45"><use href="#i-external"/></svg></span>
@@ -1016,7 +965,15 @@
           <p class="riskline" id="etfNote">Deposit one of each ticker to become a shareholder.</p>
         </div>
 
-        <div class="contract" style="margin-top:16px">
+                <div class="tablescroll" style="margin-top:18px">
+          <div class="eyebrow" style="margin-bottom:4px">Your transactions</div>
+          <table class="txs">
+            <thead><tr><th>time</th><th>action</th><th>amount</th><th>to</th><th>block</th><th>hash</th><th>status</th></tr></thead>
+            <tbody id="act6Body"><tr><td colspan="7" class="empty">Nothing yet.</td></tr></tbody>
+          </table>
+        </div>
+
+<div class="contract" style="margin-top:16px">
           <div class="who">
             <span class="k">The contracts behind this act · the fund and its feeds</span>
             <span class="a"><a id="addrEtf" target="_blank" rel="noopener" href="#">0x…</a></span>
@@ -1317,7 +1274,7 @@ const TOURS = {
     { sel: '#amt', title: 'How much to send', text: 'One token is one gram of the vault. You can send a fraction, which is the whole point of the act.', expect: 'The bar updates when the transaction confirms.' },
     { sel: '#send', title: 'Send it', text: 'One transaction moves the claim and pays the gas. Watch the strip at the bottom for the phase and the clock.', expect: 'Confirmed, then your balance drops by the amount you sent.' },
     { sel: '#myqr', title: 'Show your own', text: 'Your side of the same exchange. Hand the phone over, or hold it up.', expect: 'A QR of your address that someone else can scan.' },
-    { sel: '.railhead', title: 'Keep the receipt', text: 'The ledger on the left is every transaction this wallet made or received, newest first, each one linked to Etherscan.', expect: 'Your transfer at the top, with a hash and a block.' },
+    { sel: '#txBody', title: 'Keep the receipt', text: 'Every transfer lands in this table with its block and hash, newest first, linked to Etherscan.', expect: 'Your row, with a hash you can open.' },
     { sel: '[data-source="TokenFactory"]', title: 'Read the contract', text: 'Opens the Solidity behind this act in the side panel, with a theme switch and an explainer.', expect: 'The token contract, line numbered, with a summary one press away.' },
   ],
   2: [
@@ -1359,7 +1316,7 @@ const TOURS = {
     { sel: '#stockBody', title: 'Five mock tickers', text: 'Each one has its own oracle feed. The price you see is read from that feed, not typed into this page.', expect: 'A price and a timestamp per ticker.' },
     { sel: '#stockBody', title: 'Mint what you want', text: 'Each row has its own amount and its own mint button, so a wallet can take three of one ticker and nothing else. The bulk field below mints the same amount of all five.', expect: 'Balances move per ticker, and the total under the table follows.' },
     { sel: '#mintAmt', title: 'Bulk amount', text: 'The number here applies to every ticker at once when you press mint of each.', expect: 'All five balances rise by that amount.' },
-    { sel: '#mintStocks', title: 'Mint of each', text: 'One press, five transfers, one row in the ledger.', expect: 'Five balances move and the rail records it.' },
+    { sel: '#mintStocks', title: 'Mint of each', text: 'One press, five transfers, one row in the table.', expect: 'Five balances move and the table records it.' },
     { sel: '#depAmt', title: 'Choose your deposit', text: 'The vault takes the same amount of each ticker, and you can pick it. Two of each buys twice the shares of one of each.', expect: 'Your shares equal the value deposited at the current NAV.' },
     { sel: '#etfSub', title: 'Deposit', text: 'Approves each ticker once, then deposits them in a single call. The shares are priced at the NAV the oracles report.', expect: 'Shares appear and the fund weights redraw.' },
     { sel: '[data-source="EtfVault"]', title: 'Read the fund', text: 'The vault, the oracle reads and the staleness check that refuses to price a dead feed.', expect: 'A subscribe function, a nav function, and one require about freshness.' },
@@ -1691,42 +1648,6 @@ function watchIncoming(list) {
   fresh.forEach(toast);
 }
 
-let railFilter = 'all';
-
-function railLabel(t) {
-  const dir = /received|incoming/i.test(t.type) ? 'in' : 'out';
-  const amount = (t.detail || '').replace(/\s+/g, ' ').trim();
-  return { dir, text: `${t.type}${amount ? ' · ' + amount : ''}` };
-}
-
-function paintRail(txs) {
-  const list = document.getElementById('railList');
-  if (!list) return;
-  const rows = (txs || []).map((t) => ({ ...t, ...railLabel(t) }))
-    .filter((t) => railFilter === 'all' || t.dir === railFilter);
-  document.getElementById('railCount').textContent = String((txs || []).length);
-  list.innerHTML = rows.length ? rows.map((t) => {
-    const time = t.at ? new Date(t.at).toLocaleTimeString('en-GB', { hour12: false }) : '';
-    const ok = t.status === undefined || t.status === 'success' || t.status === 1;
-    return `<a class="rrow" href="${t.hash ? 'https://sepolia.etherscan.io/tx/' + t.hash : '#'}" target="_blank" rel="noopener">
-      <span class="ract"><em class="dir ${t.dir}">${t.dir === 'in' ? '↓' : '↑'}</em>${t.text}</span>
-      <span class="rtime">${time}</span>
-      <span class="rhash">${t.hash ? String(t.hash).slice(0, 12) + '…' : 'relayed'} · <b>${ok ? 'ok' : 'failed'}</b></span>
-    </a>`;
-  }).join('') : '<p class="empty">Nothing yet. Send something.</p>';
-}
-
-document.addEventListener('click', (e) => {
-  const chip = e.target.closest('.railfilters .chip');
-  if (chip) {
-    railFilter = chip.dataset.f;
-    document.querySelectorAll('.railfilters .chip').forEach((c) => c.classList.toggle('on', c === chip));
-    paintRail(window.__lastTxs);
-    return;
-  }
-  if (e.target.closest('#railToggle')) document.getElementById('rail').classList.toggle('open');
-});
-
 function paint(s) {
   lastState = s;
   $('bar').hidden = false;
@@ -1834,18 +1755,16 @@ function paint(s) {
       <td class="addr">${to}</td>
       <td class="num">${x.block || ''}</td>
       <td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${h}</a></td>
-      <td class="${x.status === 'success' ? 'ok' : 'bad'}">${x.status || 'ok'}</td>
+      <td class="${x.status === 'success' ? 'ok' : x.status === 'pending' || !x.status ? 'wait' : 'bad'}">${x.status || 'ok'}</td>
     </tr>`;
   };
   const fill = (id, list) => {
     const el = $(id);
-    if (!el) return; // the ledger lives in the rail now
+    if (!el) return;
     el.innerHTML = list.length ? list.map(row).join('') : `<tr><td colspan="7" class="empty">Nothing yet.</td></tr>`;
   };
 
   const txs = s.txs || [];
-  window.__lastTxs = txs;
-  paintRail(txs);
 
   const auditRow = (x) => {
     const time = new Date(x.at).toLocaleTimeString('en-GB', { hour12: false });
