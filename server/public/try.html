@@ -1760,7 +1760,10 @@ function paint(s) {
 
   const row = (x) => {
     const t = x.at ? new Date(x.at).toLocaleTimeString('en-GB', { hour12: false }) : '—';
-    const { amount, token } = split(x.detail);
+    const isSwap = x.type === 'swap' && x.amountIn !== undefined;
+    const { amount, token } = isSwap
+      ? { amount: `${x.amountIn} → ${x.amountOut}`, token: `${x.symIn}→${x.symOut}` }
+      : split(x.detail);
     const h = x.hash ? `${x.hash.slice(0, 10)}…${x.hash.slice(-6)}` : '—';
     const to = x.to ? `${x.to.slice(0, 6)}…${x.to.slice(-4)}` : '—';
     const inbound = x.type === 'received' || x.type === 'sent';
@@ -1790,7 +1793,10 @@ function paint(s) {
   const auditRow = (x) => {
     const time = x.at ? new Date(x.at).toLocaleTimeString('en-GB', { hour12: false }) : '—';
     const party = x.to ? `${x.to.slice(0, 6)}…${x.to.slice(-4)}` : '—';
-    const { amount, token } = split(x.detail);
+    const isSwap = x.type === 'swap' && x.amountIn !== undefined;
+    const { amount, token } = isSwap
+      ? { amount: `${x.amountIn} → ${x.amountOut}`, token: `${x.symIn}→${x.symOut}` }
+      : split(x.detail);
     return `<tr>
       <td class="num">${time}</td>
       <td>${x.type}</td>
@@ -2243,7 +2249,9 @@ $('swapBtn').onclick = () => act(async () => {
     method: 'POST',
     body: JSON.stringify({
       pool: p.address,
-      tokenIn: $('swapBtn').dataset.tokenIn,
+      // derive the side from the toggle rather than depending on a quote that
+      // may not have finished when the button is pressed
+      tokenIn: dir === 'buy' ? p.token0 : p.token1,
       amount: $('amountIn').value,
       minOut: $('swapBtn').dataset.minOut || '0',
     }),

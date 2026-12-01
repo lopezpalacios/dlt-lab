@@ -622,7 +622,7 @@ export async function act6Subscribe(p, amount) {
   }
   await Promise.all(shares.map((h) => wait(h).catch(() => null)));
   const h = await sendAs(p, ETF, 'etf', 'subscribe', [each], 1500000n);
-  const tx = { type: 'etf subscribe', hash: h, detail: `${amount} of each`, at: Date.now(), status: 'pending' };
+  const tx = { type: 'etf subscribe', hash: h, detail: `${amount} of each`, to: ETF, at: Date.now(), status: 'pending' };
   p.txs.push(tx);
   save();
   return settleLater(p, tx);
@@ -794,7 +794,7 @@ export async function vibDeposit(p, amount) {
   const approve = await sendAs(p, VIB, 'token', 'approve', [LENDING, amount]);
   await wait(approve).catch(() => {}); // the deposit needs the allowance mined
   const h = await sendAs(p, LENDING, 'lending', 'deposit', [amount], 200000n);
-  const tx = { type: 'deposit', hash: h, detail: `${Number(amount) / 1e18} VIB`, at: Date.now(), status: 'pending' };
+  const tx = { type: 'deposit', hash: h, detail: `${Number(amount) / 1e18} VIB`, to: LENDING, at: Date.now(), status: 'pending' };
   p.txs.push(tx);
   save();
   return settleLater(p, tx);
@@ -886,11 +886,40 @@ export async function dexSwap(p, poolAddress, tokenIn, amountIn, minOut) {
     const a = await sendAs(p, tokenIn, 'token', 'approve', [poolAddress, 2n ** 255n], 220000n);
     await wait(a);
   }
+  // quote first: the ledger should say which token went in, which came out,
+  // and how much of each, not just "2 in"
+  let amountOut = 0n;
+  try {
+    const [t0, t1, r0, r1] = await Promise.all([
+      pub.readContract({ address: poolAddress, abi: abi.pool, functionName: 'token0' }),
+      pub.readContract({ address: poolAddress, abi: abi.pool, functionName: 'token1' }),
+      pub.readContract({ address: poolAddress, abi: abi.pool, functionName: 'reserve0' }),
+      pub.readContract({ address: poolAddress, abi: abi.pool, functionName: 'reserve1' }),
+    ]);
+    const inIsZero = t0.toLowerCase() === tokenIn.toLowerCase();
+    amountOut = await pub.readContract({
+      address: poolAddress,
+      abi: abi.pool,
+      functionName: 'getAmountOut',
+      args: [amountIn, inIsZero ? r0 : r1, inIsZero ? r1 : r0],
+    });
+  } catch (e) { /* the row still records the input side */ }
+
+  const tokenOut = tokenIn.toLowerCase() === VIB.toLowerCase() ? USDL : VIB;
+  const symIn = tokenIn.toLowerCase() === VIB.toLowerCase() ? 'VIB' : 'USDL';
+  const symOut = symIn === 'VIB' ? 'USDL' : 'VIB';
+
   const h = await sendAs(p, poolAddress, 'poolSwap', 'swap', [tokenIn, amountIn, minOut], 320000n);
   const tx = {
     type: 'swap',
     hash: h,
-    detail: `${(Number(amountIn) / 1e18).toFixed(2)} in`,
+    detail: `${(Number(amountIn) / 1e18).toFixed(2)} ${symIn} → ${(Number(amountOut) / 1e18).toFixed(2)} ${symOut}`,
+    amountIn: (Number(amountIn) / 1e18).toFixed(2),
+    amountOut: (Number(amountOut) / 1e18).toFixed(2),
+    symIn,
+    symOut,
+    tokenOut,
+    to: poolAddress,
     volume: (Number(amountIn) / 1e18).toFixed(2),
     at: Date.now(),
     status: 'pending',
@@ -903,14 +932,14 @@ export async function dexSwap(p, poolAddress, tokenIn, amountIn, minOut) {
 export async function vibWithdraw(p, amount) {
   const h = await sendAs(p, LENDING, 'lending', 'withdraw', [amount], 200000n);
   const rc = await wait(h);
-  p.txs.push({ type: 'withdraw', hash: h, detail: `${Number(amount) / 1e18} VIB`, at: Date.now(), block: Number(rc.blockNumber), status: rc.status });
+  p.txs.push({ type: 'withdraw', hash: h, detail: `${Number(amount) / 1e18} VIB`, to: LENDING, at: Date.now(), block: Number(rc.blockNumber), status: rc.status });
   save();
   return h;
 }
 
 export async function vibBorrow(p, amount) {
   const h = await sendAs(p, LENDING, 'lending', 'borrow', [amount]);
-  p.txs.push({ type: 'borrow', hash: h, detail: `${Number(amount) / 1e18} USDL`, at: Date.now() });
+  p.txs.push({ type: 'borrow', hash: h, detail: `${Number(amount) / 1e18} USDL`, to: LENDING, at: Date.now() });
   save();
   await wait(h);
   return h;
@@ -920,7 +949,7 @@ export async function vibRepay(p, amount) {
   const approve = await sendAs(p, USDL, 'token', 'approve', [LENDING, amount]);
   const h = await sendAs(p, LENDING, 'lending', 'repay', [amount], 200000n);
   await Promise.all([wait(approve), wait(h)]);
-  p.txs.push({ type: 'repay', hash: h, detail: `${Number(amount) / 1e18} USDL`, at: Date.now() });
+  p.txs.push({ type: 'repay', hash: h, detail: `${Number(amount) / 1e18} USDL`, to: LENDING, at: Date.now() });
   save();
   await wait(h);
   return h;
@@ -928,7 +957,7 @@ export async function vibRepay(p, amount) {
 
 export async function vibLiquidate(p, user) {
   const h = await sendAs(p, LENDING, 'lending', 'liquidate', [user]);
-  p.txs.push({ type: 'liquidate', hash: h, detail: user.slice(0, 8), at: Date.now() });
+  p.txs.push({ type: 'liquidate', hash: h, detail: 'position closed', to: user, at: Date.now() });
   save();
   await wait(h);
   return h;
