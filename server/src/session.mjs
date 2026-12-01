@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { units, scoreFrom, summariseTxs, highlights, cardForChain } from './logic.mjs';
 import { EventEmitter } from 'node:events';
 import {
   pub, relayer, LAB, SWISS, PUNKS, TOKENS, POOLS, POOL_A, POOL_B, GASFUND, ETH_USD, QUIZ, CARDS, abi,
@@ -416,35 +417,14 @@ export async function sessionStats() {
     got.forEach((v, j) => { if (v) gasByHash.set(part[j], v); });
   }
 
-  let gasWei = 0n;
-  let gasTxs = 0;
-  for (const t of txs) {
-    const g = gasByHash.get(t.hash);
-    if (g) { gasWei += BigInt(g.gasUsed) * BigInt(g.gasPrice); gasTxs++; }
-  }
-
-  const byType = {};
-  for (const t of txs) byType[t.type] = (byType[t.type] || 0) + 1;
-
-  // value moved: VIB transfers plus swap inputs, parsed from the label we wrote
-  let valueMoved = 0;
-  for (const t of txs) {
-    const m = /([\d.]+)\s*(VIB|USDL)?/.exec(t.detail || '');
-    if (!m) continue;
-    if (['transfer', 'sent', 'received', 'swap'].includes(t.type)) valueMoved += Number(m[1]);
-  }
-
-  // fun: busiest minute, most active wallet, session length
-  const minutes = {};
-  for (const t of txs) {
-    if (!t.at) continue;
-    const k = Math.floor(t.at / 60000);
-    minutes[k] = (minutes[k] || 0) + 1;
-  }
-  const busiest = Object.entries(minutes).sort((a, b) => b[1] - a[1])[0];
-  const perWallet = {};
-  for (const t of txs) perWallet[t.who] = (perWallet[t.who] || 0) + 1;
-  const topWallet = Object.entries(perWallet).sort((a, b) => b[1] - a[1])[0];
+  const agg = summariseTxs(txs, (h) => gasByHash.get(h) || null);
+  const gasWei = agg.gasWei;
+  const gasTxs = agg.gasTxs;
+  const byType = agg.byType;
+  const valueMoved = agg.valueMoved;
+  const hl = highlights(txs);
+  const busiest = hl.busiest ? [String(hl.busiest.at / 60000), hl.busiest.count] : null;
+  const topWallet = hl.topWallet ? [hl.topWallet.who, hl.topWallet.count] : null;
   const times = txs.map((t) => t.at).filter(Boolean).sort((a, b) => a - b);
 
   // chain truth
@@ -463,13 +443,6 @@ export async function sessionStats() {
     pub.readContract({ address: ETF, abi: abi.etf, functionName: 'nav' }).catch(() => 0n),
     pub.readContract({ address: ETF, abi: abi.etf, functionName: 'totalSupply' }).catch(() => 0n),
   ]);
-
-  const hourBuckets = {};
-  for (const t of txs) {
-    if (!t.at) continue;
-    const k = Math.floor(t.at / 60000);
-    hourBuckets[k] = (hourBuckets[k] || 0) + 1;
-  }
 
   const data = {
     generatedAt: Date.now(),
@@ -495,7 +468,7 @@ export async function sessionStats() {
     topWallet: topWallet ? { who: topWallet[0], count: topWallet[1] } : null,
     firstAt: times[0] || null,
     lastAt: times[times.length - 1] || null,
-    perMinute: Object.entries(hourBuckets).map(([k, n]) => ({ at: Number(k) * 60000, n })).sort((a, b) => a.at - b.at),
+    perMinute: hl.perMinute,
   };
   statsCache = { at: Date.now(), data };
   return data;
