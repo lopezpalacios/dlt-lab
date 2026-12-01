@@ -241,29 +241,36 @@ export async function syncChain() {
     const from = scanCursor ? Math.max(scanCursor, head - 120) : head - 120;
     if (from > head) return;
 
-    for (const token of [VIB, USDL]) {
-      const logs = await pub.getLogs({
-        address: token,
-        event: abi.erc20.find((x) => x.type === 'event' && x.name === 'Transfer'),
-        fromBlock: BigInt(from),
-        toBlock: BigInt(head),
-      }).catch(() => []);
-      for (const log of logs) {
-        const key = `${log.transactionHash}-${log.logIndex}`;
-        if (CHAIN_TXS.has(key)) continue;
-        CHAIN_TXS.set(key, {
-          key,
-          hash: log.transactionHash,
-          token: token.toLowerCase(),
-          from: String(log.args.from).toLowerCase(),
-          to: String(log.args.to).toLowerCase(),
-          value: log.args.value,
-          block: Number(log.blockNumber),
-        });
+    // Some providers cap eth_getLogs by block range, so the scan walks the
+    // window in slices. 200 is fine on public endpoints; set LOG_CHUNK lower
+    // if you move to a provider with a tighter cap.
+    const CHUNK = Number(process.env.LOG_CHUNK || 200);
+    const transferEvent = abi.erc20.find((x) => x.type === 'event' && x.name === 'Transfer');
+    for (let start = from; start <= head; start += CHUNK) {
+      const end = Math.min(start + CHUNK - 1, head);
+      for (const token of [VIB, USDL]) {
+        const logs = await pub.getLogs({
+          address: token,
+          event: transferEvent,
+          fromBlock: BigInt(start),
+          toBlock: BigInt(end),
+        }).catch(() => []);
+        for (const log of logs) {
+          const key = `${log.transactionHash}-${log.logIndex}`;
+          if (CHAIN_TXS.has(key)) continue;
+          CHAIN_TXS.set(key, {
+            key,
+            hash: log.transactionHash,
+            token: token.toLowerCase(),
+            from: String(log.args.from).toLowerCase(),
+            to: String(log.args.to).toLowerCase(),
+            value: log.args.value,
+            block: Number(log.blockNumber),
+          });
+        }
       }
     }
     scanCursor = head + 1;
-    // keep the index bounded
     if (CHAIN_TXS.size > 4000) {
       const drop = [...CHAIN_TXS.keys()].slice(0, CHAIN_TXS.size - 4000);
       drop.forEach((k) => CHAIN_TXS.delete(k));
@@ -273,42 +280,35 @@ export async function syncChain() {
   }
 }
 
-async function blockTime(n) {
-  if (blockTimes.has(n)) return blockTimes.get(n);
-  const b = await pub.getBlock({ blockNumber: BigInt(n) }).catch(() => null);
-  const t = b ? Number(b.timestamp) * 1000 : Date.now();
-  blockTimes.set(n, t);
-  return t;
-}
-
+// Incoming transfers for one wallet, read from the log index the watcher keeps.
 async function externalTxs(p) {
   const me = p.lab.address.toLowerCase();
-  const seen = new Set((p.txs || []).map((t) => t.hash));
   const out = [];
-  for (const e of CHAIN_TXS.values()) {
-    if (e.from !== me && e.to !== me) continue;
-    if (seen.has(e.hash)) continue;
-    const isVib = e.token === VIB.toLowerCase();
+  for (const t of CHAIN_TXS.values()) {
+    if (t.to !== me) continue;
+    if (!blockTimes.has(t.block)) {
+      const b = await pub.getBlock({ blockNumber: BigInt(t.block) }).catch(() => null);
+      blockTimes.set(t.block, b ? Number(b.timestamp) * 1000 : Date.now());
+    }
+    const amount = Number(t.value) / 1e18;
     out.push({
-      type: e.to === me ? 'received' : 'sent',
-      hash: e.hash,
-      detail: `${(Number(e.value) / 1e18).toLocaleString('en-CH', { maximumFractionDigits: 4 })} ${isVib ? 'VIB' : 'USDL'}`,
-      at: await blockTime(e.block),
-      block: e.block,
+      type: 'received',
+      hash: t.hash,
+      detail: `${amount.toLocaleString('en-CH', { maximumFractionDigits: 4 })} ${t.token === VIB.toLowerCase() ? 'VIB' : 'USDL'}`,
+      to: me,
+      from: t.from,
+      at: blockTimes.get(t.block),
+      block: t.block,
       status: 'success',
     });
   }
   return out;
 }
 
-// -------------------------------------------------------------- guest pool
-// Creating a wallet costs three relayer transactions from a single key, which
-// is fine for one student and hopeless for two hundred at once. Wallets are
-// made ahead of time and handed out ready.
-
 const pool = [];
 let filling = false;
 let lastUser = 0;
+
 export function noteUser() { lastUser = Date.now(); }
 let warming = 0;
 const POOL_TARGET = Number(process.env.POOL_TARGET ?? 0); // warming is opt-in: it burns provider quota

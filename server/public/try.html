@@ -126,6 +126,9 @@
   .txs .empty { color: #999; font-size: 12.5px; padding: 12px 0; }
   .ok { color: #1a7f37; }
   .wait { color: #b07d16; }
+  .dir { font-size: 11px; margin-right: 3px; }
+  .dir.in { color: #1a7f37; }
+  .dir.out { color: #e30613; }
 
   .status { position: fixed; left: 0; right: 0; bottom: 62px; background: #fff; border-top: 1px solid #e5e5e5; padding: 12px 26px 14px; z-index: 20; }
   .status[hidden] { display: none; }
@@ -1744,37 +1747,45 @@ function paint(s) {
   $('usdlLink').href = s.tokens?.usdl ? 'https://sepolia.etherscan.io/address/' + s.tokens.usdl : '#';
   $('addr').href = 'https://sepolia.etherscan.io/address/' + s.address;
 
+  const statusLabel = (st) => (st === 'success' ? 'complete' : st === 'failed' ? 'failed' : 'pending');
+  const statusClass = (st) => (st === 'success' ? 'ok' : st === 'failed' ? 'bad' : 'wait');
+
   const row = (x) => {
-    const t = new Date(x.at).toLocaleTimeString('en-GB', { hour12: false });
-    const h = `${x.hash.slice(0, 10)}…${x.hash.slice(-6)}`;
+    const t = x.at ? new Date(x.at).toLocaleTimeString('en-GB', { hour12: false }) : '—';
+    const h = x.hash ? `${x.hash.slice(0, 10)}…${x.hash.slice(-6)}` : '—';
     const to = x.to ? `${x.to.slice(0, 6)}…${x.to.slice(-4)}` : '—';
+    const inbound = x.type === 'received' || x.type === 'sent';
     return `<tr>
       <td class="num">${t}</td>
-      <td>${x.type}</td>
-      <td class="num">${(x.detail || '').replace(' VIB', '').replace(' USDL', '')}</td>
+      <td><span class="dir ${inbound ? 'in' : 'out'}">${inbound ? '↓' : '↑'}</span> ${x.type}</td>
+      <td class="num">${(x.detail || '—').replace(' VIB', '').replace(' USDL', '')}</td>
       <td class="addr">${to}</td>
-      <td class="num">${x.block || ''}</td>
-      <td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${h}</a></td>
-      <td class="${x.status === 'success' ? 'ok' : x.status === 'pending' || !x.status ? 'wait' : 'bad'}">${x.status || 'ok'}</td>
+      <td class="num">${x.block || '—'}</td>
+      <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${h}</a>` : '—'}</td>
+      <td class="${statusClass(x.status)}">${statusLabel(x.status)}</td>
     </tr>`;
   };
-  const fill = (id, list) => {
+
+  const fill = (id, list, empty) => {
     const el = $(id);
     if (!el) return;
-    el.innerHTML = list.length ? list.map(row).join('') : `<tr><td colspan="7" class="empty">Nothing yet.</td></tr>`;
+    el.innerHTML = list.length ? list.map(row).join('') : `<tr><td colspan="7" class="empty">${empty}</td></tr>`;
   };
 
   const txs = s.txs || [];
+  fill('txBody', txs.filter((x) => (x.type === 'transfer' && x.tag !== 'relay') || x.type === 'received'), 'No transfers yet.');
+  fill('txBody2', txs.filter((x) => ['deposit', 'borrow', 'withdraw', 'repay', 'liquidate'].includes(x.type)), 'Nothing yet.');
+  fill('txBody3', txs.filter((x) => x.type === 'swap'), 'Nothing yet.');
 
   const auditRow = (x) => {
-    const time = new Date(x.at).toLocaleTimeString('en-GB', { hour12: false });
+    const time = x.at ? new Date(x.at).toLocaleTimeString('en-GB', { hour12: false }) : '—';
     return `<tr>
       <td class="num">${time}</td>
       <td>${x.type}</td>
       <td class="num">${x.detail || '—'}</td>
       <td class="num">${x.block || '—'}</td>
-      <td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${x.hash.slice(0, 10)}…${x.hash.slice(-6)}</a></td>
-      <td class="${x.status === 'success' || !x.status ? 'ok' : 'bad'}">${x.status || 'ok'}</td>
+      <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${x.hash.slice(0, 10)}…${x.hash.slice(-6)}</a>` : '—'}</td>
+      <td class="${statusClass(x.status)}">${statusLabel(x.status)}</td>
     </tr>`;
   };
   const rows = (s.txs || []).map(auditRow).join('');
