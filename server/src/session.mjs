@@ -782,6 +782,7 @@ export async function vibState(p) {
     value: ((Number(grams) * Number(price)) / 1e18).toString(),
     maxBorrow: Math.max(0, (Number(grams) * Number(price) * 0.6) / 1e18 - Number(owed)).toString(),
     tokens: { vib: VIB, usdl: USDL, pool: VIB_POOL, lending: LENDING, punks: PUNKS, quiz: QUIZ, factory: TOKENS, cards: CARDS },
+    explorer: process.env.EXPLORER || 'https://sepolia.etherscan.io',
     txs: allTxs,
   };
 }

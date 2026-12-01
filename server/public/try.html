@@ -1658,7 +1658,7 @@ function paintDex() {
   const tradable = POOL_STATE();
   if (tradable) {
     $('addrPool').textContent = tradable.address;
-    $('addrPool').href = 'https://sepolia.etherscan.io/address/' + tradable.address;
+    $('addrPool').href = `${EXPLORER}/address/` + tradable.address;
     $('poolMeta').textContent = `${tradable.symbol0}/${tradable.symbol1} · 0.30% fee`;
     $('poolPrice').textContent = `${tradable.price.toFixed(4)} ${tradable.symbol1} per ${tradable.symbol0}`;
     $('paySym').textContent = dir === 'buy' ? tradable.symbol0 : tradable.symbol1;
@@ -1705,7 +1705,7 @@ function toast(t) {
   el.className = 'toast';
   el.innerHTML = `<svg class="ico sm" style="color:#e30613"><use href="#i-down"/></svg>
     <div><b>+${t.detail}</b><span>received · block ${t.block || '—'}</span></div>
-    <a href="https://sepolia.etherscan.io/tx/${t.hash}" target="_blank" rel="noopener">view</a>`;
+    <a href="${EXPLORER}/tx/${t.hash}" target="_blank" rel="noopener">view</a>`;
   $('toasts').appendChild(el);
   requestAnimationFrame(() => el.classList.add('on'));
   setTimeout(() => {
@@ -1727,6 +1727,7 @@ function watchIncoming(list) {
 }
 
 function paint(s) {
+  if (s.explorer) EXPLORER = s.explorer;
   lastState = s;
   $('bar').hidden = false;
   $('addr').textContent = s.address.slice(0, 6) + '…' + s.address.slice(-4);
@@ -1781,7 +1782,7 @@ function paint(s) {
 
   const t = s.tokens || {};
   const contractRow = (name, what, addr) => addr
-    ? `<tr><td>${name}</td><td style="color:#666">${what}</td><td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/address/${addr}">${addr.slice(0, 10)}…${addr.slice(-6)}</a> <button class="copybtn" data-copy="${addr}" title="Copy address"><svg class="ico sm"><use href="#i-copy"/></svg></button></td></tr>`
+    ? `<tr><td>${name}</td><td style="color:#666">${what}</td><td class="hash"><a target="_blank" rel="noopener" href="${EXPLORER}/address/${addr}">${addr.slice(0, 10)}…${addr.slice(-6)}</a> <button class="copybtn" data-copy="${addr}" title="Copy address"><svg class="ico sm"><use href="#i-copy"/></svg></button></td></tr>`
     : '';
   $('contractBody').innerHTML =
     contractRow('your wallet', 'the burner you are using', s.address)
@@ -1791,36 +1792,36 @@ function paint(s) {
     + contractRow('lending', 'credit against VIB', t.lending);
 
   $('addrVib').textContent = s.tokens?.vib || '0x…';
-  $('addrVib').href = s.tokens?.vib ? 'https://sepolia.etherscan.io/address/' + s.tokens.vib : '#';
+  $('addrVib').href = s.tokens?.vib ? `${EXPLORER}/address/` + s.tokens.vib : '#';
   $('addrLending').textContent = s.tokens?.lending || '0x…';
-  $('addrLending').href = s.tokens?.lending ? 'https://sepolia.etherscan.io/address/' + s.tokens.lending : '#';
+  $('addrLending').href = s.tokens?.lending ? `${EXPLORER}/address/` + s.tokens.lending : '#';
   const factory = s.tokens?.factory;
   if (factory && $('addrFactory')) {
     $('addrFactory').textContent = factory;
-    $('addrFactory').href = 'https://sepolia.etherscan.io/address/' + factory;
+    $('addrFactory').href = `${EXPLORER}/address/` + factory;
   }
   const cardsAddr = s.tokens?.cards;
   if (cardsAddr && $('addrCards')) {
     $('addrCards').textContent = cardsAddr;
-    $('addrCards').href = 'https://sepolia.etherscan.io/address/' + cardsAddr;
+    $('addrCards').href = `${EXPLORER}/address/` + cardsAddr;
   }
   if (act6?.fund && $('addrEtf')) {
     $('addrEtf').textContent = act6.fund;
-    $('addrEtf').href = 'https://sepolia.etherscan.io/address/' + act6.fund;
+    $('addrEtf').href = `${EXPLORER}/address/` + act6.fund;
   }
 
   const quizAddr = s.tokens?.quiz;
   if (quizAddr) {
     $('addrQuiz').textContent = quizAddr;
-    $('addrQuiz').href = 'https://sepolia.etherscan.io/address/' + quizAddr;
+    $('addrQuiz').href = `${EXPLORER}/address/` + quizAddr;
   }
 
   $('addrPool').textContent = s.tokens?.pool || '0x…';
-  $('addrPool').href = s.tokens?.pool ? 'https://sepolia.etherscan.io/address/' + s.tokens.pool : '#';
+  $('addrPool').href = s.tokens?.pool ? `${EXPLORER}/address/` + s.tokens.pool : '#';
 
-  $('vibLink').href = s.tokens?.vib ? 'https://sepolia.etherscan.io/address/' + s.tokens.vib : '#';
-  $('usdlLink').href = s.tokens?.usdl ? 'https://sepolia.etherscan.io/address/' + s.tokens.usdl : '#';
-  $('addr').href = 'https://sepolia.etherscan.io/address/' + s.address;
+  $('vibLink').href = s.tokens?.vib ? `${EXPLORER}/address/` + s.tokens.vib : '#';
+  $('usdlLink').href = s.tokens?.usdl ? `${EXPLORER}/address/` + s.tokens.usdl : '#';
+  $('addr').href = `${EXPLORER}/address/` + s.address;
 
   const statusLabel = (st) => (st === 'success' ? 'complete' : st === 'failed' ? 'failed' : 'pending');
   const statusClass = (st) => (st === 'success' ? 'ok' : st === 'failed' ? 'bad' : 'wait');
@@ -1848,7 +1849,7 @@ function paint(s) {
       <td class="tok">${token}</td>
       <td class="addr">${to}</td>
       <td class="num">${x.block || '—'}</td>
-      <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${h}</a>` : '—'}</td>
+      <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="${EXPLORER}/tx/${x.hash}">${h}</a>` : '—'}</td>
       <td class="${statusClass(x.status)}">${statusLabel(x.status)}</td>
     </tr>`;
   };
@@ -1878,7 +1879,7 @@ function paint(s) {
       <td class="tok">${token}</td>
       <td class="addr">${party}</td>
       <td class="num">${x.block || '—'}</td>
-      <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${x.hash}">${x.hash.slice(0, 10)}…${x.hash.slice(-6)}</a>` : '—'}</td>
+      <td class="hash">${x.hash ? `<a target="_blank" rel="noopener" href="${EXPLORER}/tx/${x.hash}">${x.hash.slice(0, 10)}…${x.hash.slice(-6)}</a>` : '—'}</td>
       <td class="${statusClass(x.status)}">${statusLabel(x.status)}</td>
     </tr>`;
   };
@@ -1894,6 +1895,7 @@ function paint(s) {
   $('summaryBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
 }
 
+let EXPLORER = 'https://sepolia.etherscan.io';
 let walletStarted = false;
 
 // The request returns on broadcast, so the balance bar is still one block
@@ -1964,7 +1966,7 @@ function paintAct6() {
   }).join('');
   if (act6.fund) {
     const a = document.getElementById('addrEtf');
-    if (a) { a.textContent = act6.fund; a.href = 'https://sepolia.etherscan.io/address/' + act6.fund; }
+    if (a) { a.textContent = act6.fund; a.href = `${EXPLORER}/address/` + act6.fund; }
   }
   $('etfNav').textContent = act6.etf.nav;
   $('etfPrice').textContent = act6.etf.sharePrice;
@@ -1981,7 +1983,7 @@ function paintAct6() {
 
   const actRows = (act6.txs || []).map((t) => {
     const time = new Date(t.at).toLocaleTimeString('en-GB', { hour12: false });
-    return `<tr><td class="num">${time}</td><td>${t.type}</td><td class="num">${t.detail || '—'}</td><td class="addr">—</td><td class="num">${t.block || '—'}</td><td class="hash"><a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${t.hash}">${String(t.hash).slice(0, 10)}…</a></td><td class="ok">${t.status || 'ok'}</td></tr>`;
+    return `<tr><td class="num">${time}</td><td>${t.type}</td><td class="num">${t.detail || '—'}</td><td class="addr">—</td><td class="num">${t.block || '—'}</td><td class="hash"><a target="_blank" rel="noopener" href="${EXPLORER}/tx/${t.hash}">${String(t.hash).slice(0, 10)}…</a></td><td class="ok">${t.status || 'ok'}</td></tr>`;
   }).join('');
   const act6El = document.getElementById('act6Body');
   if (act6El) act6El.innerHTML = actRows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
@@ -2091,7 +2093,7 @@ document.addEventListener('click', async (e) => {
     $('quizWhy').textContent = q.why;
     $('quizWhy').style.display = 'block';
     $('quizScore').textContent = `${act6.quiz.score} correct · ${act6.quiz.answered} answered`;
-    $('quizSig').innerHTML = `<a href="https://sepolia.etherscan.io/tx/${sent.hash}" target="_blank" rel="noopener" style="color:#e30613">signed tx ${String(sent.hash).slice(0, 10)}…</a>`;
+    $('quizSig').innerHTML = `<a href="${EXPLORER}/tx/${sent.hash}" target="_blank" rel="noopener" style="color:#e30613">signed tx ${String(sent.hash).slice(0, 10)}…</a>`;
     const next = $('quizNext');
     next.style.display = 'inline-flex';
     next.textContent = quizIndex === qs.length - 1 ? 'Finish' : 'Next';
@@ -2285,7 +2287,7 @@ $('mintToken').onclick = () => act(async () => {
     body: JSON.stringify({ name: $('mName').value.trim(), symbol: $('mSym').value.trim().toUpperCase(), supply: 1000000 }),
   });
   const addr = r.token && r.token.address ? r.token.address : r.token;
-  $('tokenOut').innerHTML = `Deployed at <a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/address/${addr}">${addr}</a><br>1,000,000 supply, all of it yours.`;
+  $('tokenOut').innerHTML = `Deployed at <a target="_blank" rel="noopener" href="${EXPLORER}/address/${addr}">${addr}</a><br>1,000,000 supply, all of it yours.`;
 }, 'Deploying your token');
 
 let cardPresets = [];
@@ -2344,7 +2346,7 @@ $('mintCard').onclick = () => act(async () => {
   const card = { ...cardFallback, ...(window.__cardBase || {}) };
   for (const [k, id] of Object.entries(cardFields)) card[k] = $(id).value.trim();
   const out = await api('/api/cards/mint', { method: 'POST', body: JSON.stringify({ card }) });
-  $('cardOut').innerHTML = `Card #${out.id} minted. <a href="/card/${out.id}.json" target="_blank" rel="noopener">metadata</a> · <a href="/card/${out.id}.svg" target="_blank" rel="noopener">image</a> · <a href="https://sepolia.etherscan.io/tx/${out.hash}" target="_blank" rel="noopener">tx</a>`;
+  $('cardOut').innerHTML = `Card #${out.id} minted. <a href="/card/${out.id}.json" target="_blank" rel="noopener">metadata</a> · <a href="/card/${out.id}.svg" target="_blank" rel="noopener">image</a> · <a href="${EXPLORER}/tx/${out.hash}" target="_blank" rel="noopener">tx</a>`;
 }, 'Minting a card');
 
 $('myqr').onclick = showMyQR;
