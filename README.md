@@ -10,7 +10,7 @@ Live: https://dlt.kameloso.com
 
 | Slide | Act | What the room does |
 |---|---|---|
-| 01 | Fractionality | Sends a fraction of a token to the person next to them, by address or QR |
+| 01 | Simple transfer | Sends a token to the person next to them, by address or QR, and watches the claim move |
 | 02 | Collateral | Deposits VIB, borrows USDL against it, reads the LTV gauge, repays the loan |
 | 03 | Settlement | Swaps on a constant-product pool, watches the reserves move |
 | 04 | Auditability | Reads the contract addresses and the wallet's whole history, checks it on Etherscan |

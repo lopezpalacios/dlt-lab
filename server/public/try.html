@@ -643,18 +643,14 @@
     <!-- 1 -->
     <section class="slide" data-step="2">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#m-split"/></svg>Act 01 · Fractionality<button class="tourchip" data-tour="1">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#m-split"/></svg>Act 01 · Simple transfer<button class="tourchip" data-tour="1">Tutorial</button></div>
 
         <div class="flowwrap">
-          <div class="flowstage" id="flow3d">
-            <span class="fl alice">Alice signs</span>
-            <span class="fl block">sealed in a block</span>
-            <span class="fl bob">Bob receives</span>
-          </div>
-          <p class="flowcap">Alice signs the transfer. The network seals it into a block. Bob's balance changes, in that order, and nobody in between ever holds the money.</p>
+          <div class="flowstage lottie" id="lottieTransfer"></div>
+          <p class="flowcap">You sign, the network seals it into a block, and the recipient's balance changes. Nobody in between ever holds the token.</p>
         </div>
 
-        <p class="lede">One vault holds the vibranium, and a token stands in for a slice of it. Send a fraction to the person beside you, and their balance changes while the bar stays exactly where it is.</p>
+        <p class="lede">One token, one recipient, one transaction. The claim moves from your wallet to theirs and the vault behind it does not move at all. This is the whole of a transfer, and every act after this is a variation on it.</p>
 
         <div class="sendgrid">
           <div class="field">
@@ -1918,8 +1914,8 @@ async function refresh() {
 let statusTimer = null;
 let statusStart = 0;
 
-const FLOW_STAGES = { 2: 'flow3d', 5: 'flow3d4', 6: 'flow3d5', 7: 'flow3d6', 8: 'flow3d7' };
-const ACT_ANIMS = { 3: ['lottieVault', 'vault'], 4: ['lottieDvp', 'dvp'] };
+const FLOW_STAGES = { 5: 'flow3d4', 6: 'flow3d5', 7: 'flow3d6', 8: 'flow3d7' };
+const ACT_ANIMS = { 2: ['lottieTransfer', 'transfer'], 3: ['lottieVault', 'vault'], 4: ['lottieDvp', 'dvp'] };
 const actAnimated = new Set();
 function mountActAnim(step) {
   const cfg = ACT_ANIMS[step];

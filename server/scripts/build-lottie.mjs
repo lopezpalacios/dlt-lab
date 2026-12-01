@@ -413,3 +413,23 @@ console.log('wrote', fs.readdirSync(OUT).join(', '));
 
   fs.writeFileSync(path.join(OUT, 'dvp.json'), JSON.stringify(doc(520, 240, 70, layers)));
 }
+
+// --------------------------------------------------------------- 8. transfer
+// A simple transfer: one token leaves one wallet and lands in another, and a
+// block seals the move in between.
+{
+  const layers = [];
+  const y = 120;
+  // the token, moving from the sender to the receiver
+  layers.push(shapeLayer({ ind: 1, pos: [120, y], size: [52, 52], color: VIB, radius: 6, op: 60,
+    posKeys: [K(0, [120, y]), K(12, [120, y]), K(40, [400, y])] }));
+  // the block that seals it, drawn between the two wallets
+  layers.push(shapeLayer({ ind: 2, pos: [260, y], size: [56, 76], color: INK, radius: 3, op: 60,
+    scaleKeys: [K(0, [0, 0]), K(38, [0, 0]), K(50, [100, 100])] }));
+  // the sender
+  layers.push(shapeLayer({ ind: 3, pos: [120, y], size: [96, 96], color: [0.9, 0.9, 0.89, 1], radius: 6, op: 60 }));
+  // the receiver
+  layers.push(shapeLayer({ ind: 4, pos: [400, y], size: [96, 96], color: [0.9, 0.9, 0.89, 1], radius: 6, op: 60 }));
+
+  fs.writeFileSync(path.join(OUT, 'transfer.json'), JSON.stringify(doc(520, 240, 60, layers)));
+}
