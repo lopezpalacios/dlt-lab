@@ -743,7 +743,7 @@
         <div class="row" style="margin-top:12px">
           <button class="btn ghost" id="deposit"><svg class="ico"><use href="#i-down"/></svg>Deposit</button>
           <button class="btn" id="borrow"><svg class="ico"><use href="#i-coins"/></svg>Borrow</button>
-          <button class="btn ghost" id="repay"><svg class="ico"><use href="#i-repay"/></svg>Repay all</button>
+          <button class="btn ghost" id="repay"><svg class="ico"><use href="#i-repay"/></svg>Repay all &amp; release</button>
         </div>
 
         <div class="challenge">
@@ -1377,7 +1377,7 @@ const TOURS = {
     { sel: '#riskline', title: 'Read the risk', text: 'This sentence is the distance to a margin call, in plain words.', expect: 'A percentage the price can fall before anyone can liquidate you.' },
     
     
-    { sel: '#repay', title: 'Close the loan', text: 'Repay all returns the USDL and clears the debt. Interest is zero in the lab, the mechanic is not.', expect: 'Debt returns to zero and the position is no longer liquidatable.' },
+    { sel: '#repay', title: 'Close the position', text: 'Repay all clears the debt and then releases every gram of collateral back to your wallet, in that order. Interest is zero in the lab, the mechanic is not.', expect: 'Debt to zero, collateral to zero, and your VIB back where it started.' },
     
     
     { sel: '[data-source="VibraniumLending"]', title: 'Read the contract', text: 'The lending contract in full, including the two thresholds this act keeps circling.', expect: '60% to borrow, 80% to liquidate, both in the source.' },

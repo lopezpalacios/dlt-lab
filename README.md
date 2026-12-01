@@ -11,7 +11,7 @@ Live: https://dlt.kameloso.com
 | Slide | Act | What the room does |
 |---|---|---|
 | 01 | Simple transfer | Sends a token to the person next to them, by address or QR, and watches the claim move |
-| 02 | Collateral | Deposits VIB, borrows USDL against it, reads the LTV gauge, repays the loan |
+| 02 | Collateral | Deposits VIB, borrows USDL against it, reads the LTV gauge, then repays and gets the collateral back |
 | 03 | Settlement | Swaps on a constant-product pool, watches the reserves move |
 | 04 | Auditability | Reads the contract addresses and the wallet's whole history, checks it on Etherscan |
 | 05 | Your turn | Deploys a token through the Token Factory, mints a trading card with on-chain metadata |

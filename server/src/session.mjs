@@ -962,9 +962,30 @@ export async function vibRepay(p, amount) {
   const approve = await sendAs(p, USDL, 'token', 'approve', [LENDING, amount]);
   const h = await sendAs(p, LENDING, 'lending', 'repay', [amount], 200000n);
   await Promise.all([wait(approve), wait(h)]);
-  p.txs.push({ type: 'repay', hash: h, detail: `${Number(amount) / 1e18} USDL`, to: LENDING, at: Date.now() });
+  const rc = await wait(h);
+  p.txs.push({ type: 'repay', hash: h, detail: `${Number(amount) / 1e18} USDL`, to: LENDING, at: Date.now(), block: Number(rc.blockNumber), status: rc.status });
   save();
-  await wait(h);
+
+  // "repay all" closes the position: once the debt is zero the collateral is
+  // released in the same action, otherwise the student is left with value
+  // sitting in a contract they were told they had finished with
+  const debt = await pub.readContract({ address: LENDING, abi: abi.lending, functionName: 'debt', args: [p.lab.address] }).catch(() => 0n);
+  const coll = await pub.readContract({ address: LENDING, abi: abi.lending, functionName: 'collateral', args: [p.lab.address] }).catch(() => 0n);
+  if (debt === 0n && coll > 0n) {
+    const w = await sendAs(p, LENDING, 'lending', 'withdraw', [coll], 200000n);
+    const wrc = await wait(w).catch(() => null);
+    p.txs.push({
+      type: 'withdraw all',
+      hash: w,
+      detail: `${(Number(coll) / 1e18).toFixed(4).replace(/\.?0+$/, '')} VIB`,
+      to: LENDING,
+      at: Date.now(),
+      block: wrc ? Number(wrc.blockNumber) : undefined,
+      status: wrc ? wrc.status : 'pending',
+    });
+    save();
+    return w;
+  }
   return h;
 }
 
