@@ -1199,17 +1199,35 @@ function fitSlide() {
   slide.classList.remove('dense', 'dense2');
   if (window.innerWidth < 900) return;
 
-  const avail = slide.clientHeight - 22;
+  // the slide carries padding for the nav and the status strip; the content has
+  // to fit inside what is left, not inside the whole box
+  const cs = getComputedStyle(slide);
+  const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  // the status strip is fixed over the slide, so when it is visible the
+  // content has that much less room and the fit has to account for it
+  const status = document.getElementById('status');
+  const strip = status && !status.hidden ? status.getBoundingClientRect().height : 0;
+  const avail = slide.clientHeight - pad - strip - 10;
+  if (avail <= 0) return;
   const measure = () => inner.scrollHeight;
   let k = Math.min(1, avail / measure());
 
-  // a slide that would have to shrink past 80% is carrying secondary blocks
-  // the act does not need on screen: trim them before shrinking the type
   if (k < 0.8) { slide.classList.add('dense'); k = Math.min(1, avail / measure()); }
   if (k < 0.7) { slide.classList.add('dense2'); k = Math.min(1, avail / measure()); }
-
   if (k < 0.999) inner.style.transform = `scale(${k.toFixed(4)})`;
 }
+
+// a transaction row appearing, a card preview filling, a status strip opening:
+// all of them change the content height after the slide is already laid out
+let fitTimer = null;
+const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlide, 60); };
+const fitObserver = new ResizeObserver(refit);
+new MutationObserver(refit).observe(document.body, { childList: true, subtree: true });
+window.addEventListener('load', () => {
+  const inner = document.querySelector('.slide.on .inner');
+  if (inner) fitObserver.observe(inner);
+});
+
 window.addEventListener('resize', () => { clearTimeout(window.__fit); window.__fit = setTimeout(fitSlide, 120); });
 
 function go(n) {
@@ -1227,6 +1245,10 @@ function go(n) {
   if (ACT_ANIMS[step]) setTimeout(() => mountActAnim(step), 80);
   setTimeout(fitSlide, 60);
   setTimeout(fitSlide, 500);
+  setTimeout(() => {
+    const inner = document.querySelector('.slide.on .inner');
+    if (inner) fitObserver.observe(inner);
+  }, 30);
   if (FLOW_STAGES[step]) { loadFlow(); setTimeout(loadFlow, 400); }
 }
 $('next').onclick = () => go(step + 1);
@@ -2155,9 +2177,12 @@ function loadFlow() {
   window.__flowRetry = setTimeout(loadFlow, 300);
 }
 
+window.fitSlideSoon = () => setTimeout(fitSlide, 30);
+
 function beginStatus(label, first = 'signing', second = 'waiting for the block') {
   statusStart = performance.now();
   $('status').hidden = false;
+  if (window.fitSlideSoon) window.fitSlideSoon();
   $('status').className = 'status';
   $('statusTxt').innerHTML = `<b>${label}</b> · ${first}`;
   $('statusSecs').textContent = '';
@@ -2188,7 +2213,7 @@ function endStatus(ok, msg) {
     : '<svg class="ico sm" style="color:#e30613"><use href="#i-alert"/></svg>';
   $('statusTxt').innerHTML = (ok ? `${badge}<b>${msg}</b> · ${s} s` : `${badge}<b>${msg}</b>`);
   $('statusSecs').textContent = '';
-  setTimeout(() => { $('status').hidden = true; }, ok ? 2600 : 6000);
+  setTimeout(() => { $('status').hidden = true; setTimeout(fitSlide, 30); }, ok ? 2600 : 6000);
 }
 
 async function act(fn, label) {
