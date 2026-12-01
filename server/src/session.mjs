@@ -295,7 +295,7 @@ async function externalTxs(p) {
       type: 'received',
       hash: t.hash,
       detail: `${amount.toLocaleString('en-CH', { maximumFractionDigits: 4 })} ${t.token === VIB.toLowerCase() ? 'VIB' : 'USDL'}`,
-      to: me,
+      to: t.from, // the column shows the counterparty, which for an inbound row is the sender
       from: t.from,
       at: blockTimes.get(t.block),
       block: t.block,
