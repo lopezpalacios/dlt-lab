@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 })).newPage();
+p.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 140)));
+await p.goto('https://dlt.kameloso.com/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1000);
+await p.click('#next'); await p.waitForTimeout(700);
+await p.check('#ack');
+const t0 = Date.now();
+await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 120000 });
+console.log('wallet ready in', Date.now() - t0, 'ms | step', await p.evaluate(() => document.querySelector('.slide.on').dataset.step));
+console.log('status:', (await p.$eval('#status', (e) => e.textContent)).replace(/\s+/g, ' ').slice(0, 50));
+await p.fill('#to', '0xBd88D2D2C94513a340b6de13F9F03Fc692b7698c');
+await p.fill('#amt', '2'); await p.click('#send');
+await p.waitForTimeout(20000);
+console.log('row:', (await p.$eval('#txBody tr', (e) => e.textContent)).replace(/\s+/g, ' ').slice(0, 80));
+await b.close();

@@ -700,7 +700,13 @@ async function createGuest(opts = {}) {
   ]);
   // warming the pool does not need the receipts: the wallet is checked for a
   // balance when it is handed out, which is where the wait belongs
-  if (opts.await !== false) await Promise.all([wait(hEth), wait(hVib), wait(hUsdl)]);
+  if (opts.await !== false) {
+    // Cloudflare cuts a response at 100 seconds, so never wait longer than that
+    // for three receipts. If the funding is slow the wallet still works; the
+    // balance shows up on the client's next poll.
+    const funded = Promise.all([wait(hEth), wait(hVib), wait(hUsdl)]).then(() => true).catch(() => false);
+    await Promise.race([funded, new Promise((r) => setTimeout(() => r(false), 45000))]);
+  }
 
   // the public RPC load balances between backends, and a fresh read can land
   // on one that has not seen the transfer yet. Do not hand out a wallet that

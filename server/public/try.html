@@ -2226,7 +2226,17 @@ $('start').onclick = async () => {
   $('ack').disabled = true;
   beginStatus('Creating your wallet', 'generating the key', 'funding 100 VIB and 100 USDL');
   try {
-    const started = await api('/api/try/start', { method: 'POST' });
+    let started;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        started = await api('/api/try/start', { method: 'POST' });
+        break;
+      } catch (e) {
+        if (attempt === 1) throw e;
+        endStatus(true, 'Connection dropped, retrying');
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
     if (started.key) {
       localStorage.setItem('dlt_pk', started.key);
       await loadSigner(started.key);
