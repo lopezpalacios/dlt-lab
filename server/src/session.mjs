@@ -568,14 +568,7 @@ export async function quizState(p) {
   const qs = QUIZ_KEY();
   const picked = await Promise.all(qs.map((q) =>
     pub.readContract({ address: QUIZ, abi: abi.quiz, functionName: 'answerFor', args: [p.lab.address, q.id] }).catch(() => 0)));
-  let score = 0;
-  const rows = qs.map((q, i) => {
-    const pick = Number(picked[i]);
-    const correct = pick === q.answer + 1;
-    if (correct) score += 1;
-    return { id: q.id, pick: pick ? pick - 1 : null, correct };
-  });
-  return { score, answered: rows.filter((r) => r.pick !== null).length, rows };
+  return scoreFrom(qs, picked);
 }
 
 export const CARD_PRESETS = () => JSON.parse(fs.readFileSync(path.resolve('data/cards.json'), 'utf8'));
@@ -594,26 +587,7 @@ export async function readCard(id) {
 }
 
 export async function mintCard(p, card) {
-  const c = {
-    name: String(card.name || '').slice(0, 39),
-    kind: String(card.kind || '').slice(0, 40),
-    stage: String(card.stage || 'Basic').slice(0, 20),
-    evolvesFrom: String(card.evolvesFrom || 'None').slice(0, 30),
-    hp: Number(card.hp) || 60,
-    typeName: String(card.typeName || 'Fire').slice(0, 20),
-    power: String(card.power || '').slice(0, 40),
-    powerText: String(card.powerText || '').slice(0, 280),
-    attack: String(card.attack || '').slice(0, 40),
-    attackText: String(card.attackText || '').slice(0, 220),
-    damage: Number(card.damage) || 10,
-    weakness: String(card.weakness || 'None').slice(0, 20),
-    resistance: String(card.resistance || 'None').slice(0, 20),
-    retreat: Number(card.retreat) || 0,
-    flavour: String(card.flavour || '').slice(0, 160),
-    illustrator: String(card.illustrator || 'Anonymous').slice(0, 40),
-    number: Number(card.number) || 1,
-    total: Number(card.total) || 102,
-  };
+  const c = cardForChain(card);
   const h = await sendAs(p, CARDS, 'cards', 'mint', [c], 4000000n);
   const rc = await wait(h);
   if (rc.status !== 'success') throw new Error('card mint reverted');
@@ -647,8 +621,7 @@ export async function setMarketPrice(symbol, usd) {
 export async function act6Mint(p, symbol, amount) {
   const syms = symbol ? [symbol] : Object.keys(STOCKS);
   for (const sym of syms) if (!STOCKS[sym]) throw new Error('unknown ticker');
-  const each = BigInt(Math.round(Number(amount) * 1e6)) * 10n ** 12n; // 6dp input, 18dp token
-  if (each <= 0n) throw new Error('amount must be positive');
+  const each = units(amount);
   const hashes = [];
   for (const sym of syms) {
     const h = await sendRelayer(STOCKS[sym].token, abi.token, 'transfer', [p.lab.address, each], 120000n);
@@ -667,8 +640,7 @@ export async function act6Mint(p, symbol, amount) {
 }
 
 export async function act6Subscribe(p, amount) {
-  const each = BigInt(Math.round(Number(amount) * 1e6)) * 10n ** 12n;
-  if (each <= 0n) throw new Error('amount must be positive');
+  const each = units(amount);
   const symbols = Object.keys(STOCKS);
   const shares = [];
   for (const sym of symbols) {

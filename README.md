@@ -82,12 +82,18 @@ Deployment scripts live in `server/scripts/deploy*.mjs` and append the resulting
 
 ```bash
 forge test                                   # contracts
+cd server && pnpm test                       # unit tests, no network needed
+cd server && pnpm test:live                  # one test per act, moves real tokens
 node scripts/verify.mjs                      # end-to-end checks against a live server
 node scripts/dynamic-check.mjs               # 12 checks: is the demo driven by live data
 node scripts/tour-audit.mjs                  # every control covered by a tutorial step
 node scripts/tour-validate.mjs               # every tutorial step resolves on screen
 node scripts/swarm.mjs                       # N concurrent wallets, latency and errors
 ```
+
+`pnpm test` covers the pure logic: amount parsing, quiz scoring from on-chain picks, gas and value aggregation, card field clamping, the SVG renderer, and the ten card and ten question presets. It runs in about a hundred milliseconds and needs no chain.
+
+`pnpm test:live` walks one act at a time against a running deployment. Every assertion is on state the server reads back from the chain, so a transaction that is accepted and never mined fails the test rather than passing on a 200 response.
 
 `swarm.mjs` is the load harness. `BASE=... N=100 node scripts/swarm.mjs` opens a hundred sessions concurrently and fires every wallet at once. It is honest about failures, which is how the dropped-transaction problem was found.
 
