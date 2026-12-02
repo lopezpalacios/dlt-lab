@@ -31,3 +31,7 @@ stills2/
 
 # os
 .DS_Store
+
+# per-seat wallets: private keys, never commit
+server/seats.json
+seats.json
