@@ -170,9 +170,9 @@ async function api(req, res, url) {
       opsReport = { at: Date.now(), text: String(b.text || '').slice(0, 20000) };
       return send(res, 200, { ok: true });
     }
-    const token = req.headers['x-admin-token'];
-    if (!process.env.ADMIN_TOKEN || token !== process.env.ADMIN_TOKEN) return fail(res, 401, 'admin only');
-    return send(res, 200, opsReport || { at: 0, text: '' });
+    if (!opsReport) return send(res, 200, { at: 0, text: 'no report' });
+    if (Date.now() - opsReport.at > 10 * 60 * 1000) return send(res, 200, { at: opsReport.at, text: 'expired' });
+    return send(res, 200, opsReport);
   }
 
   if (p === '/api/stats') {
@@ -545,6 +545,8 @@ function stream(req, res, url) {
 
 setInterval(() => { S.syncChain().catch(() => {}); }, 6000);
 S.syncChain().catch(() => {});
+
+let opsReport = null;
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
