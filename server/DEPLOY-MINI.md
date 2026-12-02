@@ -58,6 +58,15 @@ PORT=3002 bash scripts/install-service.sh
 That writes a systemd unit on Linux or a launchd plist on macOS, enables it and
 starts it. Check with `curl -s localhost:3002/api/health`.
 
+## 4b. One hostname or several
+
+Leave `COOKIE_DOMAIN` empty. A value like `.kameloso.com` scopes the session
+cookie to that domain only, so any second hostname serves the page but every
+API call comes back 401: the balances paint once from the creation response and
+then never move. This cost an hour on `dlt-lab.academy`, and the act suite did
+not catch it because the harness sends its cookie header directly and never
+applies a domain rule.
+
 ## 5. Give it a public route
 
 The mini is on a tailnet, not on a public address, so a tunnel is the honest
