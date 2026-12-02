@@ -1,7 +1,7 @@
 # DLT Lab
 
 A thirty-minute blockchain lab for a room of two hundred students. Students open
-one page, get a wallet in one click, and work through nine slides where every
+one page, get a wallet in one click, and work through eleven slides where every
 action is a real transaction on **Arbitrum Sepolia**: they mine a block, transfer
 a token, borrow against collateral, swap on a pool, audit the chain, deploy a
 token, mint a trading card with on-chain metadata, and answer three questions
@@ -25,7 +25,13 @@ MIT licensed. Sources and further reading: [CREDITS.md](CREDITS.md).
 | 05 | Settlement | Swaps on a constant-product pool, watches the reserves move |
 | 06 | Auditability | Reads the contract addresses and the wallet's whole history, checks each hash on Arbiscan |
 | 07 | Your turn | Deploys a token through the Token Factory, mints a trading card with on-chain metadata |
-| 08 | The quiz | Three questions on bitcoin, its power draw and Ethereum's founder, each answer signed in the browser and recorded by a contract, with a "don't trust, verify" panel that reads the answer back from the chain |
+| 04 | Check 1 | What is the total supply of bitcoin |
+| 07 | Check 2 | How much electricity proof of work consumes |
+| 10 | Check 3 | Who founded Ethereum |
+
+The three checks are salted between the acts rather than saved for the end.
+Each answer is signed in the browser, recorded by `LabQuiz`, and then read back
+from the contract by the **don't trust, verify** line on the same slide.
 
 Every act has a guided tutorial that highlights its controls, and each act ends
 with the wallet's own transaction table: amount, token, counterparty, block and

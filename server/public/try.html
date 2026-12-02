@@ -304,6 +304,23 @@
   .bchain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
   .bblock { border: 1px solid #1a1a1a; padding: 12px; background: #fff; position: relative; }
   .blink { position: absolute; left: -17px; top: 46%; color: #1a1a1a; font-size: 15px; }
+  .qopts { display: grid; gap: 8px; margin-top: 12px; max-width: 560px; }
+  .qopt { width: 100%; justify-content: flex-start; text-transform: none; letter-spacing: 0; font-size: 13px; padding: 12px 14px; text-align: left; }
+  .qwhy { margin-top: 12px; font-size: 13px; color: #444; border-left: 2px solid #e30613; padding-left: 10px; max-width: 620px; }
+  .qverify { margin-top: 14px; border: 1px solid #e4e4e4; padding: 10px 12px; max-width: 560px; }
+  .qhead { display: flex; align-items: center; gap: 6px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #767676; margin-bottom: 6px; }
+  .qline { font-size: 11.5px; color: #444; padding: 2px 0; }
+  .qline .qpick { color: #111; }
+  .qline.addr { color: #767676; }
+  .qline .qaddr, .qline a { font-family: var(--mono, ui-monospace); font-size: 11px; }
+  .qline a { color: #e30613; }
+
+  .startrow { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .qrbox { display: flex; gap: 12px; align-items: center; border: 1px solid #e4e4e4; padding: 10px 12px; }
+  .qrsvg svg { display: block; width: 96px; height: 96px; }
+  .qrmeta b { display: block; font-size: 11px; letter-spacing: .06em; }
+  .qrmeta span { display: block; font-size: 10.5px; color: #767676; max-width: 120px; line-height: 1.35; }
+
   .verify { border: 1px solid #1a1a1a; padding: 14px; }
   .verify .lab { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
   .verify p { margin: 0 0 10px; font-size: 12.5px; color: #444; }
@@ -701,8 +718,16 @@
           </ul>
         </div>
 
-        <label class="ack"><input type="checkbox" id="ack" /> I understand this is a testnet demo, the wallet is a burner, and I must not send real funds.</label>
-        <button class="btn" id="start" style="width:240px" disabled>Create my wallet</button>
+        <div class="startrow">
+          <div>
+            <label class="ack"><input type="checkbox" id="ack" /> I understand this is a testnet demo, the wallet is a burner, and I must not send real funds.</label>
+            <button class="btn" id="start" style="width:240px" disabled>Create my wallet</button>
+          </div>
+          <div class="qrbox">
+            <div class="qrsvg" id="qrIntro" aria-label="QR code for dlt-lab.academy"></div>
+            <div class="qrmeta"><b>dlt-lab.academy</b><span>Scan to open this lab on your phone</span></div>
+          </div>
+        </div>
 
         <details class="legal">
           <summary>Full disclaimers</summary>
@@ -776,9 +801,16 @@
 
               </div>
     </section>
+    <section class="slide" data-quiz="0" data-step="4">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Check 1 of 3</div>
+        <div class="quiz-slot" data-q="0"></div>
+      </div>
+    </section>
+
 
     <!-- 2 -->
-    <section class="slide" data-step="4">
+    <section class="slide" data-step="5">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-gauge"/></svg>Act 03 · Collateral<button class="tourchip" data-tour="2">Tutorial</button></div>
 
@@ -850,7 +882,7 @@
     </section>
 
     <!-- 3 -->
-    <section class="slide" data-step="5">
+    <section class="slide" data-step="6" data-needs="dex">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-travel"/></svg>Act 04 · Settlement<button class="tourchip" data-tour="3">Tutorial</button></div>
 
@@ -924,9 +956,16 @@
         
       </div>
     </section>
+    <section class="slide" data-quiz="1" data-step="7">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Check 2 of 3</div>
+        <div class="quiz-slot" data-q="1"></div>
+      </div>
+    </section>
+
 
     <!-- 4 -->
-    <section class="slide" data-step="6">
+    <section class="slide" data-step="8" data-needs="act6">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-link"/></svg>Act 05 · Auditability<button class="tourchip" data-tour="4">Tutorial</button></div>
 
@@ -956,7 +995,7 @@
     </section>
 
     <!-- 5 -->
-    <section class="slide" data-step="7">
+    <section class="slide" data-step="9" data-needs="cards,act6">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#i-plus"/></svg>Act 06 · Your turn<button class="tourchip" data-tour="5">Tutorial</button></div>
 
@@ -1013,55 +1052,17 @@
         </div>
       </div>
     </section>
+    <section class="slide" data-quiz="2" data-step="10">
+      <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Check 3 of 3</div>
+        <div class="quiz-slot" data-q="2"></div>
+      </div>
+    </section>
+
 
     <!-- 6 -->
 
     <!-- 7 -->
-    <section class="slide" data-step="8">
-      <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Act 07 · The quiz<button class="tourchip" data-tour="6">Tutorial</button></div>
-
-        <div class="flowwrap">
-          <div class="flowstage lottie" id="lottieAnswer"></div>
-          <p class="flowcap">Each answer signs a transaction and lands in the contract. The key stays off chain, so the right answers are not readable from state.</p>
-        </div>
-        <p class="lede">Three questions about bitcoin, its power draw and where Ethereum came from. Every answer is a transaction your wallet signs and the contract records. One question, one hash. You cannot change an answer, and the contract does not store the key.</p>
-
-        <div class="challenge" style="margin-top:6px">
-          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Question <span id="quizProgress">1 of 3</span></div>
-          <p id="quizQ" style="font-size:15px;color:#111;margin:6px 0 10px">—</p>
-          <div id="quizOptions" style="display:flex;flex-direction:column;gap:7px"></div>
-          <div id="quizWhy" style="display:none;margin-top:12px;font-size:13px;color:#444;border-left:2px solid #e30613;padding-left:10px"></div>
-          <div id="quizActions" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="btn" id="quizNext" style="display:none;width:auto;padding:10px 18px">Next</button>
-            <span id="quizScore" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#767676"></span>
-            <span id="quizSig" class="mono" style="font-size:10px;color:#767676"></span>
-          </div>
-
-        <div class="verify" style="margin-top:16px">
-          <div class="lab"><svg class="ico sm"><use href="#i-shield"/></svg>Don't trust, verify</div>
-          <p>This line is read from the contract with a plain <code>eth_call</code>, not from the page and not from the server's records. Open the same address on the explorer and you will see the same number.</p>
-          <div class="vrows">
-            <div class="vrow"><span>contract</span><span class="mono" id="vAddr">—</span></div>
-            <div class="vrow"><span>your answer to question <b id="vQ">1</b></span><span id="vPick">nothing on chain yet</span></div>
-            <div class="vrow"><span>read at block</span><span class="mono" id="vBlock">—</span></div>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button class="btn ghost" id="vRead" style="width:auto;padding:8px 16px">Read it again</button>
-            <a class="btn ghost" id="vLink" target="_blank" rel="noopener" href="#" style="width:auto;padding:8px 16px;text-decoration:none">Open the contract</a>
-          </div>
-        </div>
-        </div>
-
-        <div class="contract" style="margin-top:18px">
-          <div class="who">
-            <span class="k">The contract behind this act · LabQuiz</span>
-            <span class="a"><a id="addrQuiz" target="_blank" rel="noopener" href="#">0x…</a></span>
-          </div>
-          <button class="btn ghost" data-source="LabQuiz"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
-        </div>
-      </div>
-    </section>
 
     <!-- 8 -->
   </main>
@@ -1152,7 +1153,7 @@ let lastState = null;
 let stopScan = null;
 let busy = false;
 
-const TOTAL = 9;
+const TOTAL = 11;
 const dots = $('dots');
 for (let i = 0; i < TOTAL; i++) {
   const d = document.createElement('div');
@@ -1456,11 +1457,14 @@ function go(n) {
   $('back').disabled = step === 0;
   $('next').disabled = step === TOTAL - 1;
   location.hash = step ? '#' + step : '';
-  if (step === 3) setTimeout(() => { loadDex().then(quoteNow); }, 120);
-  if (step === 6) setTimeout(() => { loadAct6(); }, 120);
-  if (step === 5) setTimeout(() => loadCards(), 150);
-  if (step === 8) setTimeout(async () => { await loadAct6(); await quizShow(); }, 120);
+  const onSlide = document.querySelector(`.slide[data-step="${step}"]`);
+  const needs = onSlide?.dataset.needs || '';
+  if (needs.includes('dex')) setTimeout(() => { loadDex().then(quoteNow); }, 120);
+  if (needs.includes('act6')) setTimeout(() => { loadAct6(); }, 120);
+  if (needs.includes('cards')) setTimeout(() => { loadCards(); }, 150);
+  if (onSlide?.dataset.quiz !== undefined) setTimeout(() => { mountQuiz(onSlide).catch((e) => console.error('quiz mount', e)); }, 100);
   if (step === 0) setTimeout(mountProps, 60);
+  if (step === 1) setTimeout(() => drawQR(document.getElementById('qrIntro'), 'https://dlt-lab.academy'), 60);
   if (step === 2) setTimeout(() => { paintSingle(); if (!demoMined) demoBuild(); else demoRender(); }, 80);
   if (ACT_ANIMS[step]) setTimeout(() => mountActAnim(step), 80);
   setTimeout(fitSlide, 60);
@@ -2189,25 +2193,27 @@ async function loadAct6() {
 function paintAct6() {}
 
 
-async function readOnchain() {
-  const q = document.getElementById('vQ');
-  if (!q) return;
-  // the contract keys answers by question id (1..n), not by array index
-  const qid = quiz?.[quizIndex]?.id ?? quizIndex + 1;
-  try {
-    const r = await api(`/api/act6/onchain?q=${qid}`);
-    q.textContent = String(quizIndex + 1);
-    const addr = document.getElementById('vAddr');
-    addr.textContent = `${r.contract.slice(0, 10)}…${r.contract.slice(-6)}`;
-    addr.title = r.contract;
-    document.getElementById('vLink').href = `${r.explorer}/address/${r.contract}`;
-    document.getElementById('vPick').textContent = r.stored === null
-      ? 'nothing on chain yet'
-      : `option ${r.stored + 1}${r.stored === quizPick ? ' (the one you signed)' : ''}`;
-    document.getElementById('vBlock').textContent = r.block.toLocaleString('en-CH');
-  } catch (e) {
-    document.getElementById('vPick').textContent = 'could not read the chain';
+function drawQR(host, text) {
+  if (!host || host.dataset.done) return;
+  if (!window.qrcode) {
+    const sc = document.createElement('script');
+    sc.src = '/vendor/qrcode.js';
+    sc.onload = () => drawQR(host, text);
+    document.head.appendChild(sc);
+    return;
   }
+  const qr = window.qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  let d = '';
+  for (let r = 0; r < n; r += 1) {
+    for (let c = 0; c < n; c += 1) {
+      if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    }
+  }
+  host.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+  host.dataset.done = '1';
 }
 
 async function loadQuiz() {
@@ -2260,85 +2266,94 @@ async function waitForAnswer(qid) {
   return null;
 }
 
-async function quizShow() {
-  const qs = await loadQuiz();
-  const q = qs[quizIndex];
-  const row = (act6?.quiz?.rows || []).find((r) => r.id === q.id);
-  quizAnswered = Boolean(row && row.pick !== null);
-  $('quizProgress').textContent = `${quizIndex + 1} of ${qs.length}`;
-  readOnchain();
-  $('quizQ').textContent = q.q;
-  $('quizScore').textContent = act6?.quiz ? `${act6.quiz.score} correct · ${act6.quiz.answered} answered` : '';
-  $('quizSig').textContent = '';
-  $('quizOptions').innerHTML = q.options.map((o, i) =>
-    `<button class="btn ghost" data-opt="${i}" style="width:100%;justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:13px;padding:12px 14px;text-align:left">${o}</button>`).join('');
+// ---------------------------------------------------------------- the checks
+// Three questions salted between the acts. Each slide carries a .quiz-slot and
+// the renderer builds its own card, so the three never share ids.
+const QUIZ_SLOTS = new Map();
 
-  if (quizAnswered) {
-    document.querySelectorAll('[data-opt]').forEach((x) => {
-      const i = Number(x.dataset.opt);
-      if (i === q.answer) { x.style.borderColor = '#1a7f37'; x.style.color = '#1a7f37'; }
-      if (i === row.pick && !row.correct) { x.style.borderColor = '#e30613'; x.style.color = '#e30613'; }
+async function mountQuiz(section) {
+  const slot = section.querySelector('.quiz-slot');
+  const index = Number(section.dataset.quiz);
+  if (!slot || QUIZ_SLOTS.has(slot)) return;
+  QUIZ_SLOTS.set(slot, true);
+
+  const qs = await loadQuiz();
+  const q = qs[index];
+  if (!q) return;
+
+  // draw the question first; the chain read is a second step so a slow RPC
+  // never leaves the slide blank
+  slot.innerHTML = `
+    <p class="lede">${q.q}</p>
+    <div class="qopts">${q.options.map((o, i) => `<button class="btn ghost qopt" data-qid="${q.id}" data-opt="${i}">${o}</button>`).join('')}</div>
+    <div class="qwhy" hidden></div>
+    <div class="qverify">
+      <div class="qhead"><svg class="ico sm"><use href="#i-shield"/></svg>Don't trust, verify</div>
+      <div class="qline">on chain · <span class="qpick">reading…</span> · block <span class="qblock">—</span></div>
+      <div class="qline addr">LabQuiz <span class="qaddr">—</span> · <a class="qlink" target="_blank" rel="noopener" href="#">open on the explorer</a></div>
+    </div>`;
+
+  // wire the buttons and read the chain right away; the answered state is a
+  // hydration step, so a slow RPC cannot swallow a click
+  const buttons = [...slot.querySelectorAll('.qopt')];
+  const why = slot.querySelector('.qwhy');
+  const pickEl = slot.querySelector('.qpick');
+  const blockEl = slot.querySelector('.qblock');
+  const addrEl = slot.querySelector('.qaddr');
+  const linkEl = slot.querySelector('.qlink');
+  const key = localStorage.getItem('dlt_pk');
+
+  const paintChain = async () => {
+    try {
+      const r = await api(`/api/act6/onchain?q=${q.id}`);
+      addrEl.textContent = `${r.contract.slice(0, 10)}…${r.contract.slice(-6)}`;
+      linkEl.href = `${r.explorer}/address/${r.contract}`;
+      pickEl.textContent = r.stored === null ? 'nothing yet' : `option ${r.stored + 1}`;
+      blockEl.textContent = r.block.toLocaleString('en-CH');
+    } catch (e) {
+      pickEl.textContent = 'could not read the chain';
+    }
+  };
+
+  const showAnswered = (picked) => {
+    buttons.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.answer) { b.style.borderColor = '#1a7f37'; b.style.color = '#1a7f37'; }
+      if (i === picked && picked !== q.answer) { b.style.borderColor = '#e30613'; b.style.color = '#e30613'; }
     });
-    $('quizWhy').textContent = q.why;
-    $('quizWhy').style.display = 'block';
-    const next = $('quizNext');
-    next.style.display = 'inline-flex';
-    next.textContent = quizIndex === qs.length - 1 ? 'Finish' : 'Next';
-    $('quizSig').textContent = 'answered on chain';
-  }
+    why.hidden = false;
+    why.textContent = q.why;
+    paintChain();
+  };
+
+  paintChain();
+
+  slot.addEventListener('click', async (e) => {
+    const b = e.target.closest('.qopt');
+    if (!b || b.disabled) return;
+    const pick = Number(b.dataset.opt);
+    buttons.forEach((x) => { x.disabled = true; });
+    why.hidden = false;
+    why.textContent = 'signing in your browser…';
+    try {
+      if (!key) throw new Error('this browser has no key, create the wallet again');
+      const sent = await signAnswer(q.id, pick);
+      why.textContent = 'sent, waiting for the block…';
+      const landed = await waitForAnswer(q.id);
+      if (!landed) throw new Error('the answer did not land in time');
+      showAnswered(pick);
+      why.innerHTML = `${q.why}<br><a href="${EXPLORER}/tx/${sent.hash}" target="_blank" rel="noopener" style="color:#e30613">signed tx ${String(sent.hash).slice(0, 10)}…</a>`;
+    } catch (err) {
+      why.textContent = String(err.message || err).slice(0, 120);
+      buttons.forEach((x) => { x.disabled = false; });
+    }
+  });
+
+  loadAct6().then(() => {
+    const row = (act6?.quiz?.rows || []).find((r) => r.id === q.id);
+    if (row && row.pick !== null) showAnswered(Number(row.pick));
+  }).catch(() => {});
 }
-
-document.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-opt]');
-  if (!b || quizAnswered || busy) return;
-  const qs = quiz; const q = qs[quizIndex];
-  const pick = Number(b.dataset.opt);
-  quizPick = pick;
-  busy = true;
-  quizAnswered = true;
-  document.querySelectorAll('[data-opt]').forEach((x) => { x.disabled = true; });
-  $('quizSig').textContent = 'signing in your browser…';
-  try {
-    const sent = await signAnswer(q.id, pick);
-    $('quizSig').textContent = 'sent ' + String(sent.hash).slice(0, 12) + '… waiting for the block';
-    const row = await waitForAnswer(q.id);
-    if (!row) throw new Error('the answer did not land in time');
-    document.querySelectorAll('[data-opt]').forEach((x) => {
-      const i = Number(x.dataset.opt);
-      x.disabled = false;
-      if (i === q.answer) { x.style.borderColor = '#1a7f37'; x.style.color = '#1a7f37'; }
-      if (i === pick && pick !== q.answer) { x.style.borderColor = '#e30613'; x.style.color = '#e30613'; }
-    });
-    $('quizWhy').textContent = q.why;
-    $('quizWhy').style.display = 'block';
-    $('quizScore').textContent = `${act6.quiz.score} correct · ${act6.quiz.answered} answered`;
-    readOnchain();
-    $('quizSig').innerHTML = `<a href="${EXPLORER}/tx/${sent.hash}" target="_blank" rel="noopener" style="color:#e30613">signed tx ${String(sent.hash).slice(0, 10)}…</a>`;
-    const next = $('quizNext');
-    next.style.display = 'inline-flex';
-    next.textContent = quizIndex === qs.length - 1 ? 'Finish' : 'Next';
-  } catch (err) {
-    $('quizSig').textContent = 'not sent: ' + err.message;
-    document.querySelectorAll('[data-opt]').forEach((x) => { x.disabled = false; });
-    quizAnswered = false;
-  } finally {
-    busy = false;
-  }
-});
-
-$('quizNext').onclick = async () => {
-  const qs = await loadQuiz();
-  if (quizIndex === qs.length - 1) {
-    $('quizQ').textContent = `Done. ${act6?.quiz?.score || 0} of ${qs.length} correct.`;
-    $('quizOptions').innerHTML = '';
-    $('quizWhy').style.display = 'none';
-    $('quizNext').style.display = 'none';
-    $('quizProgress').textContent = `all ${qs.length} answered`;
-    return;
-  }
-  quizIndex += 1;
-  quizShow();
-};
 
 function loadFlow() {
   const id = FLOW_STAGES[step];
