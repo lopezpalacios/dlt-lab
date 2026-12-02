@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+p.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 140)));
+await p.goto('https://dlt.kameloso.com/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1000);
+await p.evaluate(() => document.getElementById('next').click());
+await p.waitForTimeout(800);
+console.log('step1:', await p.$eval('.slide.on .eyebrow', (e) => e.textContent.trim().slice(0, 32)));
+await p.check('#ack');
+await p.click('#start');
+await p.waitForFunction(() => document.getElementById('bar').hidden === false, { timeout: 120000 });
+await p.waitForTimeout(1500);
+console.log('after start step:', await p.evaluate(() => document.querySelector('.slide.on').dataset.step));
+console.log('blocks:', await p.$$eval('.bblock', (n) => n.length));
+console.log('wallet link:', await p.$eval('#addr', (e) => e.href.slice(0, 44)));
+await b.close();
