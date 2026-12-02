@@ -289,6 +289,18 @@
   .mintcell button { border: 1px solid #1a1a1a; background: #fff; font: inherit; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 7px 9px; cursor: pointer; }
   .mintcell button:hover { background: #1a1a1a; color: #fff; }
 
+  .blocklab { border: 1px solid #1a1a1a; padding: 14px; }
+  .blabel { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #1a1a1a; margin-bottom: 10px; }
+  .bform { display: grid; grid-template-columns: 90px 110px 1fr; gap: 8px; }
+  .bform .bl { display: block; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #767676; }
+  .bform .bl input { width: 100%; margin-top: 3px; padding: 6px 7px; border: 1px solid #d8d8d8; font: inherit; font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .bform .bl.wide { grid-column: auto; }
+  .brow2 { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+  .brow2 span:first-child { color: #767676; letter-spacing: .08em; }
+  .brow2 .mono { font-family: var(--mono, ui-monospace); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72%; }
+  .brow2 .ok { color: #1a7f37; }
+  .brow2 .bad { color: #e30613; }
+
   .bchain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
   .bblock { border: 1px solid #1a1a1a; padding: 12px; background: #fff; }
   .bblock.bad { border-color: #e30613; background: #fff7f7; }
@@ -620,21 +632,37 @@
     <section class="slide" data-step="2">
       <div class="inner">
         <div class="eyebrow title"><svg class="mark"><use href="#m-link"/></svg>Act 01 · How a block works</div>
-        <p class="lede">A block is a list of records, a nonce, and the hash of the block before it. Change a record and the hash changes. Change a hash and every block after it stops matching. That is the whole trick, and you can break it yourself.</p>
+        <p class="lede">A block holds records and a nonce. Its hash covers both, plus the hash of the block before it. Change anything and every hash after it stops matching. Mine it, break it, and watch the chain refuse.</p>
 
-        <div class="bchain" id="bchain"></div>
-
-        <div class="row" style="margin-top:14px">
-          <button class="btn" id="chainMine">Mine block 1</button>
-          <button class="btn ghost" id="chainTamper">Tamper with block 1</button>
-          <button class="btn ghost" id="chainReset">Reset the chain</button>
+        <div class="blocklab">
+          <div class="blabel">The block</div>
+          <div class="bform">
+            <label class="bl">block<input id="sBlockNo" value="1" readonly /></label>
+            <label class="bl">nonce<input id="sNonce" value="0" inputmode="numeric" /></label>
+            <label class="bl wide">data<input id="sData" value="Alice pays Bob 10 wei" /></label>
+          </div>
+          <div class="brow2"><span>prev</span><span class="mono">0000000000000000000000000000000000000000000000000000000000000000</span></div>
+          <div class="brow2"><span>hash</span><span class="mono" id="sHash">—</span></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="sMine">Mine</button>
+            <span class="kicker" id="sState" style="align-self:center">not mined</span>
+          </div>
+          <p class="kicker" id="sLog" style="margin-top:8px">Mining increments the nonce until the hash starts with four zeros. That is the whole proof of work, in miniature.</p>
         </div>
 
-        <p class="kicker" id="chainStatus" style="margin-top:10px">Every block is valid: each hash starts with four zeros and each block points at the one before it.</p>
+        <div class="blocklab" style="margin-top:14px">
+          <div class="blabel">The chain</div>
+          <div class="bchain" id="bchain"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn ghost" id="chainTamper">Tamper with block 1</button>
+            <button class="btn ghost" id="chainReset">Reset the chain</button>
+          </div>
+          <p class="kicker" id="chainStatus" style="margin-top:10px">Every block is valid: each hash starts with four zeros and each block points at the one before it.</p>
+        </div>
 
-        <div class="challenge" style="margin-top:16px">
+        <div class="challenge" style="margin-top:14px">
           <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
-          <p>Press tamper and watch the rest of the chain turn red. Then mine block 1 again: the chain repairs itself only if you redo the work, block by block, in order.</p>
+          <p>Mine the single block by hand, watch the nonce climb. Then tamper with the chain and see all three turn red, because each block commits to the one before it.</p>
         </div>
       </div>
     </section>
@@ -1295,6 +1323,7 @@ function demoRender() {
       <div class="brow"><span>nonce</span><span class="val">${b.nonce}</span></div>
       <div class="brow"><span>prev</span><span class="val">${b.prev.slice(0, 12)}…</span></div>
       <div class="brow"><span>hash</span><span class="val ${valid[i] ? 'h' : ''}">${b.hash.slice(0, 12)}…</span></div>
+      <button class="btn ghost" data-mine="${i}" style="width:100%;margin-top:8px;padding:8px;font-size:9px">Mine block ${i + 1}</button>
     </div>`).join('');
   const allOk = valid.every(Boolean);
   const st = document.getElementById('chainStatus');
@@ -1304,12 +1333,15 @@ function demoRender() {
 }
 
 document.addEventListener('click', (e) => {
-  if (e.target.closest('#chainMine')) {
-    const b = demoBlocks[0];
-    b.data = b.data === TAMPERED ? DEMO_DATA[0] : b.data;
-    demoMineOne(b);
-    for (const nb of demoBlocks.slice(1)) { nb.prev = demoBlocks[nb.i - 1].hash; demoMineOne(nb); }
+  const mine = e.target.closest('[data-mine]');
+  if (mine) {
+    const at = Number(mine.dataset.mine);
+    for (const b of demoBlocks.slice(at)) {
+      if (b.i > 0) b.prev = demoBlocks[b.i - 1].hash;
+      demoMineOne(b);
+    }
     demoRender();
+    return;
   }
   if (e.target.closest('#chainTamper')) {
     demoBlocks[0].data = TAMPERED;
@@ -1319,6 +1351,58 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#chainReset')) {
     demoBuild();
   }
+});
+
+// ------------------------------------------------------------ single block lab
+// The same block the reference demo shows: edit the data or the nonce and the
+// hash changes; mine until it starts with four zeros.
+function singleHash() {
+  const nonce = document.getElementById('sNonce')?.value || '0';
+  const data = document.getElementById('sData')?.value || '';
+  return sha256sync(`1|${'0'.repeat(64)}|${data}|${nonce}`);
+}
+
+function paintSingle(attempts) {
+  const h = singleHash();
+  const ok = h.startsWith('0000');
+  const el = document.getElementById('sHash');
+  if (el) {
+    el.textContent = `${h.slice(0, 24)}… ${ok ? 'valid' : 'not valid'}`;
+    el.className = 'mono ' + (ok ? 'ok' : 'bad');
+  }
+  const st = document.getElementById('sState');
+  if (st) st.textContent = ok ? 'mined' : 'not mined';
+  const log = document.getElementById('sLog');
+  if (log) {
+    if (attempts !== undefined) {
+      log.textContent = ok
+        ? `Found a hash starting with 0000 after ${attempts} nonce${attempts === 1 ? '' : 's'}.`
+        : `Tried ${attempts} nonces and none started with 0000. Change the data and mine again.`;
+    } else {
+      log.textContent = ok
+        ? 'This nonce produces a hash that starts with four zeros, so the block is mined.'
+        : 'The hash does not start with four zeros. Mine it, or change the data and mine again.';
+    }
+  }
+}
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'sNonce' || e.target.id === 'sData') paintSingle();
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#sMine')) return;
+  const nonceEl = document.getElementById('sNonce');
+  const data = document.getElementById('sData').value;
+  let nonce = 0;
+  let hash = '';
+  for (;;) {
+    hash = sha256sync(`1|${'0'.repeat(64)}|${data}|${nonce}`);
+    if (hash.startsWith('0000') || nonce > 400000) break;
+    nonce += 1;
+  }
+  nonceEl.value = String(nonce);
+  paintSingle(nonce);
 });
 
 const PROP_ANIMS = [['pFrac', 'shard-split'], ['pAtomic', 'dvp'], ['pAudit', 'audit'], ['pImmutable', 'seal']];
@@ -1391,7 +1475,7 @@ function go(n) {
   if (step === 5) setTimeout(() => loadCards(), 150);
   if (step === 7) setTimeout(async () => { await loadAct6(); await quizShow(); }, 120);
   if (step === 0) setTimeout(mountProps, 60);
-  if (step === 2) setTimeout(() => { if (!demoMined) demoBuild(); else demoRender(); }, 80);
+  if (step === 2) setTimeout(() => { paintSingle(); if (!demoMined) demoBuild(); else demoRender(); }, 80);
   if (ACT_ANIMS[step]) setTimeout(() => mountActAnim(step), 80);
   setTimeout(fitSlide, 60);
   setTimeout(fitSlide, 500);
