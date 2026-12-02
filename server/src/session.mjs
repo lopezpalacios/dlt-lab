@@ -628,7 +628,7 @@ export async function act6Subscribe(p, amount) {
   return settleLater(p, tx);
 }
 
-// ---------------------------------------------------------------- vibranium
+// ---------------------------------------------------------------- silex
 // A self-serve sandbox: the client presses start and gets a funded wallet,
 // because asking a stranger to install a wallet is how you lose the demo.
 

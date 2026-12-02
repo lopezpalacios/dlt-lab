@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Vibranium · DLT Lab</title>
+<title>DLT Lab</title>
 <link rel="stylesheet" href="/styles.css" />
 <style>
   * { box-sizing: border-box; }
@@ -571,7 +571,7 @@
   </symbol>
 </svg>
   <div class="top">
-    <div class="brand"><img src="/tokens/wakanda.svg" alt="" /><span class="name">VIBRANIUM DLT LAB</span></div>
+    <div class="brand"><img src="/tokens/wakanda.svg" alt="" /><span class="name">DLT LAB</span></div>
     <div style="display:flex;align-items:center;gap:14px">
       <button class="tourbtn" id="tourBtn"><svg class="ico sm"><use href="#i-info"/></svg><span>Tutorial</span></button>
       <a href="/stats" class="toplink">report</a>
@@ -653,7 +653,7 @@
             <li><b>Your wallet is a burner.</b> Its key is generated on this server, kept for the demo, and may be deleted at any time.</li>
             <li><b>Sepolia can reset.</b> Balances and history may disappear for reasons outside our control.</li>
             <li><b>Nothing here is financial advice.</b> It is a classroom exercise.</li>
-            <li><b>Vibranium is fictional.</b> This lab is unaffiliated with Marvel and Disney.</li>
+            <li><b>Silex is fictional.</b> This lab is unaffiliated with Marvel and Disney.</li>
           </ul>
         </div>
 
@@ -669,7 +669,7 @@
           <p><b>Liability.</b> To the maximum extent permitted by law, the authors and operators accept no liability for any loss arising from use of this demo, including funds sent to demo addresses by mistake.</p>
           <p><b>Third party infrastructure.</b> Transactions are broadcast through a public RPC provider and settle on the Sepolia network. Their availability and data handling are outside our control.</p>
           <p><b>Personal data.</b> No name, email, or account is requested. A session cookie and the generated wallet are stored. Do not enter personal data into any field.</p>
-          <p><b>Fictional reference.</b> Vibranium and Wakanda are fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
+          <p><b>Fictional reference.</b> Silex is a fictional asset, and Wakanda is fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
           <p class="build">build 20261127-1429</p>
         </details>
       </div>
@@ -1091,7 +1091,7 @@
           <p><b>Liability.</b> To the maximum extent permitted by law, the authors and operators accept no liability for any loss arising from use of this demo, including funds sent to demo addresses by mistake.</p>
           <p><b>Third party infrastructure.</b> Transactions are broadcast through a public RPC provider and settle on the Sepolia network. Their availability and data handling are outside our control.</p>
           <p><b>Personal data.</b> No name, email, or account is requested. A session cookie and the generated wallet are stored. Do not enter personal data into any field.</p>
-          <p><b>Fictional reference.</b> Vibranium and Wakanda are fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
+          <p><b>Fictional reference.</b> Silex is a fictional asset, and Wakanda is fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
           <p class="build">build 20261127-1429</p>
         </details>
 
@@ -1477,7 +1477,7 @@ swap charges 0.3% and requires the product of the two reserves not to fall below
 
 addLiquidity mints LP tokens proportional to your share of both reserves, so the liquidity provider owns a slice of every fee.
 
-This contract is why Act 02's collateral has a price at all. Dump vibranium into the pool and every loan in the system revalues on the next read, with no oracle, no committee, and no delay.`,
+This contract is why Act 02's collateral has a price at all. Dump silex into the pool and every loan in the system revalues on the next read, with no oracle, no committee, and no delay.`,
 };
 
 let typeTimer = null;
@@ -1950,7 +1950,7 @@ function paint(s) {
     : '';
   $('contractBody').innerHTML =
     contractRow('your wallet', 'the burner you are using', s.address)
-    + contractRow('VIB token', 'vibranium, 1 token per gram', t.vib)
+    + contractRow('VIB token', 'silex, 1 token per gram', t.vib)
     + contractRow('USDL token', 'the stablecoin you borrow', t.usdl)
     + contractRow('pool', 'VIB / USDL market, sets the price', t.pool)
     + contractRow('lending', 'credit against VIB', t.lending);

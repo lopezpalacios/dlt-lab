@@ -15,7 +15,7 @@ async function deploy(name, args) {
   return r.contractAddress;
 }
 
-const vib = await deploy('LabToken', ['Vibranium', 'VIB', parseEther('1000000'), RELAYER]);
+const vib = await deploy('LabToken', ['Silex', 'VIB', parseEther('1000000'), RELAYER]);
 const usdl = await deploy('LabToken', ['Wakandan Dollar', 'USDL', parseEther('1000000'), RELAYER]);
 
 const salt = '0x' + '76'.repeat(32);
