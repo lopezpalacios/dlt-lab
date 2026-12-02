@@ -1,0 +1,46 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, dlt]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: sync the server into place
+        run: |
+          rsync -az --delete \
+            --exclude '.env' \
+            --exclude 'node_modules' \
+            --exclude 'data/state.json' \
+            server/ /opt/alpine/server/
+
+      - name: install dependencies
+        run: cd /opt/alpine/server && npm install --omit=dev --no-audit --no-fund
+
+      - name: restart
+        run: sudo -n systemctl restart alpine
+
+      - name: wait for health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/api/health > /dev/null; then
+              echo "up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "did not come up"
+          sudo -n journalctl -u alpine -n 40 --no-pager
+          exit 1
