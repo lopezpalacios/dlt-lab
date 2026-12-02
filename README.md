@@ -2,7 +2,7 @@
 
 A thirty-minute blockchain lab for a room of two hundred students, run live on the Sepolia testnet. Students open one page, get a wallet in one click, and work through eight slides in which every action is a real transaction: splitting an asset, borrowing against collateral, swapping on a pool, auditing the chain, deploying a token, minting a trading card, buying into an oracle-priced fund, and answering ten questions on chain.
 
-Live: https://dlt.kameloso.com
+Live: https://dlt-lab.academy and https://dlt.kameloso.com
 
 ![Act 06](docs/act-06-stocks.png)
 
