@@ -304,6 +304,15 @@
   .bchain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
   .bblock { border: 1px solid #1a1a1a; padding: 12px; background: #fff; position: relative; }
   .blink { position: absolute; left: -17px; top: 46%; color: #1a1a1a; font-size: 15px; }
+  .verify { border: 1px solid #1a1a1a; padding: 14px; }
+  .verify .lab { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
+  .verify p { margin: 0 0 10px; font-size: 12.5px; color: #444; }
+  .verify code { font-family: var(--mono, ui-monospace); font-size: 11px; background: #f7f7f7; padding: 1px 4px; }
+  .vrows { border-top: 1px solid #f0f0f0; }
+  .vrow { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 12px; }
+  .vrow > span:first-child { color: #767676; letter-spacing: .04em; }
+  .vrow .mono { font-family: var(--mono, ui-monospace); font-size: 11px; }
+
   .mtree { margin-top: 8px; border-top: 1px solid #f0f0f0; padding-top: 8px; }
   .mlevel { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }
   .mlevel .mk { width: 26px; font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; color: #767676; }
@@ -1026,6 +1035,20 @@
             <span id="quizScore" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#767676"></span>
             <span id="quizSig" class="mono" style="font-size:10px;color:#767676"></span>
           </div>
+
+        <div class="verify" style="margin-top:16px">
+          <div class="lab"><svg class="ico sm"><use href="#i-shield"/></svg>Don't trust, verify</div>
+          <p>This line is read from the contract with a plain <code>eth_call</code>, not from the page and not from the server's records. Open the same address on the explorer and you will see the same number.</p>
+          <div class="vrows">
+            <div class="vrow"><span>contract</span><span class="mono" id="vAddr">—</span></div>
+            <div class="vrow"><span>your answer to question <b id="vQ">1</b></span><span id="vPick">nothing on chain yet</span></div>
+            <div class="vrow"><span>read at block</span><span class="mono" id="vBlock">—</span></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn ghost" id="vRead" style="width:auto;padding:8px 16px">Read it again</button>
+            <a class="btn ghost" id="vLink" target="_blank" rel="noopener" href="#" style="width:auto;padding:8px 16px;text-decoration:none">Open the contract</a>
+          </div>
+        </div>
         </div>
 
         <div class="contract" style="margin-top:18px">
@@ -1434,7 +1457,7 @@ function go(n) {
   if (step === 3) setTimeout(() => { loadDex().then(quoteNow); }, 120);
   if (step === 6) setTimeout(() => { loadAct6(); }, 120);
   if (step === 5) setTimeout(() => loadCards(), 150);
-  if (step === 7) setTimeout(async () => { await loadAct6(); await quizShow(); }, 120);
+  if (step === 8) setTimeout(async () => { await loadAct6(); await quizShow(); }, 120);
   if (step === 0) setTimeout(mountProps, 60);
   if (step === 2) setTimeout(() => { paintSingle(); if (!demoMined) demoBuild(); else demoRender(); }, 80);
   if (ACT_ANIMS[step]) setTimeout(() => mountActAnim(step), 80);
@@ -2149,6 +2172,7 @@ let flowLoading = false;
 let act6 = null;
 let quiz = null;
 let quizIndex = 0;
+let quizPick = null;
 let quizAnswered = false;
 
 async function loadAct6() {
@@ -2162,6 +2186,27 @@ async function loadAct6() {
 // link that asks for it does not throw
 function paintAct6() {}
 
+
+async function readOnchain() {
+  const q = document.getElementById('vQ');
+  if (!q) return;
+  // the contract keys answers by question id (1..n), not by array index
+  const qid = quiz?.[quizIndex]?.id ?? quizIndex + 1;
+  try {
+    const r = await api(`/api/act6/onchain?q=${qid}`);
+    q.textContent = String(quizIndex + 1);
+    const addr = document.getElementById('vAddr');
+    addr.textContent = `${r.contract.slice(0, 10)}…${r.contract.slice(-6)}`;
+    addr.title = r.contract;
+    document.getElementById('vLink').href = `${r.explorer}/address/${r.contract}`;
+    document.getElementById('vPick').textContent = r.stored === null
+      ? 'nothing on chain yet'
+      : `option ${r.stored + 1}${r.stored === quizPick ? ' (the one you signed)' : ''}`;
+    document.getElementById('vBlock').textContent = r.block.toLocaleString('en-CH');
+  } catch (e) {
+    document.getElementById('vPick').textContent = 'could not read the chain';
+  }
+}
 
 async function loadQuiz() {
   if (quiz) return quiz;
@@ -2219,6 +2264,7 @@ async function quizShow() {
   const row = (act6?.quiz?.rows || []).find((r) => r.id === q.id);
   quizAnswered = Boolean(row && row.pick !== null);
   $('quizProgress').textContent = `${quizIndex + 1} of ${qs.length}`;
+  readOnchain();
   $('quizQ').textContent = q.q;
   $('quizScore').textContent = act6?.quiz ? `${act6.quiz.score} correct · ${act6.quiz.answered} answered` : '';
   $('quizSig').textContent = '';
@@ -2245,6 +2291,7 @@ document.addEventListener('click', async (e) => {
   if (!b || quizAnswered || busy) return;
   const qs = quiz; const q = qs[quizIndex];
   const pick = Number(b.dataset.opt);
+  quizPick = pick;
   busy = true;
   quizAnswered = true;
   document.querySelectorAll('[data-opt]').forEach((x) => { x.disabled = true; });
@@ -2263,6 +2310,7 @@ document.addEventListener('click', async (e) => {
     $('quizWhy').textContent = q.why;
     $('quizWhy').style.display = 'block';
     $('quizScore').textContent = `${act6.quiz.score} correct · ${act6.quiz.answered} answered`;
+    readOnchain();
     $('quizSig').innerHTML = `<a href="${EXPLORER}/tx/${sent.hash}" target="_blank" rel="noopener" style="color:#e30613">signed tx ${String(sent.hash).slice(0, 10)}…</a>`;
     const next = $('quizNext');
     next.style.display = 'inline-flex';

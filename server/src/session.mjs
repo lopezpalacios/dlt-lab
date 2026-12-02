@@ -11,6 +11,7 @@ import {
 
 const DATA = path.resolve('data');
 fs.mkdirSync(DATA, { recursive: true });
+const EXPLORER = process.env.EXPLORER || 'https://sepolia.etherscan.io';
 const questions = JSON.parse(fs.readFileSync(path.join(DATA, 'questions.json'), 'utf8'));
 
 // Seat cards: the key printed on the QR is also held here, so the same address
@@ -570,6 +571,23 @@ export async function mintCard(p, card) {
   return { id, hash: h };
 }
 
+// "don't trust, verify": read the player's recorded choice from the contract
+// with a plain eth_call. Nothing here consults the server's own bookkeeping.
+export async function quizOnchain(p, qid) {
+  const id = Math.max(0, Math.min(31, Number(qid) || 0));
+  const raw = await pub.readContract({
+    address: QUIZ, abi: abi.quiz, functionName: 'answerFor', args: [p.lab.address, id],
+  });
+  return {
+    qid: id,
+    stored: Number(raw) === 0 ? null : Number(raw) - 1,
+    contract: QUIZ,
+    who: p.lab.address,
+    block: Number(await pub.getBlockNumber()),
+    explorer: EXPLORER,
+  };
+}
+
 export async function act6Answer(p, id, choice) {
   const qs = QUIZ_KEY();
   const q = qs.find((x) => x.id === Number(id));
@@ -804,7 +822,7 @@ export async function vibState(p) {
     value: ((Number(grams) * Number(price)) / 1e18).toString(),
     maxBorrow: Math.max(0, (Number(grams) * Number(price) * 0.6) / 1e18 - Number(owed)).toString(),
     tokens: { vib: VIB, usdl: USDL, pool: VIB_POOL, lending: LENDING, punks: PUNKS, quiz: QUIZ, factory: TOKENS, cards: CARDS },
-    explorer: process.env.EXPLORER || 'https://sepolia.etherscan.io',
+    explorer: EXPLORER,
     txs: allTxs,
   };
 }

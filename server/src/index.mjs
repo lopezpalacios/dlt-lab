@@ -358,6 +358,9 @@ async function api(req, res, url) {
     if (!player) return fail(res, 404, 'unknown wallet');
     try {
       if (p === '/api/act6/state' && m === 'GET') return send(res, 200, await S.act6State(player));
+      if (p === '/api/act6/onchain' && m === 'GET') {
+        return send(res, 200, await S.quizOnchain(player, url.searchParams.get('q') || 0));
+      }
       if (p === '/api/act6/answer' && m === 'POST') {
         const b = await body(req);
         return send(res, 200, await S.act6Answer(player, b.id, b.choice));
