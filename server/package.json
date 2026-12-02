@@ -6,7 +6,8 @@
     "start": "node --env-file=.env src/index.mjs",
     "deploy": "node --env-file=.env scripts/deploy.mjs",
     "test": "node --test test/unit.test.mjs",
-    "test:live": "LIVE=1 node --test test/acts.test.mjs"
+    "test:live": "LIVE=1 node --test test/acts.test.mjs",
+    "test:acts": "LIVE=1 node --test test/acts.test.mjs"
   },
   "dependencies": {
     "@walletconnect/ethereum-provider": "^2.26.0",
@@ -15,5 +16,11 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
+  },
+  "license": "MIT",
+  "description": "DLT Lab: a thirty minute blockchain lab on Arbitrum Sepolia",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lopezpalacios/dlt-lab.git"
   }
 }
