@@ -1628,13 +1628,6 @@ const TOURS = {
     { sel: '.cardgrid', title: 'Rewrite any section', text: 'Every field is editable. Whatever you leave here is what the contract stores and what the metadata reports.', expect: 'The preview follows as you type.' },
     { sel: '#mintCard', title: 'Mint the card', text: 'The whole card goes on chain in one transaction. The image is drawn from those fields by this domain, so it cannot disagree with the metadata.', expect: 'A card number, the metadata, the image and the hash.' },
   ],
-  6: [
-    { sel: '#quizQ', title: 'The question', text: 'Three questions, real numbers, no trick maths.', expect: 'One question at a time, with four options.' },
-    { sel: '#quizOptions', title: 'Sign your answer', text: 'Picking an option signs a transaction in this browser and sends it to LabQuiz. The contract records your choice, and answers cannot be changed.', expect: 'Signing, then a hash, then the answer confirmed in a block.' },
-    { sel: '#quizWhy', title: 'Read why', text: 'Every answer explains itself, right or wrong. That explanation is the point of the act.', expect: 'A short paragraph under the question.' },
-    { sel: '#quizActions', title: 'Next, and the receipt', text: 'Next moves to the following question. The line on the right is the hash of the transaction you signed, linked to Etherscan.', expect: 'A new question, and the signed hash of the last answer.' },
-    { sel: '[data-source="LabQuiz"]', title: 'Read the contract', text: 'The whole quiz contract is about twenty lines. Choices live in a mapping, the answer key does not live on chain at all.', expect: 'One submit function and one event.' },
-  ],
 };
 
 window.__TOURS = TOURS;
@@ -2039,10 +2032,10 @@ function paint(s) {
     $('addrEtf').href = `${EXPLORER}/address/` + act6.fund;
   }
 
-  const quizAddr = s.tokens?.quiz;
-  if (quizAddr) {
-    $('addrQuiz').textContent = quizAddr;
-    $('addrQuiz').href = `${EXPLORER}/address/` + quizAddr;
+  const quizEl = $('addrQuiz');
+  if (quizEl && s.tokens?.quiz) {
+    quizEl.textContent = s.tokens.quiz;
+    quizEl.href = `${EXPLORER}/address/` + s.tokens.quiz;
   }
 
   $('addrPool').textContent = s.tokens?.pool || '0x…';
