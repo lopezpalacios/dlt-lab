@@ -71,7 +71,7 @@ export function sendRelayer(address, abi, functionName, args) {
 export function fundEth(to, value) {
   // Arbitrum rejects a plain transfer at the 21000 intrinsic estimate with
     // "intrinsic gas too low", because the L1 data cost is charged on top
-    return enqueue((nonce) => relayer.sendTransaction({ to, value, nonce, gas: 120000n, gasPrice: RELAY_GAS_PRICE }));
+    return enqueue((nonce) => relayer.sendTransaction({ to, value, nonce, gas: 800000n, gasPrice: RELAY_GAS_PRICE }));
 }
 
 export function walletFor(pk) {

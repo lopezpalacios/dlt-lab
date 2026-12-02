@@ -587,7 +587,6 @@
     <div style="display:flex;align-items:center;gap:14px">
       <button class="tourbtn" id="tourBtn"><svg class="ico sm"><use href="#i-info"/></svg><span>Tutorial</span></button>
       <a href="/stats" class="toplink">report</a>
-      <a href="/anim.html"><span class="full">the acts</span><span class="short">acts</span></a>
     </div>
   </div>
 
@@ -1009,10 +1008,10 @@
           <div class="flowstage lottie" id="lottieAnswer"></div>
           <p class="flowcap">Each answer signs a transaction and lands in the contract. The key stays off chain, so the right answers are not readable from state.</p>
         </div>
-        <p class="lede">Ten questions about tokenisation. Every answer is a transaction your card signs and the contract records. One question, one hash. You cannot change an answer, and the contract does not store the key.</p>
+        <p class="lede">Three questions about bitcoin, its power draw and where Ethereum came from. Every answer is a transaction your wallet signs and the contract records. One question, one hash. You cannot change an answer, and the contract does not store the key.</p>
 
         <div class="challenge" style="margin-top:6px">
-          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Question <span id="quizProgress">1 of 10</span></div>
+          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Question <span id="quizProgress">1 of 3</span></div>
           <p id="quizQ" style="font-size:15px;color:#111;margin:6px 0 10px">—</p>
           <div id="quizOptions" style="display:flex;flex-direction:column;gap:7px"></div>
           <div id="quizWhy" style="display:none;margin-top:12px;font-size:13px;color:#444;border-left:2px solid #e30613;padding-left:10px"></div>
@@ -1034,33 +1033,6 @@
     </section>
 
     <!-- 8 -->
-    <section class="slide" data-step="9">
-      <div class="inner">
-        <div class="eyebrow">Done</div>
-        <h2>Four things a bank does.</h2>
-        <p class="lede">You split an asset, borrowed against it, settled in one block, and proved all of it without asking permission. The bar never moved.</p>
-        <table class="txs">
-          <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-          <tbody id="summaryBody"><tr><td colspan="8" class="empty">Nothing yet.</td></tr></tbody>
-        </table>
-        <div style="height:20px"></div>
-        <a class="btn" href="/anim.html" style="display:inline-block;width:auto;padding:12px 22px;text-decoration:none">See the four acts</a>
-
-        <details class="legal">
-          <summary>Full disclaimers</summary>
-          <p><b>No real value.</b> Everything on this page exists on a public test network. CAB and USDL are toy tokens minted for this exercise. They cannot be redeemed, sold, or exchanged for anything, and no person or entity owes you anything for holding them.</p>
-          <p><b>Burner wallets and keys.</b> The wallet is generated server side so that you do not need an extension to try the demo. The operator can see the private key for as long as the session exists. It is not a secure wallet, it is not your wallet, and it must never hold assets of value.</p>
-          <p><b>No warranty.</b> Provided as is, without warranty of any kind, express or implied, including fitness for a particular purpose. The demo may be interrupted, redeployed, or wiped without notice.</p>
-          <p><b>Not financial, investment, or legal advice.</b> The 60% and 80% parameters are illustrative. Leveraged positions can lose the entire collateral. Do not copy these numbers into anything real.</p>
-          <p><b>Liability.</b> To the maximum extent permitted by law, the authors and operators accept no liability for any loss arising from use of this demo, including funds sent to demo addresses by mistake.</p>
-          <p><b>Third party infrastructure.</b> Transactions are broadcast through a public RPC provider and settle on the Sepolia network. Their availability and data handling are outside our control.</p>
-          <p><b>Personal data.</b> No name, email, or account is requested. A session cookie and the generated wallet are stored. Do not enter personal data into any field.</p>
-          <p><b>Fictional reference.</b> CAB is a fictional asset, and Wakanda is fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
-          <p class="build">build 20261127-1429</p>
-        </details>
-
-      </div>
-    </section>
   </main>
 
   <div class="err" id="err" style="display:none"></div>
@@ -1149,7 +1121,7 @@ let lastState = null;
 let stopScan = null;
 let busy = false;
 
-const TOTAL = 10;
+const TOTAL = 9;
 const dots = $('dots');
 for (let i = 0; i < TOTAL; i++) {
   const d = document.createElement('div');
@@ -1575,7 +1547,7 @@ const TOURS = {
     { sel: '#mintCard', title: 'Mint the card', text: 'The whole card goes on chain in one transaction. The image is drawn from those fields by this domain, so it cannot disagree with the metadata.', expect: 'A card number, the metadata, the image and the hash.' },
   ],
   6: [
-    { sel: '#quizQ', title: 'The question', text: 'Ten questions about tokenisation, real numbers, no trick maths.', expect: 'One question at a time, with four options.' },
+    { sel: '#quizQ', title: 'The question', text: 'Three questions, real numbers, no trick maths.', expect: 'One question at a time, with four options.' },
     { sel: '#quizOptions', title: 'Sign your answer', text: 'Picking an option signs a transaction in this browser and sends it to LabQuiz. The contract records your choice, and answers cannot be changed.', expect: 'Signing, then a hash, then the answer confirmed in a block.' },
     { sel: '#quizWhy', title: 'Read why', text: 'Every answer explains itself, right or wrong. That explanation is the point of the act.', expect: 'A short paragraph under the question.' },
     { sel: '#quizActions', title: 'Next, and the receipt', text: 'Next moves to the following question. The line on the right is the hash of the transaction you signed, linked to Etherscan.', expect: 'A new question, and the signed hash of the last answer.' },
@@ -2067,7 +2039,8 @@ function paint(s) {
   const rows = (s.txs || []).map(auditRow).join('');
   setTimeout(fitSlide, 40);
   $('auditBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
-  $('summaryBody').innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
+  const sum = $('summaryBody');
+  if (sum) sum.innerHTML = rows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
 }
 
 let EXPLORER = 'https://sepolia.etherscan.io';
@@ -2257,7 +2230,7 @@ $('quizNext').onclick = async () => {
     $('quizOptions').innerHTML = '';
     $('quizWhy').style.display = 'none';
     $('quizNext').style.display = 'none';
-    $('quizProgress').textContent = 'all ten answered';
+    $('quizProgress').textContent = `all ${qs.length} answered`;
     return;
   }
   quizIndex += 1;
