@@ -671,7 +671,7 @@
       <div class="inner">
         <div class="eyebrow">Sepolia testnet</div>
         <h1>Press start.</h1>
-        <p class="lede">A wallet with 100 CAB and 100 USDL, created in one click. Six acts, from splitting a gram to pricing a fund with an oracle, and every step is a real transaction.</p>
+        <p class="lede">A wallet with 100 CAB and 100 USDL, created in one click. Six acts, from how a block works to a signed answer, and every step is a real transaction.</p>
 
         <div class="notice">
           <h3>Testnet only</h3>
@@ -999,75 +999,11 @@
     </section>
 
     <!-- 6 -->
-    <section class="slide" data-step="8">
-      <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#i-layers"/></svg>Act 07 · Tokenised equities<button class="tourchip" data-tour="6">Tutorial</button></div>
-
-                <div class="flowwrap">
-          <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
-          <div class="flowstage lottie" id="lottieOracle"></div>
-          <p class="flowcap">Each bar is a holding priced by its own feed. The coin is your deposit. The fund is worth whatever the bars are worth at the moment you look.</p>
-        </div>
-        <p class="lede">Five mock tickers, each with a Chainlink-shaped feed. Mint them, deposit them into a fund, and watch the shares reprice when the oracle moves.</p>
-
-        <div style="margin-top:6px">
-          <div class="eyebrow" style="margin-bottom:4px">The list</div>
-          <table class="txs">
-            <thead><tr><th>ticker</th><th>oracle price</th><th>your balance</th><th>feed</th><th>mint</th></tr></thead>
-            <tbody id="stockBody"><tr><td colspan="4" class="empty">Reading feeds…</td></tr></tbody>
-          </table>
-        </div>
-
-        <p class="kicker" id="mintNote" style="margin-top:10px">Mint ten of each to see them land in your wallet.</p>
-
-        <div class="row" style="margin-top:12px;align-items:flex-end">
-          <div class="field" style="width:120px">
-            <label>amount, each</label>
-            <input id="mintAmt" value="10" inputmode="decimal" />
-          </div>
-          <button class="btn" id="mintStocks"><svg class="ico"><use href="#i-coins"/></svg>Mint of each</button>
-          <div class="field" style="width:120px">
-            <label>deposit, each</label>
-            <input id="depAmt" value="1" inputmode="decimal" />
-          </div>
-          <button class="btn ghost" id="etfSub"><svg class="ico"><use href="#i-layers"/></svg>Deposit</button>
-        </div>
-
-        <div class="position" style="margin-top:16px">
-          <div class="pstats">
-            <div class="pstat"><span class="k">fund nav</span><span class="pv"><b id="etfNav">0</b><i>USD</i></span></div>
-            <div class="pstat"><span class="k">share price</span><span class="pv"><b id="etfPrice">1.0000</b><i>USD</i></span></div>
-            <div class="pstat"><span class="k">your shares</span><span class="pv"><b id="etfShares">0</b><i>LABT</i></span></div>
-            <div class="pstat"><span class="k">your holding value</span><span class="pv"><b id="holdValue">0</b><i>USD</i></span></div>
-          </div>
-          <div class="weights" id="fundWeights"></div>
-          <p class="riskline" id="etfNote">Deposit one of each ticker to become a shareholder.</p>
-        </div>
-
-                <div class="tablescroll" style="margin-top:18px">
-          <div class="eyebrow" style="margin-bottom:4px">Your transactions</div>
-          <table class="txs">
-            <thead><tr><th>time</th><th>action</th><th>amount</th><th>token</th><th>counterparty</th><th>block</th><th>hash</th><th>status</th></tr></thead>
-            <tbody id="act6Body"><tr><td colspan="8" class="empty">Nothing yet.</td></tr></tbody>
-          </table>
-        </div>
-
-<div class="contract" style="margin-top:16px">
-          <div class="who">
-            <span class="k">The contracts behind this act · the fund and its feeds</span>
-            <span class="a"><a id="addrEtf" target="_blank" rel="noopener" href="#">0x…</a></span>
-          </div>
-          <button class="btn ghost" data-source="EtfVault"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
-        </div>
-
-        
-      </div>
-    </section>
 
     <!-- 7 -->
-    <section class="slide" data-step="9">
+    <section class="slide" data-step="8">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Act 08 · The quiz<button class="tourchip" data-tour="7">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Act 07 · The quiz<button class="tourchip" data-tour="6">Tutorial</button></div>
 
         <div class="flowwrap">
           <div class="flowstage lottie" id="lottieAnswer"></div>
@@ -1098,7 +1034,7 @@
     </section>
 
     <!-- 8 -->
-    <section class="slide" data-step="10">
+    <section class="slide" data-step="9">
       <div class="inner">
         <div class="eyebrow">Done</div>
         <h2>Four things a bank does.</h2>
@@ -1213,7 +1149,7 @@ let lastState = null;
 let stopScan = null;
 let busy = false;
 
-const TOTAL = 11;
+const TOTAL = 10;
 const dots = $('dots');
 for (let i = 0; i < TOTAL; i++) {
   const d = document.createElement('div');
@@ -1639,15 +1575,6 @@ const TOURS = {
     { sel: '#mintCard', title: 'Mint the card', text: 'The whole card goes on chain in one transaction. The image is drawn from those fields by this domain, so it cannot disagree with the metadata.', expect: 'A card number, the metadata, the image and the hash.' },
   ],
   6: [
-    { sel: '#stockBody', title: 'Five mock tickers', text: 'Each one has its own oracle feed. The price you see is read from that feed, not typed into this page.', expect: 'A price and a timestamp per ticker.' },
-    { sel: '#stockBody', title: 'Mint what you want', text: 'Each row has its own amount and its own mint button, so a wallet can take three of one ticker and nothing else. The bulk field below mints the same amount of all five.', expect: 'Balances move per ticker, and the total under the table follows.' },
-    { sel: '#mintAmt', title: 'Bulk amount', text: 'The number here applies to every ticker at once when you press mint of each.', expect: 'All five balances rise by that amount.' },
-    { sel: '#mintStocks', title: 'Mint of each', text: 'One press, five transfers, one row in the table.', expect: 'Five balances move and the table records it.' },
-    { sel: '#depAmt', title: 'Choose your deposit', text: 'The vault takes the same amount of each ticker, and you can pick it. Two of each buys twice the shares of one of each.', expect: 'Your shares equal the value deposited at the current NAV.' },
-    { sel: '#etfSub', title: 'Deposit', text: 'Approves each ticker once, then deposits them in a single call. The shares are priced at the NAV the oracles report.', expect: 'Shares appear and the fund weights redraw.' },
-    { sel: '[data-source="EtfVault"]', title: 'Read the fund', text: 'The vault, the oracle reads and the staleness check that refuses to price a dead feed.', expect: 'A subscribe function, a nav function, and one require about freshness.' },
-  ],
-  7: [
     { sel: '#quizQ', title: 'The question', text: 'Ten questions about tokenisation, real numbers, no trick maths.', expect: 'One question at a time, with four options.' },
     { sel: '#quizOptions', title: 'Sign your answer', text: 'Picking an option signs a transaction in this browser and sends it to LabQuiz. The contract records your choice, and answers cannot be changed.', expect: 'Signing, then a hash, then the answer confirmed in a block.' },
     { sel: '#quizWhy', title: 'Read why', text: 'Every answer explains itself, right or wrong. That explanation is the point of the act.', expect: 'A short paragraph under the question.' },
@@ -2205,41 +2132,10 @@ async function loadAct6() {
   } catch (e) { /* no wallet yet */ }
 }
 
-function paintAct6() {
-  if (!act6) return;
-  $('stockBody').innerHTML = act6.stocks.map((s) => {
-    const when = s.updated ? new Date(s.updated).toLocaleTimeString('en-GB', { hour12: false }) : '—';
-    return `<tr><td><b>${s.symbol}</b></td><td class="num">$${s.price}</td><td class="num">${s.balance}</td><td class="num">${when}</td>
-      <td class="mintcell"><input class="mintamt" data-sym="${s.symbol}" value="10" inputmode="decimal" /><button class="mintrow" data-sym="${s.symbol}">mint</button></td></tr>`;
-  }).join('');
-  if (act6.fund) {
-    const a = document.getElementById('addrEtf');
-    if (a) { a.textContent = act6.fund; a.href = `${EXPLORER}/address/` + act6.fund; }
-  }
-  $('etfNav').textContent = act6.etf.nav;
-  $('etfPrice').textContent = act6.etf.sharePrice;
-  $('etfShares').textContent = act6.etf.shares;
-  const holdingsTotal = act6.analytics?.mintedNotional || 0;
-  const held = act6.stocks.filter((s) => Number(s.balance) > 0);
-  const units = held.reduce((n, s) => n + Number(s.balance), 0);
-  $('mintNote').textContent = holdingsTotal > 0
-    ? `You hold ${units.toLocaleString('en-CH')} tokens across ${held.length} ticker${held.length === 1 ? '' : 's'}, worth $${holdingsTotal.toLocaleString('en-CH', { maximumFractionDigits: 0 })} at oracle prices.`
-    : 'Mint any amount of any ticker to see it land in your wallet.';
-  $('holdValue').textContent = (Number(act6.etf.shares) * Number(act6.etf.sharePrice)).toLocaleString('en-CH', { maximumFractionDigits: 0 });
-  $('fundWeights').innerHTML = (act6.analytics?.weights || []).map((w) =>
-    `<div class="wrow"><span>${w.symbol}</span><span class="wbar"><i style="width:${Math.max(2, w.pct).toFixed(1)}%"></i></span><span>${w.pct.toFixed(0)}%</span></div>`).join('');
+// the equities act is gone from the deck; the state reader stays so an old
+// link that asks for it does not throw
+function paintAct6() {}
 
-  const actRows = (act6.txs || []).map((t) => {
-    const time = new Date(t.at).toLocaleTimeString('en-GB', { hour12: false });
-    return `<tr><td class="num">${time}</td><td>${t.type}</td><td class="num">${t.detail || '—'}</td><td class="addr">—</td><td class="num">${t.block || '—'}</td><td class="hash"><a target="_blank" rel="noopener" href="${EXPLORER}/tx/${t.hash}">${String(t.hash).slice(0, 10)}…</a></td><td class="ok">${t.status || 'ok'}</td></tr>`;
-  }).join('');
-  const act6El = document.getElementById('act6Body');
-  if (act6El) act6El.innerHTML = actRows || '<tr><td colspan="8" class="empty">Nothing yet.</td></tr>';
-
-  $('etfNote').textContent = Number(act6.etf.shares) > 0
-    ? `You own ${act6.etf.shares} shares of a fund holding five tickers, priced by its oracles.`
-    : 'Deposit one of each ticker to become a shareholder.';
-}
 
 async function loadQuiz() {
   if (quiz) return quiz;
@@ -2367,30 +2263,6 @@ $('quizNext').onclick = async () => {
   quizIndex += 1;
   quizShow();
 };
-
-$('mintStocks').onclick = () => act(async () => {
-  const amount = Number($('mintAmt').value) || 10;
-  await api('/api/act6/mint', { method: 'POST', body: JSON.stringify({ amount }) });
-  await loadAct6();
-}, 'Minting stock');
-
-$('etfSub').onclick = () => act(async () => {
-  const amount = Number($('depAmt').value) || 1;
-  await api('/api/act6/subscribe', { method: 'POST', body: JSON.stringify({ amount }) });
-  await loadAct6();
-}, 'Depositing into the ETF');
-
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('.mintrow');
-  if (!b) return;
-  const sym = b.dataset.sym;
-  const input = document.querySelector(`.mintamt[data-sym="${sym}"]`);
-  const amount = Number(input?.value) || 10;
-  act(async () => {
-    await api('/api/act6/mint', { method: 'POST', body: JSON.stringify({ symbol: sym, amount }) });
-    await loadAct6();
-  }, `Minting ${amount} ${sym}`);
-});
 
 function loadFlow() {
   const id = FLOW_STAGES[step];

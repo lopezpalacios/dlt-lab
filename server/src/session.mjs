@@ -641,10 +641,20 @@ export const LENDING = process.env.LENDING;
 // low", so every send carries a floor when one is configured.
 const GAS_FLOOR = BigInt(process.env.GAS_FLOOR || '0');
 
-async function sendAs(p, address, abiName, functionName, args, gas) {
-  const { client } = walletFor(p.lab.pk);
-  const limit = gas || (GAS_FLOOR > 0n ? GAS_FLOOR : undefined);
-  return client.writeContract({ address, abi: abi[abiName], functionName, args, ...(limit ? { gas: limit } : {}) });
+// Two sends from the same wallet in the same tick can pick the same nonce, and
+// the second is rejected with "nonce lower than the current nonce". Chain them.
+const sendQueues = new Map();
+
+function sendAs(p, address, abiName, functionName, args, gas) {
+  const key = p.lab.address.toLowerCase();
+  const prev = sendQueues.get(key) || Promise.resolve();
+  const next = prev.catch(() => {}).then(() => {
+    const { client } = walletFor(p.lab.pk);
+    const limit = gas || (GAS_FLOOR > 0n ? GAS_FLOOR : undefined);
+    return client.writeContract({ address, abi: abi[abiName], functionName, args, ...(limit ? { gas: limit } : {}) });
+  });
+  sendQueues.set(key, next.catch(() => {}));
+  return next;
 }
 
 // Under load the request path must not wait for a block. Broadcast, record the
@@ -965,10 +975,10 @@ export async function vibWithdraw(p, amount) {
 
 export async function vibBorrow(p, amount) {
   const h = await sendAs(p, LENDING, 'lending', 'borrow', [amount]);
-  p.txs.push({ type: 'borrow', hash: h, detail: `${Number(amount) / 1e18} USDL`, to: LENDING, at: Date.now() });
+  const tx = { type: 'borrow', hash: h, detail: `${Number(amount) / 1e18} USDL`, to: LENDING, at: Date.now(), status: 'pending' };
+  p.txs.push(tx);
   save();
-  await wait(h);
-  return h;
+  return settleLater(p, tx);
 }
 
 export async function vibRepay(p, amount) {

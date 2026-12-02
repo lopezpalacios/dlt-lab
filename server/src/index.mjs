@@ -572,7 +572,7 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=3600' });
           return res.end(renderCard(c));
         }
-        return send(res, 200, {
+        const meta = {
           name: c.name,
           description: c.flavour,
           image: `${origin}/card/${id}.svg`,
@@ -590,7 +590,46 @@ const server = http.createServer(async (req, res) => {
             { trait_type: 'Illustrator', value: c.illustrator },
             { trait_type: 'Number', value: `${c.number}/${c.total}` },
           ],
-        });
+        };
+        // a browser asks for HTML; a marketplace asks for JSON
+        if ((req.headers.accept || '').includes('text/html')) {
+          const rows = meta.attributes.filter((a) => a.value).map((a) => `<tr><th>${a.trait_type}</th><td>${a.value}</td></tr>`).join('');
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+          return res.end(`<!doctype html><html lang="en"><meta charset="utf-8">
+<title>${meta.name} · DLT Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#111;--grey:#767676;--line:#e4e4e4;--red:#E30613}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+header{border-top:5px solid var(--red);border-bottom:1px solid var(--line);padding:18px 32px;display:flex;justify-content:space-between;align-items:baseline}
+header b{letter-spacing:.34em;font-size:12px}
+header a{color:var(--grey);font-size:12px;text-decoration:none}
+main{max-width:900px;margin:0 auto;padding:40px 32px 64px;display:grid;grid-template-columns:300px 1fr;gap:36px}
+img{width:300px;border:1px solid var(--line)}
+h1{font-size:34px;line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}
+p.flavour{color:var(--grey);margin:0 0 24px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 0;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--grey);width:42%;letter-spacing:.06em;text-transform:uppercase;font-size:10px}
+pre{margin:28px 0 0;padding:16px;background:#fafafa;border:1px solid var(--line);font-size:11px;overflow:auto}
+footer{padding:0 32px 48px;color:var(--grey);font-size:11px}
+@media(max-width:720px){main{grid-template-columns:1fr}img{width:100%;max-width:300px}}
+</style>
+<header><b>DLT LAB</b><a href="/card/${id}.json">raw json</a></header>
+<main>
+  <div><img src="/card/${id}.svg" alt="${meta.name}"></div>
+  <div>
+    <h1>${meta.name}</h1>
+    <p class="flavour">${meta.description}</p>
+    <table>${rows}</table>
+    <pre>${JSON.stringify(meta, null, 2).replace(/</g, '&lt;')}</pre>
+  </div>
+</main>
+<footer>ERC-721 metadata for token ${id} · DLT Lab, a testnet exercise</footer>
+</html>`);
+        }
+        return send(res, 200, meta);
       } catch (e) { return fail(res, 404, e?.shortMessage || e.message); }
     }
     if (url.pathname === '/screen') return staticFile(res, 'screen.html');
