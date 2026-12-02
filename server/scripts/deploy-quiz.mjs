@@ -5,4 +5,4 @@ const art = JSON.parse(fs.readFileSync(path.resolve('../contracts/out/LabQuiz.so
 const h = await relayer.deployContract({ abi: art.abi, bytecode: art.bytecode.object, args: [], chain });
 const r = await pub.waitForTransactionReceipt({ hash: h });
 console.log('quiz', r.contractAddress);
-fs.appendFileSync(path.resolve('.env'), `\nQUIZ=${r.contractAddress}\n`);
+fs.appendFileSync(path.resolve(process.env.ENV_FILE || '.env'), `\nQUIZ=${r.contractAddress}\n`);

@@ -294,7 +294,7 @@ async function externalTxs(p) {
     out.push({
       type: 'received',
       hash: t.hash,
-      detail: `${amount.toLocaleString('en-CH', { maximumFractionDigits: 4 })} ${t.token === VIB.toLowerCase() ? 'VIB' : 'USDL'}`,
+      detail: `${amount.toLocaleString('en-CH', { maximumFractionDigits: 4 })} ${t.token === VIB.toLowerCase() ? 'CAB' : 'USDL'}`,
       to: t.from, // the column shows the counterparty, which for an inbound row is the sender
       from: t.from,
       at: blockTimes.get(t.block),
@@ -637,9 +637,14 @@ export const USDL = process.env.USDL_ADDRESS;
 export const VIB_POOL = process.env.VIB_POOL;
 export const LENDING = process.env.LENDING;
 
+// Arbitrum rejects estimated limits for simple calls with "intrinsic gas too
+// low", so every send carries a floor when one is configured.
+const GAS_FLOOR = BigInt(process.env.GAS_FLOOR || '0');
+
 async function sendAs(p, address, abiName, functionName, args, gas) {
   const { client } = walletFor(p.lab.pk);
-  return client.writeContract({ address, abi: abi[abiName], functionName, args, ...(gas ? { gas } : {}) });
+  const limit = gas || (GAS_FLOOR > 0n ? GAS_FLOOR : undefined);
+  return client.writeContract({ address, abi: abi[abiName], functionName, args, ...(limit ? { gas: limit } : {}) });
 }
 
 // Under load the request path must not wait for a block. Broadcast, record the
@@ -722,7 +727,7 @@ async function createGuest(opts = {}) {
     p.txs.push({
       type: 'wallet created',
       hash: hVib,
-      detail: '100 VIB, 100 USDL',
+      detail: '100 CAB, 100 USDL',
       at: Date.now(),
       block: Number(created.blockNumber),
       status: created.status,
@@ -730,7 +735,7 @@ async function createGuest(opts = {}) {
     save();
     await refresh(p);
   } else {
-    p.txs.push({ type: 'wallet created', hash: hVib, detail: '100 VIB, 100 USDL', at: Date.now(), status: 'pending' });
+    p.txs.push({ type: 'wallet created', hash: hVib, detail: '100 CAB, 100 USDL', at: Date.now(), status: 'pending' });
     p.readyHash = hVib;
     save();
   }
@@ -765,6 +770,13 @@ export async function vibState(p) {
   p.lastVib = vib.toString();
   p.lastUsdl = usdl.toString();
 
+  // a wallet created before the funding size went up, or one that has spent
+  // its gas on approvals, cannot pay the next transaction. Top it up quietly.
+  if (eth < 100000000000000n && Date.now() - (p.lastTopUp || 0) > 60000) {
+    p.lastTopUp = Date.now();
+    fundEth(p.lab.address, 500000000000000n - eth).catch(() => {});
+  }
+
   const external = await externalTxs(p);
   const allTxs = [...(p.txs || []), ...external].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20);
 
@@ -791,7 +803,7 @@ export async function vibTransfer(p, to, amount, tag) {
   if (!/^0x[0-9a-fA-F]{40}$/.test(to)) throw new Error('bad address');
   if (to.toLowerCase() === p.lab.address.toLowerCase()) throw new Error('that is your own wallet');
   const h = await sendAs(p, VIB, 'token', 'transfer', [to, amount]);
-  const tx = { type: 'transfer', tag: tag || null, hash: h, detail: `${Number(amount) / 1e18} VIB`, to, at: Date.now(), status: 'pending' };
+  const tx = { type: 'transfer', tag: tag || null, hash: h, detail: `${Number(amount) / 1e18} CAB`, to, at: Date.now(), status: 'pending' };
   p.txs.push(tx);
   save();
   return settleLater(p, tx);
@@ -801,7 +813,7 @@ export async function vibDeposit(p, amount) {
   const approve = await sendAs(p, VIB, 'token', 'approve', [LENDING, amount]);
   await wait(approve).catch(() => {}); // the deposit needs the allowance mined
   const h = await sendAs(p, LENDING, 'lending', 'deposit', [amount], 200000n);
-  const tx = { type: 'deposit', hash: h, detail: `${Number(amount) / 1e18} VIB`, to: LENDING, at: Date.now(), status: 'pending' };
+  const tx = { type: 'deposit', hash: h, detail: `${Number(amount) / 1e18} CAB`, to: LENDING, at: Date.now(), status: 'pending' };
   p.txs.push(tx);
   save();
   return settleLater(p, tx);
@@ -809,7 +821,7 @@ export async function vibDeposit(p, amount) {
 
 // -------------------------------------------------------------------- dex
 export const DEX_POOLS = [
-  { key: 'vib', name: 'VIB / USDL', address: VIB_POOL, tradable: true },
+  { key: 'vib', name: 'CAB / USDL', address: VIB_POOL, tradable: true },
   { key: 'a', name: 'LAB / SWISS A', address: POOL_A },
   { key: 'b', name: 'LAB / SWISS B', address: POOL_B },
 ];
@@ -913,8 +925,8 @@ export async function dexSwap(p, poolAddress, tokenIn, amountIn, minOut) {
   } catch (e) { /* the row still records the input side */ }
 
   const tokenOut = tokenIn.toLowerCase() === VIB.toLowerCase() ? USDL : VIB;
-  const symIn = tokenIn.toLowerCase() === VIB.toLowerCase() ? 'VIB' : 'USDL';
-  const symOut = symIn === 'VIB' ? 'USDL' : 'VIB';
+  const symIn = tokenIn.toLowerCase() === VIB.toLowerCase() ? 'CAB' : 'USDL';
+  const symOut = symIn === 'CAB' ? 'USDL' : 'CAB';
 
   // The UI quotes, then the approve has to mine, then the swap is broadcast.
   // By then the pool may have moved, so a minOut taken from the old quote
@@ -946,7 +958,7 @@ export async function dexSwap(p, poolAddress, tokenIn, amountIn, minOut) {
 export async function vibWithdraw(p, amount) {
   const h = await sendAs(p, LENDING, 'lending', 'withdraw', [amount], 200000n);
   const rc = await wait(h);
-  p.txs.push({ type: 'withdraw', hash: h, detail: `${Number(amount) / 1e18} VIB`, to: LENDING, at: Date.now(), block: Number(rc.blockNumber), status: rc.status });
+  p.txs.push({ type: 'withdraw', hash: h, detail: `${Number(amount) / 1e18} CAB`, to: LENDING, at: Date.now(), block: Number(rc.blockNumber), status: rc.status });
   save();
   return h;
 }
@@ -978,7 +990,7 @@ export async function vibRepay(p, amount) {
     p.txs.push({
       type: 'withdraw all',
       hash: w,
-      detail: `${(Number(coll) / 1e18).toFixed(4).replace(/\.?0+$/, '')} VIB`,
+      detail: `${(Number(coll) / 1e18).toFixed(4).replace(/\.?0+$/, '')} CAB`,
       to: LENDING,
       at: Date.now(),
       block: wrc ? Number(wrc.blockNumber) : undefined,

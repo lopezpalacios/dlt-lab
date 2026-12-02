@@ -592,7 +592,7 @@
   </div>
 
   <div class="bar" id="bar" hidden>
-    <a class="tok" id="vibLink" target="_blank" rel="noopener" href="#"><img src="/tokens/vib.svg" alt="VIB" /><span class="v" id="vib">0</span><span class="sym">VIB</span></a>
+    <a class="tok" id="vibLink" target="_blank" rel="noopener" href="#"><img src="/tokens/vib.svg" alt="CAB" /><span class="v" id="vib">0</span><span class="sym">CAB</span></a>
     <a class="tok" id="usdlLink" target="_blank" rel="noopener" href="#"><img src="/tokens/usdl.svg" alt="USDL" /><span class="v" id="usdl">0</span><span class="sym">USDL</span></a>
     <div class="cell"><span class="k">price</span><span class="v" id="price">0</span></div>
     <div class="cell"><span class="k">LTV</span><span class="v" id="ltv">0%</span></div>
@@ -671,7 +671,7 @@
       <div class="inner">
         <div class="eyebrow">Sepolia testnet</div>
         <h1>Press start.</h1>
-        <p class="lede">A wallet with 100 VIB and 100 USDL, created in one click. Six acts, from splitting a gram to pricing a fund with an oracle, and every step is a real transaction.</p>
+        <p class="lede">A wallet with 100 CAB and 100 USDL, created in one click. Six acts, from splitting a gram to pricing a fund with an oracle, and every step is a real transaction.</p>
 
         <div class="notice">
           <h3>Testnet only</h3>
@@ -681,7 +681,7 @@
             <li><b>Your wallet is a burner.</b> Its key is generated on this server, kept for the demo, and may be deleted at any time.</li>
             <li><b>Sepolia can reset.</b> Balances and history may disappear for reasons outside our control.</li>
             <li><b>Nothing here is financial advice.</b> It is a classroom exercise.</li>
-            <li><b>Silex is fictional.</b> This lab is unaffiliated with Marvel and Disney.</li>
+            <li><b>CAB is fictional.</b> This lab is unaffiliated with Marvel and Disney.</li>
           </ul>
         </div>
 
@@ -690,14 +690,14 @@
 
         <details class="legal">
           <summary>Full disclaimers</summary>
-          <p><b>No real value.</b> Everything on this page exists on a public test network. VIB and USDL are toy tokens minted for this exercise. They cannot be redeemed, sold, or exchanged for anything, and no person or entity owes you anything for holding them.</p>
+          <p><b>No real value.</b> Everything on this page exists on a public test network. CAB and USDL are toy tokens minted for this exercise. They cannot be redeemed, sold, or exchanged for anything, and no person or entity owes you anything for holding them.</p>
           <p><b>Burner wallets and keys.</b> The wallet is generated server side so that you do not need an extension to try the demo. The operator can see the private key for as long as the session exists. It is not a secure wallet, it is not your wallet, and it must never hold assets of value.</p>
           <p><b>No warranty.</b> Provided as is, without warranty of any kind, express or implied, including fitness for a particular purpose. The demo may be interrupted, redeployed, or wiped without notice.</p>
           <p><b>Not financial, investment, or legal advice.</b> The 60% and 80% parameters are illustrative. Leveraged positions can lose the entire collateral. Do not copy these numbers into anything real.</p>
           <p><b>Liability.</b> To the maximum extent permitted by law, the authors and operators accept no liability for any loss arising from use of this demo, including funds sent to demo addresses by mistake.</p>
           <p><b>Third party infrastructure.</b> Transactions are broadcast through a public RPC provider and settle on the Sepolia network. Their availability and data handling are outside our control.</p>
           <p><b>Personal data.</b> No name, email, or account is requested. A session cookie and the generated wallet are stored. Do not enter personal data into any field.</p>
-          <p><b>Fictional reference.</b> Silex is a fictional asset, and Wakanda is fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
+          <p><b>Fictional reference.</b> CAB is a fictional asset, and Wakanda is fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
           <p class="build">build 20261127-1429</p>
         </details>
       </div>
@@ -726,18 +726,18 @@
             </div>
           </div>
           <div class="field">
-            <label>amount, VIB</label>
+            <label>amount, CAB</label>
             <input id="amt" value="12.5" inputmode="decimal" />
           </div>
         </div>
         <div class="sendactions">
-          <button class="btn" id="send"><svg class="ico"><use href="#i-arrow"/></svg>Send VIB</button>
+          <button class="btn" id="send"><svg class="ico"><use href="#i-arrow"/></svg>Send CAB</button>
           <button class="btn ghost" id="myqr"><svg class="ico"><use href="#i-qr"/></svg>My QR</button>
         </div>
 
         <div class="challenge">
           <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
-          <p>Ask the person on your right to show their QR. Scan it, send 12.5 VIB, then read their balance in the bar. Nobody moved a bar of metal.</p>
+          <p>Ask the person on your right to show their QR. Scan it, send 12.5 CAB, then read their balance in the bar. Nobody moved a bar of metal.</p>
         </div>
 
                 <div class="tablescroll" style="margin-top:22px">
@@ -750,7 +750,7 @@
 
 <div class="contract">
           <div class="who">
-            <span class="k">The contract behind this act · VIB token</span>
+            <span class="k">The contract behind this act · CAB token</span>
             <span class="a"><a id="addrVib" target="_blank" rel="noopener" href="#">0x…</a> <svg class="ico sm" style="opacity:.45"><use href="#i-external"/></svg></span>
           </div>
           <button class="btn ghost" data-source="TokenFactory"><svg class="ico"><use href="#i-code"/></svg>Read source</button>
@@ -771,11 +771,11 @@
           <div class="flowstage lottie" id="lottieVault"></div>
           <p class="flowcap">Your collateral sits in the contract. The red line is where the loan becomes someone else's profit to close, and nobody has to decide that.</p>
         </div>
-        <p class="lede">Deposit VIB and the contract will lend you USDL against it, up to 60% of its value. The price comes from the pool, not from a valuation committee, and the gauge shows how far the price can fall before the position is at risk.</p>
+        <p class="lede">Deposit CAB and the contract will lend you USDL against it, up to 60% of its value. The price comes from the pool, not from a valuation committee, and the gauge shows how far the price can fall before the position is at risk.</p>
 
         <div class="position">
           <div class="pstats">
-            <div class="pstat"><span class="k">collateral</span><span class="pv"><b id="pColl">0</b><i>VIB</i></span></div>
+            <div class="pstat"><span class="k">collateral</span><span class="pv"><b id="pColl">0</b><i>CAB</i></span></div>
             <div class="pstat"><span class="k">value</span><span class="pv"><b id="pVal">0</b><i>USDL</i></span></div>
             <div class="pstat"><span class="k">debt</span><span class="pv"><b id="pDebt">0</b><i>USDL</i></span></div>
             <div class="pstat"><span class="k">can still borrow</span><span class="pv"><b id="pMax">0</b><i>USDL</i></span></div>
@@ -795,7 +795,7 @@
 
         <div class="row" style="margin-top:14px">
           <div class="field">
-            <label>deposit VIB</label>
+            <label>deposit CAB</label>
             <input id="dep" value="50" />
           </div>
           <div class="field">
@@ -811,7 +811,7 @@
 
         <div class="challenge">
           <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
-          <p>Deposit 50 VIB, then borrow the most the contract allows at the current price. Ask for one USDL more and read the sentence it gives you back.</p>
+          <p>Deposit 50 CAB, then borrow the most the contract allows at the current price. Ask for one USDL more and read the sentence it gives you back.</p>
         </div>
 
                 <div class="tablescroll" style="margin-top:22px">
@@ -841,15 +841,15 @@
                 <div class="flowwrap">
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
           <div class="flowstage lottie" id="lottieDvp"></div>
-          <p class="flowcap">Two coins cross at once: your USDL goes in, your VIB comes out. Both reserves move inside a single transaction, so there is no moment where one side has paid and the other has not.</p>
+          <p class="flowcap">Two coins cross at once: your USDL goes in, your CAB comes out. Both reserves move inside a single transaction, so there is no moment where one side has paid and the other has not.</p>
         </div>
-        <p class="lede">One transaction takes your USDL and hands you VIB. No counterparty to pay you later, no escrow, no moment where one side has moved and the other has not. Either both legs land in the same block, or neither happens.</p>
+        <p class="lede">One transaction takes your USDL and hands you CAB. No counterparty to pay you later, no escrow, no moment where one side has moved and the other has not. Either both legs land in the same block, or neither happens.</p>
 
         <div class="swapcard">
           <div class="swaphead">
             <div class="dirtoggle" id="dirToggle">
-              <button class="on" data-dir="buy">USDL to VIB</button>
-              <button data-dir="sell">VIB to USDL</button>
+              <button class="on" data-dir="buy">USDL to CAB</button>
+              <button data-dir="sell">CAB to USDL</button>
             </div>
             <span class="fee" id="poolMeta">0.30% fee</span>
           </div>
@@ -864,7 +864,7 @@
             </div>
             <div class="field">
               <label>you receive</label>
-              <div class="amountrow"><b id="outAmt">—</b><span id="outSym">VIB</span></div>
+              <div class="amountrow"><b id="outAmt">—</b><span id="outSym">CAB</span></div>
             </div>
           </div>
 
@@ -879,7 +879,7 @@
 
         <div class="challenge">
           <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
-          <p>Swap 5 USDL for VIB. Then read the transaction on Etherscan and notice that one hash moved both tokens. There is no second transaction to wait for, and no counterparty who could fail to pay.</p>
+          <p>Swap 5 USDL for CAB. Then read the transaction on Etherscan and notice that one hash moved both tokens. There is no second transaction to wait for, and no counterparty who could fail to pay.</p>
         </div>
         <div style="margin-top:20px">
           <div class="eyebrow" style="margin-bottom:4px">Liquidity pools</div>
@@ -928,7 +928,7 @@
         </table>
         <div class="challenge">
           <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
-          <p>Open your address on Etherscan and find the transfer you made in Act 01. Read out the block number. Then open the VIB contract and confirm the supply exists without any help from this server.</p>
+          <p>Open your address on Etherscan and find the transfer you made in Act 01. Read out the block number. Then open the CAB contract and confirm the supply exists without any help from this server.</p>
         </div>
 
         <div class="eyebrow" style="margin:22px 0 4px">Everything this wallet did</div>
@@ -1112,14 +1112,14 @@
 
         <details class="legal">
           <summary>Full disclaimers</summary>
-          <p><b>No real value.</b> Everything on this page exists on a public test network. VIB and USDL are toy tokens minted for this exercise. They cannot be redeemed, sold, or exchanged for anything, and no person or entity owes you anything for holding them.</p>
+          <p><b>No real value.</b> Everything on this page exists on a public test network. CAB and USDL are toy tokens minted for this exercise. They cannot be redeemed, sold, or exchanged for anything, and no person or entity owes you anything for holding them.</p>
           <p><b>Burner wallets and keys.</b> The wallet is generated server side so that you do not need an extension to try the demo. The operator can see the private key for as long as the session exists. It is not a secure wallet, it is not your wallet, and it must never hold assets of value.</p>
           <p><b>No warranty.</b> Provided as is, without warranty of any kind, express or implied, including fitness for a particular purpose. The demo may be interrupted, redeployed, or wiped without notice.</p>
           <p><b>Not financial, investment, or legal advice.</b> The 60% and 80% parameters are illustrative. Leveraged positions can lose the entire collateral. Do not copy these numbers into anything real.</p>
           <p><b>Liability.</b> To the maximum extent permitted by law, the authors and operators accept no liability for any loss arising from use of this demo, including funds sent to demo addresses by mistake.</p>
           <p><b>Third party infrastructure.</b> Transactions are broadcast through a public RPC provider and settle on the Sepolia network. Their availability and data handling are outside our control.</p>
           <p><b>Personal data.</b> No name, email, or account is requested. A session cookie and the generated wallet are stored. Do not enter personal data into any field.</p>
-          <p><b>Fictional reference.</b> Silex is a fictional asset, and Wakanda is fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
+          <p><b>Fictional reference.</b> CAB is a fictional asset, and Wakanda is fictional. This exercise is not affiliated with, endorsed by, or sponsored by Marvel, Disney, or any rights holder.</p>
           <p class="build">build 20261127-1429</p>
         </details>
 
@@ -1545,7 +1545,7 @@ There is no admin, no pause switch, and no upgrade path. What it does on the fir
 
   VibraniumLending: `This is the credit engine, and it is smaller than it looks.
 
-It holds your VIB and remembers two numbers: how much you deposited, and how much USDL you owe. pricePerGram does not ask an oracle. It asks the AMM pool, so the loan book marks itself to market on every block without anyone deciding anything.
+It holds your CAB and remembers two numbers: how much you deposited, and how much USDL you owe. pricePerGram does not ask an oracle. It asks the AMM pool, so the loan book marks itself to market on every block without anyone deciding anything.
 
 borrow checks debt times 100 against value times 60 before it sends a single USDL. The limit is arithmetic, not policy, and that is why the refusal reads the same for everyone.
 
@@ -1568,7 +1568,7 @@ let typeTimer = null;
 
 function explain(file) {
   clearInterval(typeTimer);
-  const title = file === 'TokenFactory' ? 'The VIB token' : file === 'Pool' ? 'The pool' : 'The lending contract';
+  const title = file === 'TokenFactory' ? 'The CAB token' : file === 'Pool' ? 'The pool' : 'The lending contract';
   openModal(`<div class="eyebrow" style="margin-bottom:6px">Explainer</div>
     <h3 style="margin:0 0 4px;font-weight:400;font-size:20px">${title}</h3>
     <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#767676">${file}.sol</div>
@@ -1592,7 +1592,7 @@ function explain(file) {
 const TOURS = {
   0: [
     { sel: '#ack', title: 'Accept the notice', text: 'Tick this box. It unlocks the button below and it is the only formality in the lab.', expect: 'The button turns from grey to red.' },
-    { sel: '#start', title: 'Create your wallet', text: 'One click, no extension, no seed phrase. This is a burner on Sepolia.', expect: 'About fifteen seconds, then Act 01 opens with 100 VIB and 100 USDL.' },
+    { sel: '#start', title: 'Create your wallet', text: 'One click, no extension, no seed phrase. This is a burner on Sepolia.', expect: 'About fifteen seconds, then Act 01 opens with 100 CAB and 100 USDL.' },
   ],
   1: [
     { sel: '#to', title: 'Who are you paying', text: 'Paste an address here, or let the camera read the QR of the person next to you.', expect: 'The address fills the field. Nothing is sent yet.' },
@@ -1604,24 +1604,24 @@ const TOURS = {
     { sel: '[data-source="TokenFactory"]', title: 'Read the contract', text: 'Opens the Solidity behind this act in the side panel, with a theme switch and an explainer.', expect: 'The token contract, line numbered, with a summary one press away.' },
   ],
   2: [
-    { sel: '#dep', title: 'Put up collateral', text: 'Type how much VIB to deposit. The contract holds it while you borrow against it.', expect: 'Collateral and value move, and the 60% limit becomes visible on the gauge.' },
+    { sel: '#dep', title: 'Put up collateral', text: 'Type how much CAB to deposit. The contract holds it while you borrow against it.', expect: 'Collateral and value move, and the 60% limit becomes visible on the gauge.' },
     { sel: '#deposit', title: 'Sign the deposit', text: 'The transaction approves the loan contract once, then deposits. Both happen in the same window.', expect: 'A confirmation, and the collateral number fills.' },
     { sel: '#bor', title: 'Choose how much to borrow', text: 'The contract will not lend past 60% of the collateral value. Ask for more and it refuses.', expect: 'A figure that keeps the lamp green on the gauge.' },
     { sel: '#borrow', title: 'Borrow against it', text: 'Sign it. The limit is arithmetic rather than policy, so the same refusal reads the same for everyone.', expect: 'Debt appears in the bar and your LTV marker moves.' },
     { sel: '#riskline', title: 'Read the risk', text: 'This sentence is the distance to a margin call, in plain words.', expect: 'A percentage the price can fall before anyone can liquidate you.' },
     
     
-    { sel: '#repay', title: 'Close the position', text: 'Repay all clears the debt and then releases every gram of collateral back to your wallet, in that order. Interest is zero in the lab, the mechanic is not.', expect: 'Debt to zero, collateral to zero, and your VIB back where it started.' },
+    { sel: '#repay', title: 'Close the position', text: 'Repay all clears the debt and then releases every gram of collateral back to your wallet, in that order. Interest is zero in the lab, the mechanic is not.', expect: 'Debt to zero, collateral to zero, and your CAB back where it started.' },
     
     
     { sel: '[data-source="VibraniumLending"]', title: 'Read the contract', text: 'The lending contract in full, including the two thresholds this act keeps circling.', expect: '60% to borrow, 80% to liquidate, both in the source.' },
   ],
   3: [
-    { sel: '#dirToggle', title: 'Pick a direction', text: 'USDL to VIB, or VIB to USDL. The quote follows the arrow.', expect: 'The you pay and you receive labels swap.' },
+    { sel: '#dirToggle', title: 'Pick a direction', text: 'USDL to CAB, or CAB to USDL. The quote follows the arrow.', expect: 'The you pay and you receive labels swap.' },
     { sel: '#amountIn', title: 'Type an amount', text: 'The quote updates as you type, with the fee and the price impact already applied.', expect: 'A receive figure, an impact percentage and a minimum out.' },
     { sel: '#swapBtn', title: 'Swap in one transaction', text: 'One hash moves both tokens. There is no second leg to wait for.', expect: 'Confirmed, and the reserves in the pools table shift.' },
-    { sel: '[data-dir="sell"]', title: 'Try the other direction', text: 'Selling VIB works the same way, with the quote inverted. Both legs still settle in one transaction.', expect: 'The pay and receive labels swap and a new quote appears.' },
-    { sel: '#poolBody', title: 'Watch the market move', text: 'Each pool shows its reserves and its price. A trade moves both.', expect: 'VIB/USDL reserves changed by your swap.' },
+    { sel: '[data-dir="sell"]', title: 'Try the other direction', text: 'Selling CAB works the same way, with the quote inverted. Both legs still settle in one transaction.', expect: 'The pay and receive labels swap and a new quote appears.' },
+    { sel: '#poolBody', title: 'Watch the market move', text: 'Each pool shows its reserves and its price. A trade moves both.', expect: 'CAB/USDL reserves changed by your swap.' },
     { sel: '[data-source="Pool"]', title: 'Read the contract', text: 'The pool is the pricing engine for the whole lab. Two reserves and one invariant.', expect: 'getAmountOut and the 0.3% fee, in about forty lines.' },
   ],
   4: [
@@ -2034,10 +2034,10 @@ function paint(s) {
     : '';
   $('contractBody').innerHTML =
     contractRow('your wallet', 'the burner you are using', s.address)
-    + contractRow('VIB token', 'silex, 1 token per gram', t.vib)
+    + contractRow('CAB token', 'silex, 1 token per gram', t.vib)
     + contractRow('USDL token', 'the stablecoin you borrow', t.usdl)
-    + contractRow('pool', 'VIB / USDL market, sets the price', t.pool)
-    + contractRow('lending', 'credit against VIB', t.lending);
+    + contractRow('pool', 'CAB / USDL market, sets the price', t.pool)
+    + contractRow('lending', 'credit against CAB', t.lending);
 
   $('addrVib').textContent = s.tokens?.vib || '0x…';
   $('addrVib').href = s.tokens?.vib ? `${EXPLORER}/address/` + s.tokens.vib : '#';
@@ -2489,7 +2489,7 @@ $('start').onclick = async () => {
   $('start').disabled = true;
   $('start').textContent = 'Funding…';
   $('ack').disabled = true;
-  beginStatus('Creating your wallet', 'generating the key', 'funding 100 VIB and 100 USDL');
+  beginStatus('Creating your wallet', 'generating the key', 'funding 100 CAB and 100 USDL');
   try {
     let started;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -2602,8 +2602,8 @@ $('scan').onclick = scanQR;
 $('modalClose').onclick = closeModal;
 $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 
-$('send').onclick = () => act(() => api('/api/vib/transfer', { method: 'POST', body: JSON.stringify({ to: $('to').value.trim(), amount: $('amt').value }) }), 'Sending VIB');
-$('deposit').onclick = () => act(() => api('/api/vib/deposit', { method: 'POST', body: JSON.stringify({ amount: $('dep').value }) }), 'Depositing VIB');
+$('send').onclick = () => act(() => api('/api/vib/transfer', { method: 'POST', body: JSON.stringify({ to: $('to').value.trim(), amount: $('amt').value }) }), 'Sending CAB');
+$('deposit').onclick = () => act(() => api('/api/vib/deposit', { method: 'POST', body: JSON.stringify({ amount: $('dep').value }) }), 'Depositing CAB');
 $('borrow').onclick = () => act(() => api('/api/vib/borrow', { method: 'POST', body: JSON.stringify({ amount: $('bor').value }) }), 'Borrowing USDL');
 $('repay').onclick = () => act(async () => {
   const s = await api('/api/vib/state');

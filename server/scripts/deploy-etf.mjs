@@ -41,5 +41,5 @@ for (const sym of Object.keys(out)) {
 console.log('holdings added:', Object.keys(out).length);
 
 const env = `\nETF=${fund}\nSTOCKS=${JSON.stringify(out)}\n`;
-fs.appendFileSync(path.resolve('.env'), env);
+fs.appendFileSync(path.resolve(process.env.ENV_FILE || '.env'), env);
 console.log(env.slice(0, 200));

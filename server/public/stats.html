@@ -101,7 +101,7 @@ fetch('/api/stats').then((r) => r.json()).then((s) => {
     ['gas in dollars', '$' + (s.gasUsd < 0.01 ? s.gasUsd.toFixed(8) : nf(s.gasUsd, 2)), ''],
     ['tokens deployed', nf(s.tokensDeployed), ''],
     ['punks minted', nf(s.punksMinted), ''],
-    ['value moved', nf(s.valueMoved, 1), 'VIB'],
+    ['value moved', nf(s.valueMoved, 1), 'CAB'],
     ['fund nav', nf(s.etfNav), 'USD'],
   ].map(([k, v, u]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
 
@@ -129,7 +129,7 @@ fetch('/api/stats').then((r) => r.json()).then((s) => {
 
   $('chain').innerHTML = [
     ['block height', nf(s.block)],
-    ['VIB supply', nf(s.vibSupply)],
+    ['CAB supply', nf(s.vibSupply)],
     ['USDL supply', nf(s.usdlSupply)],
     ['fund shares outstanding', nf(s.etfShares)],
     ['gas price', nf(s.gasPriceWei) + ' wei'],

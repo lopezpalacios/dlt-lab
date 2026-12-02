@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createPublicClient, createWalletClient, http, defineChain } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
-const ENV = path.resolve('.env');
+const ENV = path.resolve(process.env.ENV_FILE || '.env');
 const ART = path.resolve('../contracts/out');
 const RPC = process.env.RPC_URL;
 const PK = process.env.RELAYER_KEY;
@@ -120,5 +120,5 @@ writeEnv({
   GASFUND_ADDRESS: gasFund,
 });
 
-fs.rmSync(path.resolve('data/state.json'), { force: true });
+if (!process.env.ENV_FILE) fs.rmSync(path.resolve('data/state.json'), { force: true }); // never wipe the live room when deploying elsewhere
 console.log('\n.env written, state cleared\n');

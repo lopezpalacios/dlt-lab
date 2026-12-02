@@ -61,12 +61,17 @@ async function enqueue(fn) {
 // terms but far above the base, so the mempool cannot drop it.
 const RELAY_GAS_PRICE = BigInt(process.env.RELAY_GAS_PRICE || '100000000'); // 0.1 gwei
 
+const GAS_FLOOR = BigInt(process.env.GAS_FLOOR || '0');
+
 export function sendRelayer(address, abi, functionName, args) {
-  return enqueue((nonce) => relayer.writeContract({ address, abi, functionName, args, nonce, gasPrice: RELAY_GAS_PRICE }));
+  const gas = GAS_FLOOR > 0n ? { gas: GAS_FLOOR } : {};
+  return enqueue((nonce) => relayer.writeContract({ address, abi, functionName, args, nonce, gasPrice: RELAY_GAS_PRICE, ...gas }));
 }
 
 export function fundEth(to, value) {
-  return enqueue((nonce) => relayer.sendTransaction({ to, value, nonce, gasPrice: RELAY_GAS_PRICE }));
+  // Arbitrum rejects a plain transfer at the 21000 intrinsic estimate with
+    // "intrinsic gas too low", because the L1 data cost is charged on top
+    return enqueue((nonce) => relayer.sendTransaction({ to, value, nonce, gas: 120000n, gasPrice: RELAY_GAS_PRICE }));
 }
 
 export function walletFor(pk) {

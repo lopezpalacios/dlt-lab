@@ -15,7 +15,7 @@ async function deploy(name, args) {
   return r.contractAddress;
 }
 
-const vib = await deploy('LabToken', ['Silex', 'VIB', parseEther('1000000'), RELAYER]);
+const vib = await deploy('LabToken', ['CAB', 'CAB', parseEther('1000000'), RELAYER]);
 const usdl = await deploy('LabToken', ['Wakandan Dollar', 'USDL', parseEther('1000000'), RELAYER]);
 
 const salt = '0x' + '76'.repeat(32);
@@ -42,5 +42,5 @@ await pub.waitForTransactionReceipt({ hash: await relayer.writeContract({ addres
 console.log('lending funded with 100k USDL');
 
 const env = `\nVIB=${vib}\nUSDL=${usdl}\nVIB_POOL=${pool}\nLENDING=${lending}\n`;
-fs.appendFileSync(path.resolve('.env'), env);
+fs.appendFileSync(path.resolve(process.env.ENV_FILE || '.env'), env);
 console.log(env);
