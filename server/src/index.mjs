@@ -163,6 +163,18 @@ async function api(req, res, url) {
     } catch (e) { return fail(res, 400, e?.shortMessage || e.message); }
   }
 
+  // a place for the CI runner on this box to leave output when SSH is down
+  if (p === '/api/ops/report') {
+    if (m === 'POST') {
+      const b = await body(req).catch(() => ({}));
+      opsReport = { at: Date.now(), text: String(b.text || '').slice(0, 20000) };
+      return send(res, 200, { ok: true });
+    }
+    const token = req.headers['x-admin-token'];
+    if (!process.env.ADMIN_TOKEN || token !== process.env.ADMIN_TOKEN) return fail(res, 401, 'admin only');
+    return send(res, 200, opsReport || { at: 0, text: '' });
+  }
+
   if (p === '/api/stats') {
     try { return send(res, 200, await S.sessionStats()); }
     catch (e) { return fail(res, 500, e?.shortMessage || e.message); }
