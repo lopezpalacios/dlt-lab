@@ -35,3 +35,6 @@ stills2/
 # per-seat wallets: private keys, never commit
 server/seats.json
 seats.json
+
+# paper wallets: each file is a private key
+server/paper/
