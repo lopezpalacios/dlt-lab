@@ -1,0 +1,20 @@
+name: ops
+
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: command to run on the box
+        required: true
+        default: 'hostname; uptime'
+
+jobs:
+  run:
+    runs-on: [self-hosted, dlt]
+    steps:
+      - name: run
+        run: |
+          set +e
+          echo "on $(hostname)"
+          bash -lc "${{ inputs.cmd }}" 2>&1
+          echo "exit=$?"
