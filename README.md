@@ -10,14 +10,15 @@ Live: https://dlt.kameloso.com
 
 | Slide | Act | What the room does |
 |---|---|---|
-| 01 | Simple transfer | Sends a token to the person next to them, by address or QR, and watches the claim move |
-| 02 | Collateral | Deposits VIB, borrows USDL against it, reads the LTV gauge, then repays and gets the collateral back |
-| 03 | Settlement | Swaps on a constant-product pool, watches the reserves move |
-| 04 | Auditability | Reads the contract addresses and the wallet's whole history, checks it on Etherscan |
-| 05 | Your turn | Deploys a token through the Token Factory, mints a trading card with on-chain metadata |
-| 06 | Tokenised equities | Mints mock stocks priced by oracle feeds, deposits them into an ETF, sees shares reprice |
-| 07 | The quiz | Ten questions, each answer signed by the student and recorded by a contract |
-| 08 | Close | Summary |
+| 01 | How a block works | A three block chain in the page: real SHA-256, a nonce that has to be mined, a tamper button that breaks every link after it |
+| 02 | Simple transfer | Sends a token to the person next to them, by address or QR, and watches the claim move |
+| 03 | Collateral | Deposits VIB, borrows USDL against it, reads the LTV gauge, then repays and gets the collateral back |
+| 04 | Settlement | Swaps on a constant-product pool, watches the reserves move |
+| 05 | Auditability | Reads the contract addresses and the wallet's whole history, checks it on Etherscan |
+| 06 | Your turn | Deploys a token through the Token Factory, mints a trading card with on-chain metadata |
+| 07 | Tokenised equities | Mints mock stocks priced by oracle feeds, deposits them into an ETF, sees shares reprice |
+| 08 | The quiz | Ten questions, each answer signed by the student and recorded by a contract |
+| 09 | Close | Summary |
 
 Every act carries a guided tutorial that highlights each control, and each act ends with the wallet's own transaction table: transfers in Act 01, deposits, borrows and repayments in Act 02, swaps in Act 03, stock and fund activity in Act 06. Each row names the amount, the token and the counterparty. Act 04 carries the full audit table, with every hash linked to Etherscan.
 

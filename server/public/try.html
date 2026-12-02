@@ -289,6 +289,19 @@
   .mintcell button { border: 1px solid #1a1a1a; background: #fff; font: inherit; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 7px 9px; cursor: pointer; }
   .mintcell button:hover { background: #1a1a1a; color: #fff; }
 
+  .bchain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+  .bblock { border: 1px solid #1a1a1a; padding: 12px; background: #fff; }
+  .bblock.bad { border-color: #e30613; background: #fff7f7; }
+  .bblock h4 { margin: 0 0 8px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #767676; font-weight: 600; }
+  .brow { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; padding: 3px 0; border-bottom: 1px solid #f0f0f0; }
+  .brow span:first-child { color: #767676; letter-spacing: .06em; }
+  .brow .val { font-family: var(--mono, ui-monospace); font-size: 10.5px; color: #1a1a1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 58%; text-align: right; }
+  .brow .val.h { color: #1a7f37; }
+  .bblock.bad .brow .val { color: #e30613; }
+  .bbadge { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #1a7f37; }
+  .bblock.bad .bbadge { color: #e30613; }
+  @media (max-width: 760px) { .bchain { grid-template-columns: 1fr; } }
+
   .props { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e5e5e5; border: 1px solid #e5e5e5; margin-top: 8px; }
   .prop { margin: 0; background: #fff; padding: 10px 12px 14px; }
   .flowstage.lottie { background: #fff; border: 1px solid #e5e5e5; }
@@ -606,6 +619,28 @@
 
     <section class="slide" data-step="1">
       <div class="inner">
+        <div class="eyebrow title"><svg class="mark"><use href="#m-link"/></svg>Act 01 · How a block works</div>
+        <p class="lede">A block is a list of records, a nonce, and the hash of the block before it. Change a record and the hash changes. Change a hash and every block after it stops matching. That is the whole trick, and you can break it yourself.</p>
+
+        <div class="bchain" id="bchain"></div>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="chainMine">Mine block 1</button>
+          <button class="btn ghost" id="chainTamper">Tamper with block 1</button>
+          <button class="btn ghost" id="chainReset">Reset the chain</button>
+        </div>
+
+        <p class="kicker" id="chainStatus" style="margin-top:10px">Every block is valid: each hash starts with four zeros and each block points at the one before it.</p>
+
+        <div class="challenge" style="margin-top:16px">
+          <div class="lab"><svg class="ico sm"><use href="#i-target"/></svg>Challenge</div>
+          <p>Press tamper and watch the rest of the chain turn red. Then mine block 1 again: the chain repairs itself only if you redo the work, block by block, in order.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-step="2">
+      <div class="inner">
         <div class="eyebrow">Sepolia testnet</div>
         <h1>Press start.</h1>
         <p class="lede">A wallet with 100 VIB and 100 USDL, created in one click. Six acts, from splitting a gram to pricing a fund with an oracle, and every step is a real transaction.</p>
@@ -641,9 +676,9 @@
     </section>
 
     <!-- 1 -->
-    <section class="slide" data-step="2">
+    <section class="slide" data-step="3">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#m-split"/></svg>Act 01 · Simple transfer<button class="tourchip" data-tour="1">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#m-split"/></svg>Act 02 · Simple transfer<button class="tourchip" data-tour="1">Tutorial</button></div>
 
         <div class="flowwrap">
           <div class="flowstage lottie" id="lottieTransfer"></div>
@@ -699,9 +734,9 @@
     </section>
 
     <!-- 2 -->
-    <section class="slide" data-step="3">
+    <section class="slide" data-step="4">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#m-gauge"/></svg>Act 02 · Collateral<button class="tourchip" data-tour="2">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#m-gauge"/></svg>Act 03 · Collateral<button class="tourchip" data-tour="2">Tutorial</button></div>
 
                 <div class="flowwrap">
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
@@ -771,9 +806,9 @@
     </section>
 
     <!-- 3 -->
-    <section class="slide" data-step="4">
+    <section class="slide" data-step="5">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#m-travel"/></svg>Act 03 · Settlement<button class="tourchip" data-tour="3">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#m-travel"/></svg>Act 04 · Settlement<button class="tourchip" data-tour="3">Tutorial</button></div>
 
                 <div class="flowwrap">
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
@@ -847,9 +882,9 @@
     </section>
 
     <!-- 4 -->
-    <section class="slide" data-step="5">
+    <section class="slide" data-step="6">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#m-link"/></svg>Act 04 · Auditability<button class="tourchip" data-tour="4">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#m-link"/></svg>Act 05 · Auditability<button class="tourchip" data-tour="4">Tutorial</button></div>
 
                 <div class="flowwrap">
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
@@ -877,9 +912,9 @@
     </section>
 
     <!-- 5 -->
-    <section class="slide" data-step="6">
+    <section class="slide" data-step="7">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#i-plus"/></svg>Act 05 · Your turn<button class="tourchip" data-tour="5">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#i-plus"/></svg>Act 06 · Your turn<button class="tourchip" data-tour="5">Tutorial</button></div>
 
         <div class="flowwrap">
           <div class="flowstage lottie" id="lottieMint"></div>
@@ -936,9 +971,9 @@
     </section>
 
     <!-- 6 -->
-    <section class="slide" data-step="7">
+    <section class="slide" data-step="8">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#i-layers"/></svg>Act 06 · Tokenised equities<button class="tourchip" data-tour="6">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#i-layers"/></svg>Act 07 · Tokenised equities<button class="tourchip" data-tour="6">Tutorial</button></div>
 
                 <div class="flowwrap">
           <div class="eyebrow" style="margin-bottom:8px">What actually happens</div>
@@ -1002,9 +1037,9 @@
     </section>
 
     <!-- 7 -->
-    <section class="slide" data-step="8">
+    <section class="slide" data-step="9">
       <div class="inner">
-        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Act 07 · The quiz<button class="tourchip" data-tour="7">Tutorial</button></div>
+        <div class="eyebrow title"><svg class="mark"><use href="#i-target"/></svg>Act 08 · The quiz<button class="tourchip" data-tour="7">Tutorial</button></div>
 
         <div class="flowwrap">
           <div class="flowstage lottie" id="lottieAnswer"></div>
@@ -1035,7 +1070,7 @@
     </section>
 
     <!-- 8 -->
-    <section class="slide" data-step="9">
+    <section class="slide" data-step="10">
       <div class="inner">
         <div class="eyebrow">Done</div>
         <h2>Four things a bank does.</h2>
@@ -1150,13 +1185,141 @@ let lastState = null;
 let stopScan = null;
 let busy = false;
 
-const TOTAL = 10;
+const TOTAL = 11;
 const dots = $('dots');
 for (let i = 0; i < TOTAL; i++) {
   const d = document.createElement('div');
   d.className = 'dot' + (i === 0 ? ' on' : '');
   dots.appendChild(d);
 }
+
+// ---------------------------------------------------------------- act 01 demo
+// A deliberately small chain in the page: three blocks, a real SHA-256, a nonce
+// that has to be mined, and a tamper button that breaks every link after it.
+function sha256sync(text) {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  const rr = (x, n) => (x >>> n) | (x << (32 - n));
+  const bytes = new TextEncoder().encode(text);
+  const len = bytes.length;
+  const withOne = new Uint8Array(((len + 9 + 63) >> 6) << 6);
+  withOne.set(bytes);
+  withOne[len] = 0x80;
+  const bits = len * 8;
+  for (let i = 0; i < 4; i++) withOne[withOne.length - 1 - i] = (bits >>> (i * 8)) & 0xff;
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const w = new Array(64);
+  for (let off = 0; off < withOne.length; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = (withOne[off + i * 4] << 24) | (withOne[off + i * 4 + 1] << 16) | (withOne[off + i * 4 + 2] << 8) | withOne[off + i * 4 + 3];
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+const DEMO_DATA = ['Alice pays Bob 10', 'Bob pays Cleo 4', 'Cleo pays Alice 2'];
+const TAMPERED = 'Alice pays Bob 100';
+let demoBlocks = [];
+let demoMined = false;
+
+function demoBuild() {
+  demoBlocks = DEMO_DATA.map((data, i) => ({ i, data, nonce: 0, prev: i === 0 ? '0'.repeat(64) : '', hash: '' }));
+  demoMineAll();
+}
+
+function demoHash(b) {
+  return sha256sync(`${b.i}|${b.prev}|${b.data}|${b.nonce}`);
+}
+
+function demoMineOne(b) {
+  b.nonce = 0;
+  for (;;) {
+    b.hash = demoHash(b);
+    if (b.hash.startsWith('0000')) return;
+    b.nonce += 1;
+    if (b.nonce > 400000) return; // never spin forever in a slide
+  }
+}
+
+function demoMineAll() {
+  for (const b of demoBlocks) {
+    if (b.i > 0) b.prev = demoBlocks[b.i - 1].hash;
+    demoMineOne(b);
+  }
+  demoMined = true;
+  demoRender();
+}
+
+function demoValid() {
+  // a block is only as valid as the one it points at: break block 1 and every
+  // block after it breaks with it, which is the lesson
+  const out = [];
+  demoBlocks.forEach((b, i) => {
+    const own = b.hash.startsWith('0000') && (i === 0 || b.prev === demoBlocks[i - 1].hash);
+    out.push(own && (i === 0 || out[i - 1]));
+  });
+  return out;
+}
+
+function demoRender() {
+  const valid = demoValid();
+  const host = document.getElementById('bchain');
+  if (!host) return;
+  host.innerHTML = demoBlocks.map((b, i) => `
+    <div class="bblock ${valid[i] ? '' : 'bad'}">
+      <h4>block ${i + 1} <span class="bbadge">${valid[i] ? 'valid' : 'broken'}</span></h4>
+      <div class="brow"><span>data</span><span class="val">${b.data}</span></div>
+      <div class="brow"><span>nonce</span><span class="val">${b.nonce}</span></div>
+      <div class="brow"><span>prev</span><span class="val">${b.prev.slice(0, 12)}…</span></div>
+      <div class="brow"><span>hash</span><span class="val ${valid[i] ? 'h' : ''}">${b.hash.slice(0, 12)}…</span></div>
+    </div>`).join('');
+  const allOk = valid.every(Boolean);
+  const st = document.getElementById('chainStatus');
+  if (st) st.textContent = allOk
+    ? 'Every block is valid: each hash starts with four zeros and each block points at the one before it.'
+    : 'The chain is broken. A hash no longer starts with four zeros, or a block points at a hash that changed. Miners redo the work, block by block, in order.';
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#chainMine')) {
+    const b = demoBlocks[0];
+    b.data = b.data === TAMPERED ? DEMO_DATA[0] : b.data;
+    demoMineOne(b);
+    for (const nb of demoBlocks.slice(1)) { nb.prev = demoBlocks[nb.i - 1].hash; demoMineOne(nb); }
+    demoRender();
+  }
+  if (e.target.closest('#chainTamper')) {
+    demoBlocks[0].data = TAMPERED;
+    demoBlocks[0].hash = demoHash(demoBlocks[0]);
+    demoRender();
+  }
+  if (e.target.closest('#chainReset')) {
+    demoBuild();
+  }
+});
 
 const PROP_ANIMS = [['pFrac', 'shard-split'], ['pAtomic', 'dvp'], ['pAudit', 'audit'], ['pImmutable', 'seal']];
 let propsMounted = false;
@@ -1228,6 +1391,7 @@ function go(n) {
   if (step === 5) setTimeout(() => loadCards(), 150);
   if (step === 7) setTimeout(async () => { await loadAct6(); await quizShow(); }, 120);
   if (step === 0) setTimeout(mountProps, 60);
+  if (step === 1) setTimeout(() => { if (!demoMined) demoBuild(); else demoRender(); }, 80);
   if (ACT_ANIMS[step]) setTimeout(() => mountActAnim(step), 80);
   setTimeout(fitSlide, 60);
   setTimeout(fitSlide, 500);
@@ -1926,13 +2090,13 @@ let statusStart = 0;
 
 const FLOW_STAGES = {}; // every act now has a Lottie
 const ACT_ANIMS = {
-  2: ['lottieTransfer', 'transfer'],
-  3: ['lottieVault', 'vault'],
-  4: ['lottieDvp', 'dvp'],
-  5: ['lottieAudit', 'audit'],
-  6: ['lottieMint', 'mint'],
-  7: ['lottieOracle', 'oracle'],
-  8: ['lottieAnswer', 'answer'],
+  3: ['lottieTransfer', 'transfer'],
+  4: ['lottieVault', 'vault'],
+  5: ['lottieDvp', 'dvp'],
+  6: ['lottieAudit', 'audit'],
+  7: ['lottieMint', 'mint'],
+  8: ['lottieOracle', 'oracle'],
+  9: ['lottieAnswer', 'answer'],
 };
 const actAnimated = new Set();
 function mountActAnim(step) {
@@ -2261,7 +2425,7 @@ $('start').onclick = async () => {
     paint(started);
     walletStarted = true;
     endStatus(true, 'Wallet ready');
-    go(2); // the properties slide stays behind; the first act opens
+    go(1); // the first act, a block explorer built to be broken
     setInterval(refresh, 4000);
     document.querySelectorAll('table.txs').forEach((t) => {
   if (t.parentElement && t.parentElement.classList.contains('tablewrap')) return;
