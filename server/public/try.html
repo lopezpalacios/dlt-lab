@@ -302,7 +302,13 @@
   .brow2 .bad { color: #e30613; }
 
   .bchain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
-  .bblock { border: 1px solid #1a1a1a; padding: 12px; background: #fff; }
+  .bblock { border: 1px solid #1a1a1a; padding: 12px; background: #fff; position: relative; }
+  .blink { position: absolute; left: -17px; top: 46%; color: #1a1a1a; font-size: 15px; }
+  .mtree { margin-top: 8px; border-top: 1px solid #f0f0f0; padding-top: 8px; }
+  .mlevel { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }
+  .mlevel .mk { width: 26px; font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; color: #767676; }
+  .mlevel .mvals { display: flex; gap: 5px; flex-wrap: wrap; }
+  .mlevel code { font-family: var(--mono, ui-monospace); font-size: 9.5px; background: #f7f7f7; padding: 1px 4px; border: 1px solid #eee; }
   .bblock.bad { border-color: #e30613; background: #fff7f7; }
   .bblock h4 { margin: 0 0 8px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #767676; font-weight: 600; }
   .brow { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; padding: 3px 0; border-bottom: 1px solid #f0f0f0; }
@@ -1176,18 +1182,43 @@ function sha256sync(text) {
   return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
 
-const DEMO_DATA = ['Alice pays Bob 10', 'Bob pays Cleo 4', 'Cleo pays Alice 2'];
+const DEMO_DATA = [
+  ['Alice pays Bob 10', 'Bob pays Cleo 4'],
+  ['Cleo pays Alice 2', 'Alice pays Cleo 7', 'Bob pays Alice 1'],
+  ['Cleo pays Bob 2'],
+];
 const TAMPERED = 'Alice pays Bob 100';
 let demoBlocks = [];
 let demoMined = false;
 
 function demoBuild() {
-  demoBlocks = DEMO_DATA.map((data, i) => ({ i, data, nonce: 0, prev: i === 0 ? '0'.repeat(64) : '', hash: '' }));
+  demoBlocks = DEMO_DATA.map((txs, i) => ({ i, txs: txs.slice(), nonce: 0, prev: i === 0 ? '0'.repeat(64) : '', hash: '' }));
   demoMineAll();
 }
 
+// a real Merkle tree over the block's transactions: pair the leaves, hash the
+// pair, repeat until one hash is left. That root is what the block commits to.
+function merkleLevels(txs) {
+  const levels = [txs.map((t) => sha256sync(t))];
+  while (levels[levels.length - 1].length > 1) {
+    const prev = levels[levels.length - 1];
+    const next = [];
+    for (let i = 0; i < prev.length; i += 2) {
+      const a = prev[i];
+      const b = prev[i + 1] || a;
+      next.push(sha256sync(a + b));
+    }
+    levels.push(next);
+  }
+  return levels;
+}
+
+function merkleRoot(txs) {
+  return merkleLevels(txs).pop()[0];
+}
+
 function demoHash(b) {
-  return sha256sync(`${b.i}|${b.prev}|${b.data}|${b.nonce}`);
+  return sha256sync(`${b.i}|${b.prev}|${merkleRoot(b.txs)}|${b.nonce}`);
 }
 
 function demoMineOne(b) {
@@ -1214,7 +1245,7 @@ function demoValid() {
   // block after it breaks with it, which is the lesson
   const out = [];
   demoBlocks.forEach((b, i) => {
-    const own = b.hash.startsWith('0000') && (i === 0 || b.prev === demoBlocks[i - 1].hash);
+    const own = b.hash.startsWith('0000') && demoHash(b) === b.hash && (i === 0 || b.prev === demoBlocks[i - 1].hash);
     out.push(own && (i === 0 || out[i - 1]));
   });
   return out;
@@ -1224,23 +1255,45 @@ function demoRender() {
   const valid = demoValid();
   const host = document.getElementById('bchain');
   if (!host) return;
-  host.innerHTML = demoBlocks.map((b, i) => `
+  host.innerHTML = demoBlocks.map((b, i) => {
+    const root = merkleRoot(b.txs);
+    const levels = merkleLevels(b.txs);
+    const tree = levels.map((level, d) => `
+      <div class="mlevel">
+        <span class="mk">${d === 0 ? 'tx' : d === levels.length - 1 ? 'root' : 'hash'}</span>
+        <span class="mvals">${level.map((h) => `<code>${h.slice(0, 8)}</code>`).join('')}</span>
+      </div>`).join('');
+    return `
     <div class="bblock ${valid[i] ? '' : 'bad'}">
+      ${i > 0 ? '<span class="blink" aria-hidden="true">→</span>' : ''}
       <h4>block ${i + 1} <span class="bbadge">${valid[i] ? 'valid' : 'broken'}</span></h4>
-      <div class="brow"><span>data</span><span class="val">${b.data}</span></div>
+      <div class="brow"><span>txs</span><span class="val">${b.txs.length}</span></div>
+      <div class="brow"><span>data</span><span class="val" title="${b.txs.join(' · ')}">${b.txs[0]}${b.txs.length > 1 ? ` +${b.txs.length - 1}` : ''}</span></div>
+      <div class="brow"><span>root</span><span class="val">${root.slice(0, 12)}…</span></div>
       <div class="brow"><span>nonce</span><span class="val">${b.nonce}</span></div>
       <div class="brow"><span>prev</span><span class="val">${b.prev.slice(0, 12)}…</span></div>
       <div class="brow"><span>hash</span><span class="val ${valid[i] ? 'h' : ''}">${b.hash.slice(0, 12)}…</span></div>
-      <button class="btn ghost" data-mine="${i}" style="width:100%;margin-top:8px;padding:8px;font-size:9px">Mine block ${i + 1}</button>
-    </div>`).join('');
+      <div class="mtree" data-tree="${i}" hidden>${tree}</div>
+      <button class="btn ghost mtoggle" data-tree="${i}" style="width:100%;margin-top:8px;padding:7px;font-size:9px">Show merkle tree</button>
+      <button class="btn ghost" data-mine="${i}" style="width:100%;margin-top:6px;padding:8px;font-size:9px">Mine block ${i + 1}</button>
+    </div>`;
+  }).join('');
   const allOk = valid.every(Boolean);
   const st = document.getElementById('chainStatus');
   if (st) st.textContent = allOk
-    ? 'Every block is valid: each hash starts with four zeros and each block points at the one before it.'
+    ? 'Every block is valid: each hash starts with four zeros, each hash commits to a Merkle root, and each block points at the one before it.'
     : 'The chain is broken. A hash no longer starts with four zeros, or a block points at a hash that changed. Miners redo the work, block by block, in order.';
 }
 
 document.addEventListener('click', (e) => {
+  const toggle = e.target.closest('[data-tree]');
+  if (toggle) {
+    e.preventDefault();
+    const i = toggle.dataset.tree;
+    const tree = document.querySelector(`.mtree[data-tree="${i}"]`);
+    if (tree) tree.hidden = !tree.hidden;
+    return;
+  }
   const mine = e.target.closest('[data-mine]');
   if (mine) {
     const at = Number(mine.dataset.mine);
@@ -1252,7 +1305,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#chainTamper')) {
-    demoBlocks[0].data = TAMPERED;
+    demoBlocks[0].txs = [TAMPERED, ...demoBlocks[0].txs.slice(1)];
     demoBlocks[0].hash = demoHash(demoBlocks[0]);
     demoRender();
   }
