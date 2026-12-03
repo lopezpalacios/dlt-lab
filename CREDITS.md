@@ -70,6 +70,6 @@ endpoint and a demo that someone put online for free.
 
 ## A note on the fiction
 
-The asset is called CAB and the setting is invented. No character, metal or
+The asset is called WBG and the setting is invented. No character, metal or
 place in this deck belongs to anyone. The lab is not affiliated with Marvel,
 Disney, Wakanda, or any bank.
