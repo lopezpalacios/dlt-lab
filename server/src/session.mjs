@@ -295,7 +295,7 @@ async function externalTxs(p) {
     out.push({
       type: 'received',
       hash: t.hash,
-      detail: `${amount.toLocaleString('en-CH', { maximumFractionDigits: 4 })} ${t.token === VIB.toLowerCase() ? 'CAB' : 'USDL'}`,
+      detail: `${amount.toLocaleString('en-CH', { maximumFractionDigits: 4 })} ${t.token === VIB.toLowerCase() ? 'WBG' : 'USDL'}`,
       to: t.from, // the column shows the counterparty, which for an inbound row is the sender
       from: t.from,
       at: blockTimes.get(t.block),
@@ -755,7 +755,7 @@ async function createGuest(opts = {}) {
     p.txs.push({
       type: 'wallet created',
       hash: hVib,
-      detail: '100 CAB, 100 USDL',
+      detail: '100 WBG, 100 USDL',
       at: Date.now(),
       block: Number(created.blockNumber),
       status: created.status,
@@ -763,7 +763,7 @@ async function createGuest(opts = {}) {
     save();
     await refresh(p);
   } else {
-    p.txs.push({ type: 'wallet created', hash: hVib, detail: '100 CAB, 100 USDL', at: Date.now(), status: 'pending' });
+    p.txs.push({ type: 'wallet created', hash: hVib, detail: '100 WBG, 100 USDL', at: Date.now(), status: 'pending' });
     p.readyHash = hVib;
     save();
   }
@@ -831,7 +831,7 @@ export async function vibTransfer(p, to, amount, tag) {
   if (!/^0x[0-9a-fA-F]{40}$/.test(to)) throw new Error('bad address');
   if (to.toLowerCase() === p.lab.address.toLowerCase()) throw new Error('that is your own wallet');
   const h = await sendAs(p, VIB, 'token', 'transfer', [to, amount]);
-  const tx = { type: 'transfer', tag: tag || null, hash: h, detail: `${Number(amount) / 1e18} CAB`, to, at: Date.now(), status: 'pending' };
+  const tx = { type: 'transfer', tag: tag || null, hash: h, detail: `${Number(amount) / 1e18} WBG`, to, at: Date.now(), status: 'pending' };
   p.txs.push(tx);
   save();
   return settleLater(p, tx);
@@ -841,7 +841,7 @@ export async function vibDeposit(p, amount) {
   const approve = await sendAs(p, VIB, 'token', 'approve', [LENDING, amount]);
   await wait(approve).catch(() => {}); // the deposit needs the allowance mined
   const h = await sendAs(p, LENDING, 'lending', 'deposit', [amount], 200000n);
-  const tx = { type: 'deposit', hash: h, detail: `${Number(amount) / 1e18} CAB`, to: LENDING, at: Date.now(), status: 'pending' };
+  const tx = { type: 'deposit', hash: h, detail: `${Number(amount) / 1e18} WBG`, to: LENDING, at: Date.now(), status: 'pending' };
   p.txs.push(tx);
   save();
   return settleLater(p, tx);
@@ -849,7 +849,7 @@ export async function vibDeposit(p, amount) {
 
 // -------------------------------------------------------------------- dex
 export const DEX_POOLS = [
-  { key: 'vib', name: 'CAB / USDL', address: VIB_POOL, tradable: true },
+  { key: 'vib', name: 'WBG / USDL', address: VIB_POOL, tradable: true },
   { key: 'a', name: 'LAB / SWISS A', address: POOL_A },
   { key: 'b', name: 'LAB / SWISS B', address: POOL_B },
 ];
@@ -953,8 +953,8 @@ export async function dexSwap(p, poolAddress, tokenIn, amountIn, minOut) {
   } catch (e) { /* the row still records the input side */ }
 
   const tokenOut = tokenIn.toLowerCase() === VIB.toLowerCase() ? USDL : VIB;
-  const symIn = tokenIn.toLowerCase() === VIB.toLowerCase() ? 'CAB' : 'USDL';
-  const symOut = symIn === 'CAB' ? 'USDL' : 'CAB';
+  const symIn = tokenIn.toLowerCase() === VIB.toLowerCase() ? 'WBG' : 'USDL';
+  const symOut = symIn === 'WBG' ? 'USDL' : 'WBG';
 
   // The UI quotes, then the approve has to mine, then the swap is broadcast.
   // By then the pool may have moved, so a minOut taken from the old quote
@@ -986,7 +986,7 @@ export async function dexSwap(p, poolAddress, tokenIn, amountIn, minOut) {
 export async function vibWithdraw(p, amount) {
   const h = await sendAs(p, LENDING, 'lending', 'withdraw', [amount], 200000n);
   const rc = await wait(h);
-  p.txs.push({ type: 'withdraw', hash: h, detail: `${Number(amount) / 1e18} CAB`, to: LENDING, at: Date.now(), block: Number(rc.blockNumber), status: rc.status });
+  p.txs.push({ type: 'withdraw', hash: h, detail: `${Number(amount) / 1e18} WBG`, to: LENDING, at: Date.now(), block: Number(rc.blockNumber), status: rc.status });
   save();
   return h;
 }
@@ -1018,7 +1018,7 @@ export async function vibRepay(p, amount) {
     p.txs.push({
       type: 'withdraw all',
       hash: w,
-      detail: `${(Number(coll) / 1e18).toFixed(4).replace(/\.?0+$/, '')} CAB`,
+      detail: `${(Number(coll) / 1e18).toFixed(4).replace(/\.?0+$/, '')} WBG`,
       to: LENDING,
       at: Date.now(),
       block: wrc ? Number(wrc.blockNumber) : undefined,

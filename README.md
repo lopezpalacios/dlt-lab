@@ -18,10 +18,10 @@ MIT licensed. Sources and further reading: [CREDITS.md](CREDITS.md).
 | Slide | Act | What the room does |
 |---|---|---|
 | 00 | Four properties | Fractionality, atomicity, auditability, immutability, one animated tile each |
-| 01 | Press start | A disclaimer, then a burner wallet with 100 CAB and 100 USDL |
+| 01 | Press start | A disclaimer, then a burner wallet with 100 WBG and 100 USDL |
 | 02 | How a block works | A single block with an editable nonce and data, and a three block chain with a real SHA-256, Merkle roots, per block mining, and a tamper button that breaks every link after it |
 | 03 | Simple transfer | Sends a token to the person next to them and watches the claim move |
-| 04 | Collateral | Deposits CAB, borrows USDL against it, reads the LTV gauge, repays and gets the collateral back |
+| 04 | Collateral | Deposits WBG, borrows USDL against it, reads the LTV gauge, repays and gets the collateral back |
 | 05 | Settlement | Swaps on a constant-product pool, watches the reserves move |
 | 06 | Auditability | Reads the contract addresses and the wallet's whole history, checks each hash on Arbiscan |
 | 07 | Your turn | Deploys a token through the Token Factory, mints a trading card with on-chain metadata |
@@ -110,7 +110,7 @@ two and a half minutes.
 
 ## Honest caveats
 
-- **Testnet only.** CAB and USDL have no value and no backing.
+- **Testnet only.** WBG and USDL have no value and no backing.
 - **The operator can see every key.** Wallets are created server side so that a
   room of two hundred does not need two hundred extensions. That trade is fine
   for a class and wrong for anything else.
